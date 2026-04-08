@@ -23,8 +23,9 @@
 # in which case use 'devel' (~4 GB).
 
 # --- CPU-only base (default) ---
+# Use GHCR to avoid Docker Hub unauthenticated rate limits (100 pulls/6hrs)
 Bootstrap: docker
-From: python:3.12-slim
+From: ghcr.io/docker-library/python:3.12-slim
 
 %files
     # Data that the agent can see (training data + test features only)
