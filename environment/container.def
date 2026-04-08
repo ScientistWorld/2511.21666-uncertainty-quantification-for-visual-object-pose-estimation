@@ -24,7 +24,7 @@
 
 # --- CPU-only base (default) ---
 Bootstrap: docker
-From: python:3.11-slim
+From: python:3.12-slim
 
 %files
     # Data that the agent can see (training data + test features only)
