@@ -9,7 +9,7 @@ echo "=== SLUE Evaluation ==="
 
 # Run evaluation using eval/evaluate.py
 cd method
-python3 -c "
+/usr/bin/python3 -c "
 import sys
 sys.path.insert(0, '/home/user')
 sys.path.insert(0, '/home/user/method')

@@ -28,7 +28,7 @@
 #   notes: "Reproduced the core claim. Environment packaged."
 
 action: submit
-gpus: 0
+gpus: 1
 test: false
 milestone: method_runs
-notes: "Critical constraint fixes: (1) chirality Kronecker: kron(e3,b_i) not kron(b_i,e3), (2) backproj deviation reshape row-major not col-major, (3) upper/lower bound signs corrected. CLARABEL tol_gap=5e-3/tol_feas=1e-5. Testing SLUE coverage on 20 synthetic problems."
+notes: "Fixed SO(3) Q9=(2,6,1)(3,5,-1)(1,10,-1), Q13=(9,4,1)(10,3,-1)(1,5,-1), make_linear_constraint sign, added CLARABEL tol_feas=1e-4/tol_gap=1e-2. Verified all 15 Q matrices satisfy Q(x_bar)=0 at valid rotations. Solver converges (optimal) and computes volumes (~52 trans vol). Local FUSE /tmp quota exhausted; container environment needed for clean package install."
