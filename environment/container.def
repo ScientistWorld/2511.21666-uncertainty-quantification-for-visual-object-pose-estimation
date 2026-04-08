@@ -23,9 +23,9 @@
 # in which case use 'devel' (~4 GB).
 
 # --- CPU-only base (default) ---
-# Use Google Container Registry mirror for debian-slim to avoid Docker Hub rate limits
+# Use NVIDIA NGC registry to avoid Docker Hub rate limits
 Bootstrap: docker
-From: gcr.io/google-containers/debian-base:slim
+From: nvcr.io/nvidia/cuda:12.1.0-runtime-ubuntu22.04
 
 %files
     # Data that the agent can see (training data + test features only)
