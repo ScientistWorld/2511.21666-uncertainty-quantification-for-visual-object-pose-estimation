@@ -23,9 +23,9 @@
 # in which case use 'devel' (~4 GB).
 
 # --- CPU-only base (default) ---
-# Use debian-slim + manual Python install to avoid Docker Hub rate limits on python image
+# Use Google Container Registry mirror for debian-slim to avoid Docker Hub rate limits
 Bootstrap: docker
-From: debian:bookworm-slim
+From: gcr.io/google-containers/debian-base:slim
 
 %files
     # Data that the agent can see (training data + test features only)
