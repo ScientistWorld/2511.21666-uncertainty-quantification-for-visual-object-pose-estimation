@@ -31,4 +31,4 @@ action: submit
 gpus: 1
 test: false
 milestone: method_runs
-notes: "Fixed chirality/backproj constraint matrices. CLARABEL tol_gap=5e-3/tol_feas=1e-5. Testing SLUE coverage on 20 synthetic problems. Base: nvcr.io/nvidia/cuda:12.1.0-runtime-ubuntu22.04 (avoids Docker Hub rate limit)."
+notes: "Fixed chirality/backproj constraint matrices. CLARABEL tol_gap=5e-3/tol_feas=1e-5. Testing SLUE coverage on 20 synthetic problems. Base: quay.io/centos/centos:stream9 (avoids nvcr.io transient error)."
