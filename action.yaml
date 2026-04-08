@@ -31,4 +31,4 @@ action: submit
 gpus: 1
 test: false
 milestone: method_runs
-notes: "Fixed chirality/backproj constraint matrices. CLARABEL tol_gap=5e-3/tol_feas=1e-5. Testing SLUE coverage on 20 synthetic problems. Base: quay.io/centos/centos:stream9 (avoids nvcr.io transient error)."
+notes: "Fixed chirality/backproj constraint matrices. CLARABEL tol_gap=5e-3/tol_feas=1e-5. Testing SLUE coverage on 20 synthetic problems. Base: container-registry.oracle.com/os/oraclelinux:9."
