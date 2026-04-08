@@ -105,28 +105,40 @@ class SLUE:
             y_u, y_v = keypoints_2d_det[i]
             r_i = keypoint_radii[i]
 
-            # Chirality: depth >= 0
+            # Chirality: depth >= 0  =>  r3 · b_i + t_z >= 0
+            # r3 = [x_8, x_9, x_10], t_z = x_12
+            # np.kron(e3, b_i) = [0,0,b_x, 0,0,b_y, 0,0,b_z] gives correct [b_x*r3x, b_y*r3y, b_z*r3z]
             l_chir = np.zeros(13)
-            l_chir[1:10] = np.kron(b_i, e3).T
+            l_chir[1:10] = np.kron(e3, b_i)
             l_chir[10:13] = e3
-            A_list.append(make_linear_constraint(l_chir))  # x^T A x = -l_chir^T x <= 0 ⟺ l_chir^T x >= 0 (chirality)
+            A_list.append(make_linear_constraint(l_chir))
 
             # Backprojection constraints
             for j in range(2):
                 y_j = y_u if j == 0 else y_v
-                M_j = K[j, :] - y_j * e3
+                M_j = K[j, :] - y_j * e3  # (K_j - y_j*e3^T)
 
-                kron_bi_e3_T = np.kron(b_i, e3).T  # 1×9
-                kron_bi_Mj = np.kron(b_i.reshape(3,1), M_j.reshape(1,3)).flatten('F')  # 9-vector
+                # Depth term: r3 · b_i = [x_8, x_9, x_10] · [b_x, b_y, b_z]
+                # = kron(e3, b_i) @ r_vec, gives [b_x*x_8, b_y*x_9, b_z*x_10]
+                # kron(e3, b_i).T = [0,0,b_x, 0,0,b_y, 0,0,b_z] for rotation only
+                # Full: [0,0,b_x,...,0,0,b_y,...,0,0,b_z] at positions 2,5,8 of 9-vector
+                kron_e3_bi = np.kron(e3, b_i)  # 9-vector: [0,0,b_x, 0,0,b_y, 0,0,b_z]
 
-                # Upper bound: deviation_j <= r_i * depth
-                l_r_upper = kron_bi_Mj - r_i * kron_bi_e3_T
-                l_t_upper = M_j - r_i * e3
+                # Deviation term: k_j^T (R @ b_i + t) = kron(b_i, M_j) @ vec(R)^T
+                # Reshape 3×3 kronecker to row-major: kron(b_i, M_j) = b ⊗ M_j
+                # Reshape into 3×3: each ROW a is b_{a+1} * M_j
+                # Flatten row-major: [b_x*M_jx, b_x*M_jy, b_x*M_jz, b_y*M_jx, ...]
+                kron_bi_Mj = np.kron(b_i, M_j).reshape(3, 3).flatten()  # 9-vector
+
+                # Upper bound: (k_j - y_j*e3)^T (R@b + t) + r_i * (r3^T b + t_z) <= 0
+                # => (k_j^T R + r_i * r3^T) @ b + (k_j^T t + r_i * t_z) <= 0
+                l_r_upper = kron_bi_Mj + r_i * kron_e3_bi
+                l_t_upper = M_j + r_i * e3
                 A_list.append(make_linear_constraint(np.concatenate([[0.0], l_r_upper, l_t_upper])))
 
-                # Lower bound: -deviation_j <= r_i * depth
-                l_r_lower = -kron_bi_Mj - r_i * kron_bi_e3_T
-                l_t_lower = -M_j - r_i * e3
+                # Lower bound: -(k_j - y_j*e3)^T (R@b + t) + r_i * (r3^T b + t_z) <= 0
+                l_r_lower = -kron_bi_Mj + r_i * kron_e3_bi
+                l_t_lower = -M_j + r_i * e3
                 A_list.append(make_linear_constraint(np.concatenate([[0.0], l_r_lower, l_t_lower])))
 
         return A_list, Q_list
@@ -164,7 +176,12 @@ class SLUE:
         # Build the LMI: W(H) << sum_i lambda_i * A_i + sum_j mu_j * Q_j
         # W(H) = [[x_bar^T H x_bar - 1, -x_bar^T H],
         #          [-H x_bar,          -H     ]]
-        # Note: W << 0 means W is negative semidefinite.
+        # Constraint W << 0 (W is negative semidefinite) encodes the ellipsoid:
+        #   - The quadratic form x^T W x = -(δ - δ_bar)^T H (δ - δ_bar) <= 0
+        #     for all x = [1; δ - δ_bar].
+        #   - The boundary constraint W[0,0] = 0 enforces x_bar^T H x_bar = 1,
+        #     so the ellipsoid passes through x_bar.
+        #   - Combined: {x_bar} ⊂ ellipsoid ⊂ {x : x^T W x <= 0}
         # The RHS = sum_i lambda_i * A_i + sum_j mu_j * Q_j must be >= W.
 
         W = cp.Variable((13, 13), symmetric=True)
@@ -255,7 +272,7 @@ class SLUE:
             elif self.solver == 'CLARABEL':
                 result = prob.solve(
                     solver=self.solver, verbose=False,
-                    tol_gap_abs=1e-2, tol_gap_rel=1e-2, tol_feas=1e-4, max_iter=500
+                    tol_gap_abs=5e-3, tol_gap_rel=5e-3, tol_feas=1e-5
                 )
             else:
                 result = prob.solve(solver=self.solver, verbose=False)
