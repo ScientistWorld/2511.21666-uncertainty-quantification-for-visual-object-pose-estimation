@@ -31,4 +31,4 @@ action: submit
 gpus: 0
 test: false
 milestone: method_runs
-notes: "Fixed chirality/backproj constraint matrices. CLARABEL tol_gap=5e-3/tol_feas=1e-5. Testing SLUE coverage on 20 synthetic problems. Base: debian:bookworm-slim + Python3 install (avoids Docker Hub python rate limit)."
+notes: "Fixed chirality/backproj constraint matrices. CLARABEL tol_gap=5e-3/tol_feas=1e-5. Testing SLUE coverage on 20 synthetic problems. Base: gcr.io/google-containers/debian-base:slim + Python3 install (avoids Docker Hub rate limit)."
