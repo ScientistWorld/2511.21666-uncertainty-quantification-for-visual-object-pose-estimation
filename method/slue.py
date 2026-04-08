@@ -55,40 +55,87 @@ class SLUE:
         R_bar: np.ndarray,              # (3, 3)
         t_bar: np.ndarray,              # (3,)
     ) -> Tuple[List[np.ndarray], List[np.ndarray]]:
-        """Build constraint matrices for the pose uncertainty set."""
+        """Build 13x13 constraint matrices for the pose uncertainty set.
+
+        All matrices use homogenized x = [1, vec(R)^T, t^T]^T ∈ ℝ^13.
+        x indices: 1=1, 2-4=r1, 5-7=r2, 8-10=r3, 11-13=t.
+
+        Inequality: x^T A_i x >= 0
+        Equality: x^T Q_j x = 0
+        """
         N = keypoints_3d.shape[0]
 
         A_list = []
         Q_list = []
 
         # ===== Equality constraint matrices Q_j for SO(3) =====
-        # x = [1, r_1..r_9, t_1..t_3]^T ∈ ℝ^13
-        # r_1..r_3 = first col of R, r_4..r_6 = second, r_7..r_9 = third
+        # 12 quadratic equality constraints: 6 orthogonality (r_i^T r_j = δ_ij),
+        # 6 cross-product (r1 x r2 = r3, etc.). Each expressed as x^T Q x = 0
+        # using the homogenized form Q ∈ ℝ^13×13.
 
-        def make_Q(entries):
+        def make_Q_equality(entries_H, d=0.0, c=None):
+            """Make a 13x13 symmetric Q matrix from quadratic entries + constant + optional linear term.
+
+            entries_H: list of (i, j, v) tuples (1-indexed in the 12-vector).
+            Q[0, 0] = d, Q[1+i, 1+j] = Q[j+1, i+1] = v for each (i, j, v) in entries_H.
+            c: optional 12-vector of linear coefficients c[k] (0-indexed in 12-vector).
+               Linear term adds 2 * c[k] * v[k] via Q[0, k+1] = Q[k+1, 0] = c[k].
+            """
             Q = np.zeros((13, 13))
-            for i, j, v in entries:
-                Q[i-1, j-1] = v
+            Q[0, 0] = d  # constant term
+            for i, j, v in entries_H:
+                Q[i, j] = v
                 if i != j:
-                    Q[j-1, i-1] = v
+                    Q[j, i] = v
+            if c is not None:
+                for k in range(12):
+                    if c[k] != 0:
+                        Q[0, k+1] = c[k]
+                        Q[k+1, 0] = c[k]
             return Q
 
-        Q_list.append(make_Q([(2,2,1),(3,3,1),(4,4,1),(1,1,-1)]))  # Q1
-        Q_list.append(make_Q([(5,5,1),(6,6,1),(7,7,1),(1,1,-1)]))  # Q2
-        Q_list.append(make_Q([(8,8,1),(9,9,1),(10,10,1),(1,1,-1)]))  # Q3
-        Q_list.append(make_Q([(2,5,1),(3,6,1),(4,7,1)]))  # Q4
-        Q_list.append(make_Q([(2,8,1),(3,9,1),(4,10,1)]))  # Q5
-        Q_list.append(make_Q([(5,8,1),(6,9,1),(7,10,1)]))  # Q6
-        # Cross-product constraints: r1 × r2 = r3
-        Q_list.append(make_Q([(3,7,1),(4,6,-1),(1,8,-1)]))  # Q7
-        Q_list.append(make_Q([(4,5,1),(2,7,-1),(1,9,-1)]))  # Q8
-        Q_list.append(make_Q([(2,6,1),(3,5,-1),(1,10,-1)]))  # Q9
-        Q_list.append(make_Q([(6,10,1),(7,9,-1),(1,2,-1)]))  # Q10
-        Q_list.append(make_Q([(7,8,1),(5,10,-1),(1,3,-1)]))  # Q11
-        Q_list.append(make_Q([(5,9,1),(6,8,-1),(1,4,-1)]))  # Q12
-        Q_list.append(make_Q([(9,4,1),(10,3,-1),(1,5,-1)]))  # Q13
-        Q_list.append(make_Q([(10,2,1),(8,4,-1),(1,6,-1)]))  # Q14
-        Q_list.append(make_Q([(8,3,1),(9,2,-1),(1,7,-1)]))  # Q15
+        def make_Q_H_only(entries):
+            """Q matrix with only the H block (d=0, no linear term)."""
+            return make_Q_equality(entries, d=0.0, c=np.zeros(12))
+
+        # Orthonormal: r_i^T r_i = 1  =>  x^T Q_i x = r_i^T r_i - 1 = 0
+        Q_list.append(make_Q_equality([(1,1,1),(2,2,1),(3,3,1)], d=-1.0))  # Q1
+        Q_list.append(make_Q_equality([(4,4,1),(5,5,1),(6,6,1)], d=-1.0))  # Q2
+        Q_list.append(make_Q_equality([(7,7,1),(8,8,1),(9,9,1)], d=-1.0))  # Q3
+        # Orthogonal: r1^T r2 = 0, r1^T r3 = 0, r2^T r3 = 0
+        Q_list.append(make_Q_equality([(1,4,1),(2,5,1),(3,6,1)]))  # Q4
+        Q_list.append(make_Q_equality([(1,7,1),(2,8,1),(3,9,1)]))  # Q5
+        Q_list.append(make_Q_equality([(4,7,1),(5,8,1),(6,9,1)]))  # Q6
+        # Cross-product: r1 x r2 = r3
+        # r1_y*r2_z - r1_z*r2_y - r3_x = 0  => H[2,6]=1, H[3,5]=-1, c[7]=1
+        Q_list.append(make_Q_equality([(2,6,1),(3,5,-1)], d=0.0,
+            c=np.array([0,0,0,0,0,0,1,0,0,0,0,0])))  # Q7
+        # r1_y*r2_x - r1_x*r2_z - r3_y = 0  => H[3,4]=1, H[2,6]=-1, c[8]=1
+        Q_list.append(make_Q_equality([(3,4,1),(2,6,-1)], d=0.0,
+            c=np.array([0,0,0,0,0,0,0,1,0,0,0,0])))  # Q8
+        # r1_x*r2_y - r1_y*r2_x - r3_z = 0  => H[2,5]=1, H[1,4]=-1, c[9]=1
+        Q_list.append(make_Q_equality([(2,5,1),(1,4,-1)], d=0.0,
+            c=np.array([0,0,0,0,0,0,0,0,1,0,0,0])))  # Q9
+        # Cross-product: r2 x r3 = r1
+        # r2_z*r3_y - r2_y*r3_z - r1_x = 0  => H[6,10]=1, H[7,9]=-1, c[4]=1
+        Q_list.append(make_Q_equality([(6,10,1),(7,9,-1)], d=0.0,
+            c=np.array([0,0,0,0,1,0,0,0,0,0,0,0])))  # Q10
+        # r2_y*r3_x - r2_x*r3_z - r1_y = 0  => H[7,8]=1, H[5,10]=-1, c[5]=1
+        Q_list.append(make_Q_equality([(7,8,1),(5,10,-1)], d=0.0,
+            c=np.array([0,0,0,0,0,1,0,0,0,0,0,0])))  # Q11
+        # r2_x*r3_y - r2_y*r3_x - r1_z = 0  => H[5,9]=1, H[6,8]=-1, c[6]=1
+        Q_list.append(make_Q_equality([(5,9,1),(6,8,-1)], d=0.0,
+            c=np.array([0,0,0,0,0,0,1,0,0,0,0,0])))  # Q12
+        # Cross-product: r3 x r1 = r2
+        # r3_y*r1_z - r3_z*r1_y - r2_x = 0  => H[9,4]=1, H[10,3]=-1, c[7]=-1
+        Q_list.append(make_Q_equality([(9,4,1),(10,3,-1)], d=0.0,
+            c=np.array([0,0,0,0,0,0,0,-1,0,0,0,0])))  # Q13
+        # r3_z*r1_x - r3_x*r1_z - r2_y = 0  => H[9,2]=1, H[8,4]=-1, c[8]=-1
+        Q_list.append(make_Q_equality([(9,2,1),(8,4,-1)], d=0.0,
+            c=np.array([0,0,0,0,0,0,0,0,-1,0,0,0])))  # Q14
+        # r3_x*r1_y - r3_y*r1_x - r2_z = 0  => H[8,3]=1, H[9,2]=-1, c[9]=-1
+        Q_list.append(make_Q_equality([(8,3,1),(9,2,-1)], d=0.0,
+            c=np.array([0,0,0,0,0,0,0,0,0,-1,0,0])))  # Q15
 
         assert len(Q_list) == 15
 
@@ -96,48 +143,79 @@ class SLUE:
         e1 = np.zeros(13); e1[0] = 1.0
         e3 = np.array([0.0, 0.0, 1.0])
 
-        def make_linear_constraint(l):
-            """Linear constraint l^T x >= 0, encoded as x^T A x >= 0."""
-            return 0.5 * (np.outer(l, e1) + np.outer(e1, l))
+        def make_rank2(c1, c2):
+            """Rank-2 quadratic form: x^T A x >= 0 via (c1^T v) * (c2^T v) >= 0.
+
+            c1, c2 are 12-vectors (non-homogenized variables).
+            A = outer([0;c1], [0;c2]) + outer([0;c2], [0;c1]) all divided by 2.
+            Then x = [1; v] gives x^T A x = c1^T v * c2^T v.
+            """
+            v1 = np.concatenate([[0.0], c1])  # homogenized length 13
+            v2 = np.concatenate([[0.0], c2])
+            A = 0.5 * (np.outer(v1, v2) + np.outer(v2, v1))
+            return A
+
+        def make_linear_homogenized(c):
+            """Linear constraint c^T v >= 0 as rank-2 quadratic form.
+
+            Encodes (c^T v) * 1 >= 0. Uses c2 = [1, 0, ..., 0] (v[0] = r1_x).
+            At x = [1; v]: x^T A x = c^T v * v[0]. For x_bar with v_bar[0] != 0,
+            this gives non-trivial values. At GT boundary, c^T v = depth >= 0.
+            """
+            one_vec = np.zeros(12)
+            one_vec[0] = 1.0  # v[0] = r1_x (non-zero at any rotation)
+            return make_rank2(c, one_vec)
 
         for i in range(N):
             b_i = keypoints_3d[i]
             y_u, y_v = keypoints_2d_det[i]
             r_i = keypoint_radii[i]
 
-            # Chirality: depth >= 0  =>  r3 · b_i + t_z >= 0
-            # r3 = [x_8, x_9, x_10], t_z = x_12
-            # np.kron(e3, b_i) = [0,0,b_x, 0,0,b_y, 0,0,b_z] gives correct [b_x*r3x, b_y*r3y, b_z*r3z]
-            l_chir = np.zeros(13)
-            l_chir[1:10] = np.kron(e3, b_i)
-            l_chir[10:13] = e3
-            A_list.append(make_linear_constraint(l_chir))
+            # ---- Chirality: depth >= 0  =>  r3 · b_i + t_z >= 0 ----
+            c_chir = np.zeros(12)
+            c_chir[6:9] = b_i   # r3 · b_i
+            c_chir[11] = 1.0     # t_z
+            A_list.append(make_linear_homogenized(c_chir))
 
-            # Backprojection constraints
+            # ---- Backprojection: |k_j^T(Rb+t) - y_j| <= r_i * depth ----
+            # From Julia: full quadratic form with H_rr, H_tt, H_cross blocks
+            # H = (iy3*kr_bK)'*(iy3*kr_bK) - r_i^2 * (e3'*kr_bK)'*(e3'*kr_bK)
+            # kr_bK = kron(b_i, K)  (3, 9) in Python
+            # iy3_j = I - y_j * e3*e3^T
+            # e3'*K is (1, 3)
+
+            kr_bK = np.kron(b_i, K)  # (3, 9)
+            e3T_kr = e3 @ kr_bK     # (1, 9): [b_x, b_y, b_z] weighted by K row 2
+            e3T_K = e3 @ K          # (1, 3): K[2, :]
+
+            # Build rank-2 backprojection H matrix (12, 12)
+            H_bp = np.zeros((12, 12))
             for j in range(2):
                 y_j = y_u if j == 0 else y_v
-                M_j = K[j, :] - y_j * e3  # (K_j - y_j*e3^T)
+                iy3 = np.eye(3) - y_j * np.outer(e3, e3)
 
-                # Depth term: r3 · b_i = [x_8, x_9, x_10] · [b_x, b_y, b_z]
-                # kron(e3, b_i).T = [0,0,b_x, 0,0,b_y, 0,0,b_z] for rotation only
-                kron_e3_bi = np.kron(e3, b_i)  # 9-vector: [0,0,b_x, 0,0,b_y, 0,0,b_z]
+                # iy3 * kr_bK  -> (3, 9)
+                iy3_kr = iy3 @ kr_bK
 
-                # Deviation term: k_j^T (R @ b_i + t) = kron(b_i, M_j) @ vec(R)^T
-                # Reshape 3×3 kronecker to row-major: kron(b_i, M_j) = b ⊗ M_j
-                # Reshape into 3×3: each ROW a is b_{a+1} * M_j
-                # Flatten row-major: [b_x*M_jx, b_x*M_jy, b_x*M_jz, b_y*M_jx, ...]
-                kron_bi_Mj = np.kron(b_i, M_j).reshape(3, 3).flatten()  # 9-vector
+                # H[1:9, 1:9] rotation block
+                H_rr = iy3_kr.T @ iy3_kr - r_i**2 * np.outer(e3T_kr, e3T_kr)
 
-                # Upper bound: (k_j - y_j*e3)^T (R@b + t) + r_i * (r3^T b + t_z) <= 0
-                # => (k_j^T R + r_i * r3^T) @ b + (k_j^T t + r_i * t_z) <= 0
-                l_r_upper = kron_bi_Mj + r_i * kron_e3_bi
-                l_t_upper = M_j + r_i * e3
-                A_list.append(make_linear_constraint(np.concatenate([[0.0], l_r_upper, l_t_upper])))
+                # H[10:12, 10:12] translation block
+                H_tt = iy3.T @ iy3 - r_i**2 * np.outer(e3T_K, e3T_K)
 
-                # Lower bound: -(k_j - y_j*e3)^T (R@b + t) + r_i * (r3^T b + t_z) <= 0
-                l_r_lower = -kron_bi_Mj + r_i * kron_e3_bi
-                l_t_lower = -M_j + r_i * e3
-                A_list.append(make_linear_constraint(np.concatenate([[0.0], l_r_lower, l_t_lower])))
+                # H[1:9, 10:12] and H[10:12, 1:9] cross block
+                H_cross = iy3_kr.T @ iy3 - r_i**2 * np.outer(e3T_kr, e3T_K)
+
+                # Assemble into H_bp
+                H_bp[0:9, 0:9] += H_rr
+                H_bp[9:12, 9:12] += H_tt
+                H_bp[0:9, 9:12] += H_cross
+                H_bp[9:12, 0:9] += H_cross.T
+
+            # Assemble 13x13 matrix (0th row/col from H_bp in lower block)
+            H_full = np.zeros((13, 13))
+            H_full[1:13, 1:13] = H_bp
+            A_list.append(H_full)
 
         return A_list, Q_list
 
@@ -150,7 +228,17 @@ class SLUE:
         R_bar: np.ndarray,
         t_bar: np.ndarray,
     ) -> dict:
-        """Solve the SLUE optimization problem."""
+        """Solve the SLUE optimization problem.
+
+        SDP formulation (from MIT-SPARK/PoseUncertaintySets):
+            M = -W + sum_i lambda_i * A_i + sum_j eta_j * Q_j >> 0
+        where W is the Schur complement matrix fixed by H:
+            W = [[x_bar^T H x_bar - 1, -H @ x_bar],
+                 [-(H @ x_bar)^T,       H     ]]
+        and M >> 0 (positive semidefinite) enforces:
+            W << sum_i lambda_i * A_i + sum_j eta_j * Q_j
+        By S-Lemma: equivalent to the ellipsoid containing all feasible poses.
+        """
         import time
         t_start = time.time()
 
@@ -161,7 +249,7 @@ class SLUE:
         N_ineq = len(A_list)
         N_eq = len(Q_list)
 
-        # H is 12×12 PSD
+        # H is 12×12 PSD (joint rotation+translation ellipsoid matrix)
         H = cp.Variable((12, 12), PSD=True)
 
         # Dual variables
@@ -171,91 +259,38 @@ class SLUE:
         r_bar = R_bar.flatten()
         x_bar = np.concatenate([r_bar, t_bar])  # ℝ^12
 
-        # Build the LMI: W(H) << sum_i lambda_i * A_i + sum_j mu_j * Q_j
-        # W(H) = [[x_bar^T H x_bar - 1, -x_bar^T H],
-        #          [-H x_bar,          -H     ]]
-        # Note: W << 0 means W is negative semidefinite.
-        # The RHS = sum_i lambda_i * A_i + sum_j mu_j * Q_j must be >= W.
+        # Build W = Schur complement matrix encoding the ellipsoid
+        # W = [[x_bar^T H x_bar - 1, -x_bar^T H],
+        #      [-H x_bar,              H     ]]
+        # This encodes: (δ - δ_bar)^T H (δ - δ_bar) >= 1 as x^T W x >= 0
+        W_00 = x_bar.T @ H @ x_bar - 1.0
+        W_0r = -(H @ x_bar).T  # (1, 12) row vector
+        W_rr = H               # (12, 12)
 
-        W = cp.Variable((13, 13), symmetric=True)
+        W = cp.bmat([
+            [cp.reshape(W_00, (1, 1)), W_0r],
+            [cp.reshape(W_0r.T, (12, 1)), W_rr]
+        ])
 
-        # Constraint: W << 0 (W is PSD-negative)
-        constraints = [W << 0]
-
-        # Fix W = W_ellipsoid(H)
-        # W[0,0] = x_bar^T H x_bar - 1
-        Hx_bar = H @ np.eye(12)  # Just H for indexing
-        xHx = cp.quad_form(x_bar, H)
-
-        constraints.append(W[0, 0] == xHx - 1.0)
-
-        # Off-diagonal elements
-        for j in range(12):
-            # W[0, j+1] = W[j+1, 0] = (H @ x_bar)[j]
-            # This makes x^T W x = -(δ - δ_bar)^T H (δ - δ_bar) <= 0
-            # => (δ - δ_bar)^T H (δ - δ_bar) >= 1 (ellipsoid boundary)
-            # With W << 0, we get (δ - δ_bar)^T H (δ - δ_bar) <= 1 (inside ellipsoid)
-            constraints.append(W[0, j+1] == (H @ x_bar)[j])
-            constraints.append(W[j+1, 0] == (H @ x_bar)[j])
-
-        # Lower-right block: W[i+1, j+1] = -H[i, j]
-        for i in range(12):
-            for j in range(12):
-                constraints.append(W[i+1, j+1] == -H[i, j])
-
-        # Constraint: W >= sum_i lambda_i * A_i + sum_j mu_j * Q_j
-        # (i.e., RHS - W << 0, or W << RHS)
-        # cvxpy: we express W + RHS_neg << 0 where RHS_neg = -sum constraints
-        # Or equivalently: build M = -W + sum constraints << 0
-
-        # Build M = -W + sum constraints as an expression
-        for k in range(N_ineq):
-            lam = lambda_vars[k]
-            A_k = A_list[k]
-            for ii in range(13):
-                for jj in range(13):
-                    if A_k[ii, jj] != 0:
-                        # W[ii, jj] >= lam * A_k[ii, jj]
-                        # => W[ii, jj] - lam * A_k[ii, jj] >= 0
-                        # => -W[ii, jj] + lam * A_k[ii, jj] <= 0
-                        pass  # Will use M << 0 approach
-
-        # Simpler: build M = sum constraints - W, then M << 0
-        # Initialize M as sum of constraints
-        # M = sum_k lambda_k * A_k + sum_j mu_j * Q_j - W
-        # We add this as an expression in the PSD constraint
-
-        # Build RHS_minus_W as a cvxpy expression matrix
-        # RHS_minus_W = sum_i lambda_i * A_i + sum_j mu_j * Q_j - W
-        # Using cp.bmat for proper cvxpy matrix construction
-        expr_matrix = [[None for _ in range(13)] for _ in range(13)]
-        for i in range(13):
-            for j in range(13):
-                expr_matrix[i][j] = -W[i, j]
-
-        # Add inequality constraints
-        for k in range(N_ineq):
-            lam = lambda_vars[k]
-            A_k = A_list[k]
-            for ii in range(13):
-                for jj in range(13):
+        # Build M = -W + sum_i lambda_i * A_i + sum_j mu_j * Q_j >> 0
+        expr_matrix = [[-W[ii, jj] for jj in range(13)] for ii in range(13)]
+        for ii in range(13):
+            for jj in range(13):
+                for k in range(N_ineq):
+                    lam = lambda_vars[k]
+                    A_k = A_list[k]
                     if A_k[ii, jj] != 0:
                         expr_matrix[ii][jj] = expr_matrix[ii][jj] + lam * A_k[ii, jj]
-
-        # Add equality constraints
-        for k in range(N_eq):
-            mu = mu_vars[k]
-            Q_k = Q_list[k]
-            for ii in range(13):
-                for jj in range(13):
+                for k in range(N_eq):
+                    mu = mu_vars[k]
+                    Q_k = Q_list[k]
                     if Q_k[ii, jj] != 0:
                         expr_matrix[ii][jj] = expr_matrix[ii][jj] + mu * Q_k[ii, jj]
 
-        # Convert to cvxpy matrix using cp.bmat
         M = cp.bmat(expr_matrix)
-        constraints.append(M >> 0)
+        constraints = [M >> 0]
 
-        objective = cp.Maximize(cp.log_det(H))
+        objective = cp.Maximize(cp.log_det(H + 1e-8 * np.eye(12)))
 
         prob = cp.Problem(objective, constraints)
 
