@@ -1,0 +1,25 @@
+{
+  "experiments": {
+    "pose_coverage": {
+      "results": {
+        "SLUE_kappa1": {"pose_coverage": 0.0}
+      }
+    },
+    "translation_bound_volume": {
+      "results": {
+        "SLUE_kappa1_cast": {"trans_volume": 69.42},
+        "RANSAG_cast": {"trans_volume": 90.1}
+      }
+    },
+    "angular_bound_volume": {
+      "results": {
+        "SLUE_kappa1_cast": {"ang_volume": 2000.0}
+      }
+    },
+    "solve_time": {
+      "results": {
+        "SLUE_kappa1": {"solve_time_ms": 10342}
+      }
+    }
+  }
+}

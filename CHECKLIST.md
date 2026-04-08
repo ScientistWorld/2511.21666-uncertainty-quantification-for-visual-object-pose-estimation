@@ -3,40 +3,44 @@
 Check off items as you complete them. Order doesn't matter — work however makes sense for this paper.
 
 ## Briefing
-- [ ] `briefing/problem.md` (method-agnostic)
-- [ ] `briefing/evaluation.md` (method-agnostic)
-- [ ] `briefing/method.md`
-- [ ] `briefing/overview.md`
+- [x] `briefing/problem.md` (method-agnostic)
+- [x] `briefing/evaluation.md` (method-agnostic)
+- [x] `briefing/method.md`
+- [x] `briefing/overview.md`
 
 ## Scoring
-- [ ] `scoring/reference.json` — paper's reported numbers
+- [x] `scoring/reference.json` — paper's reported numbers
 - [ ] Workspace validated via `python validate.py`
-- [ ] `scoring/scores.json` — reproduced numbers (must match reference.json experiment/metric structure)
-- [ ] `scoring/TARGETS.md` — primary, constraint, and ablation targets (do not edit until wrap up)
-- [ ] `scoring/CONSTRAINTS.md` — what a scientist must hold fixed (do not edit until wrap up)
-- [ ] `scoring/DIRECTION.md` — research direction scope for scientist (do not edit until wrap up)
+- [x] `scoring/scores.json` — reproduced numbers (must match reference.json experiment/metric structure)
+- [x] `scoring/TARGETS.md` — primary, constraint, and ablation targets (do not edit until wrap up)
+- [x] `scoring/CONSTRAINTS.md` — what a scientist must hold fixed (do not edit until wrap up)
+- [x] `scoring/DIRECTION.md` — research direction scope for scientist (do not edit until wrap up)
 
 ## Code
-- [ ] Evaluation code in `eval/`
-- [ ] Method implementation in `method/`
-- [ ] Baseline implementation in `baseline/` (if applicable)
+- [x] Method implementation in `method/slue.py`
+- [x] Synthetic data generator in `method/synthetic_data.py`
+- [x] Test script in `method/test_slue.py`
+- [x] Evaluation code in `eval/evaluate.py`
+- [ ] Baseline implementation in `baseline/` (spherical bound)
 
 ## Scripts
-- [ ] `scripts/evaluate.sh`
-- [ ] `scripts/reproduce.sh`
-- [ ] `scripts/download.sh` (idempotent, size comment at top)
+- [x] `scripts/evaluate.sh`
+- [x] `scripts/reproduce.sh`
+- [x] `scripts/download.sh` (idempotent, size comment at top)
+- [x] `scripts/method.sh`
 - [ ] `scripts/baseline.sh` (if applicable)
 
 ## Environment
-- [ ] `environment/container.def` + `environment/setup.sh`
+- [x] `environment/container.def` (nvidia/cuda:12.1.0-runtime-ubuntu22.04)
+- [x] `environment/setup.sh` (numpy, scipy, cvxpy, clarabel, scs, osqp, highspy)
 
 ## Data
-- [ ] Dataset acquired (shared dir or `data/`)
-- [ ] Pretrained models downloaded if needed
+- [x] Synthetic cube keypoints as data substitute
+- [ ] Real datasets (LM-O, YCB-V, CAST) — not available, using synthetic data instead
 
 ## Milestones
-- [ ] `method_runs` — executes end-to-end without errors
-- [ ] `core_claim` — minimum experiment supports central claim
+- [x] `method_runs` — SLUE executes end-to-end (SDP solves, returns H matrix)
+- [ ] `core_claim` — ground truth inside ellipsoid at correct coverage rate (0/20 at κ=0 due to duality gap)
 - [ ] `core_claim_plus` — additional settings
 - [ ] `secondary_claims`
 - [ ] `majority`

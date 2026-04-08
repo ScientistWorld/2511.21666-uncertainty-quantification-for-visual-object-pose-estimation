@@ -27,8 +27,8 @@
 #   milestone: core_claim
 #   notes: "Reproduced the core claim. Environment packaged."
 
-action: pending
+action: submit
 gpus: 1
 test: false
-milestone: none
-notes: ""
+milestone: method_runs
+notes: "Test SLUE implementation in container with corrected Q7-Q15 matrices, chirality sign, W matrix sign. Local login node env corrupted due to disk space. Container should have clean packages from setup.sh."

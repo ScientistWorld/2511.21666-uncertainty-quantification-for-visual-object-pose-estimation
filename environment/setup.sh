@@ -16,4 +16,4 @@
 
 set -e
 
-# uv pip install --system <packages>
+uv pip install --system --no-cache numpy scipy cvxpy clarabel scs osqp highspy

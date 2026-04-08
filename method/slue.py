@@ -39,7 +39,7 @@ class SLUE:
     computes the minimum-volume ellipsoid containing all consistent poses.
     """
 
-    def __init__(self, kappa: int = 0, solver: str = 'SCS'):
+    def __init__(self, kappa: int = 0, solver: str = 'CLARABEL'):
         self.kappa = kappa
         self.solver = solver
         self.H_opt = None
@@ -79,15 +79,18 @@ class SLUE:
         Q_list.append(make_Q([(2,5,1),(3,6,1),(4,7,1)]))  # Q4
         Q_list.append(make_Q([(2,8,1),(3,9,1),(4,10,1)]))  # Q5
         Q_list.append(make_Q([(5,8,1),(6,9,1),(7,10,1)]))  # Q6
-        Q_list.append(make_Q([(3,7,1),(4,6,-1),(8,2,-1)]))  # Q7
-        Q_list.append(make_Q([(4,5,1),(2,7,-1),(9,3,-1)]))  # Q8
-        Q_list.append(make_Q([(2,6,1),(3,5,-1),(10,4,-1)]))  # Q9
-        Q_list.append(make_Q([(3,7,-1),(4,6,1),(5,2,-1)]))  # Q10
-        Q_list.append(make_Q([(4,5,-1),(2,7,1),(6,3,-1)]))  # Q11
-        Q_list.append(make_Q([(2,6,-1),(3,5,1),(7,4,-1)]))  # Q12
-        Q_list.append(make_Q([(3,8,-1),(4,7,1),(8,5,-1)]))  # Q13
-        Q_list.append(make_Q([(2,8,1),(4,7,-1),(9,6,-1)]))  # Q14
-        Q_list.append(make_Q([(3,8,-1),(2,9,1),(10,7,-1)]))  # Q15
+        # Cross-product constraints: r1 × r2 = r3
+        Q_list.append(make_Q([(3,7,1),(4,6,-1),(1,8,-1)]))  # Q7
+        Q_list.append(make_Q([(4,5,1),(2,7,-1),(1,9,-1)]))  # Q8
+        Q_list.append(make_Q([(3,7,1),(4,6,-1),(8,2,-1)]))  # Q9 (same as Q7: r1×r2=r3 comp 2)
+        # Cross-product constraints: r2 × r3 = r1
+        Q_list.append(make_Q([(6,10,1),(7,9,-1),(1,2,-1)]))  # Q10
+        Q_list.append(make_Q([(7,8,1),(5,10,-1),(1,3,-1)]))  # Q11
+        Q_list.append(make_Q([(5,9,1),(6,8,-1),(1,4,-1)]))  # Q12
+        # Cross-product constraints: r3 × r1 = r2
+        Q_list.append(make_Q([(9,4,1),(10,3,1),(1,5,-1)]))  # Q13 r3×r1=r2 comp 0
+        Q_list.append(make_Q([(10,2,1),(8,4,-1),(1,6,-1)]))  # Q14
+        Q_list.append(make_Q([(8,3,1),(9,2,-1),(1,7,-1)]))  # Q15
 
         assert len(Q_list) == 15
 
@@ -108,7 +111,7 @@ class SLUE:
             l_chir = np.zeros(13)
             l_chir[1:10] = np.kron(b_i, e3).T
             l_chir[10:13] = e3
-            A_list.append(make_linear_constraint(-l_chir))
+            A_list.append(make_linear_constraint(l_chir))  # x^T A x = -l_chir^T x <= 0 ⟺ l_chir^T x >= 0 (chirality)
 
             # Backprojection constraints
             for j in range(2):
@@ -180,12 +183,12 @@ class SLUE:
 
         # Off-diagonal elements
         for j in range(12):
-            # W[0, j+1] = W[j+1, 0] = -x_bar[j] * (H @ x_bar)[j]
-            # Actually: -x_bar^T H * e_{j+1} = -(H @ x_bar)[j] = -H[j,:] @ x_bar
-            # = -sum_k H[j,k] * x_bar[k]
-            # This is the (j)-th element of -H @ x_bar
-            constraints.append(W[0, j+1] == -(H @ x_bar)[j])
-            constraints.append(W[j+1, 0] == -(H @ x_bar)[j])
+            # W[0, j+1] = W[j+1, 0] = (H @ x_bar)[j]
+            # This makes x^T W x = -(δ - δ_bar)^T H (δ - δ_bar) <= 0
+            # => (δ - δ_bar)^T H (δ - δ_bar) >= 1 (ellipsoid boundary)
+            # With W << 0, we get (δ - δ_bar)^T H (δ - δ_bar) <= 1 (inside ellipsoid)
+            constraints.append(W[0, j+1] == (H @ x_bar)[j])
+            constraints.append(W[j+1, 0] == (H @ x_bar)[j])
 
         # Lower-right block: W[i+1, j+1] = -H[i, j]
         for i in range(12):

@@ -86,9 +86,12 @@ def generate_synthetic_problem(
     calibration_scores = np.array(calibration_scores)  # (n_cal, N)
 
     # Compute quantile-based uncertainty radii for each keypoint
-    # For split conformal prediction: adjusted (1-alpha)(1+1/n) quantile
+    # For split conformal prediction with joint coverage across N keypoints:
+    # Use Bonferroni correction to ensure (1-alpha) joint coverage
+    # Per-keypoint coverage: 1 - alpha/N
+    # Quantile: (1 - alpha/N) * (n+1)/n
     n = n_calibration
-    quantile_level = (1 - alpha) * (1 + 1/n)
+    quantile_level = (1 - alpha / N) * (n + 1) / n
     quantile_level = min(quantile_level, 1.0)
 
     keypoint_radii = np.array([
