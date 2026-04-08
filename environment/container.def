@@ -23,9 +23,9 @@
 # in which case use 'devel' (~4 GB).
 
 # --- CPU-only base (default) ---
-# Use GHCR to avoid Docker Hub unauthenticated rate limits (100 pulls/6hrs)
+# Use debian-slim + manual Python install to avoid Docker Hub rate limits on python image
 Bootstrap: docker
-From: ghcr.io/docker-library/python:3.12-slim
+From: debian:bookworm-slim
 
 %files
     # Data that the agent can see (training data + test features only)
@@ -43,10 +43,12 @@ From: ghcr.io/docker-library/python:3.12-slim
 
 %post
     apt-get update && apt-get install -y --no-install-recommends \
+        python3 python3-pip python3-dev \
         libomp-dev libgl1-mesa-glx libglib2.0-0 \
         tmux nano vim-tiny less curl wget git && \
     ln -sf /usr/bin/vim.tiny /usr/bin/vim && \
-    rm -rf /var/lib/apt/lists/*
+    rm -rf /var/lib/apt/lists/* \
+    && ln -sf /usr/bin/python3 /usr/bin/python
 
     # *** DO NOT put pip install here. Use setup.sh instead. ***
 
