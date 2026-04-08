@@ -82,13 +82,11 @@ class SLUE:
         # Cross-product constraints: r1 × r2 = r3
         Q_list.append(make_Q([(3,7,1),(4,6,-1),(1,8,-1)]))  # Q7
         Q_list.append(make_Q([(4,5,1),(2,7,-1),(1,9,-1)]))  # Q8
-        Q_list.append(make_Q([(3,7,1),(4,6,-1),(8,2,-1)]))  # Q9 (same as Q7: r1×r2=r3 comp 2)
-        # Cross-product constraints: r2 × r3 = r1
+        Q_list.append(make_Q([(2,6,1),(3,5,-1),(1,10,-1)]))  # Q9
         Q_list.append(make_Q([(6,10,1),(7,9,-1),(1,2,-1)]))  # Q10
         Q_list.append(make_Q([(7,8,1),(5,10,-1),(1,3,-1)]))  # Q11
         Q_list.append(make_Q([(5,9,1),(6,8,-1),(1,4,-1)]))  # Q12
-        # Cross-product constraints: r3 × r1 = r2
-        Q_list.append(make_Q([(9,4,1),(10,3,1),(1,5,-1)]))  # Q13 r3×r1=r2 comp 0
+        Q_list.append(make_Q([(9,4,1),(10,3,-1),(1,5,-1)]))  # Q13
         Q_list.append(make_Q([(10,2,1),(8,4,-1),(1,6,-1)]))  # Q14
         Q_list.append(make_Q([(8,3,1),(9,2,-1),(1,7,-1)]))  # Q15
 
@@ -99,8 +97,8 @@ class SLUE:
         e3 = np.array([0.0, 0.0, 1.0])
 
         def make_linear_constraint(l):
-            """Linear constraint l^T x >= 0, encoded as x^T A x <= 0."""
-            return -0.5 * (np.outer(l, e1) + np.outer(e1, l))
+            """Linear constraint l^T x >= 0, encoded as x^T A x >= 0."""
+            return 0.5 * (np.outer(l, e1) + np.outer(e1, l))
 
         for i in range(N):
             b_i = keypoints_3d[i]
@@ -252,7 +250,15 @@ class SLUE:
         prob = cp.Problem(objective, constraints)
 
         try:
-            result = prob.solve(solver=self.solver, verbose=False, max_iters=5000)
+            if self.solver == 'SCS':
+                result = prob.solve(solver=self.solver, verbose=False, max_iters=5000)
+            elif self.solver == 'CLARABEL':
+                result = prob.solve(
+                    solver=self.solver, verbose=False,
+                    tol_gap_abs=1e-2, tol_gap_rel=1e-2, tol_feas=1e-4, max_iter=500
+                )
+            else:
+                result = prob.solve(solver=self.solver, verbose=False)
             self.sol_time = time.time() - t_start
 
             if prob.status in ['optimal', 'optimal_inaccurate']:

@@ -27,7 +27,7 @@ def test_basic():
         noise_std=2.0, alpha=0.1, n_calibration=100
     )
 
-    solver = SLUE(kappa=0, solver='SCS')
+    solver = SLUE(kappa=0, solver='CLARABEL')
     result = solver.solve(
         problem['keypoints_3d'],
         problem['keypoints_2d_det'],
@@ -72,7 +72,7 @@ def test_coverage():
     np.random.seed(42)
 
     problems = create_dataset(n_problems=20, noise_std=2.0, alpha=0.1)
-    solver = SLUE(kappa=0, solver='SCS')
+    solver = SLUE(kappa=0, solver='CLARABEL')
 
     covered = 0
     solved = 0
@@ -116,7 +116,7 @@ def test_vs_baseline():
     problems = create_dataset(n_problems=5, noise_std=2.0, alpha=0.1)
 
     for i, problem in enumerate(problems[:3]):
-        solver = SLUE(kappa=0, solver='SCS')
+        solver = SLUE(kappa=0, solver='CLARABEL')
         result = solver.solve(
             problem['keypoints_3d'],
             problem['keypoints_2d_det'],

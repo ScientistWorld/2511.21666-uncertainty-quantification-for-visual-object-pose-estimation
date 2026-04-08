@@ -34,7 +34,7 @@ for i in range(20):
     problem = generate_synthetic_problem(keypoints_3d, R_gt, t_gt, K, noise_std=2.0, alpha=0.1, n_calibration=100)
     problems.append(problem)
 
-solver = SLUE(kappa=0, solver='SCS')
+solver = SLUE(kappa=0, solver='CLARABEL')
 results = run_evaluation(problems, solver)
 
 print(f'Coverage rate: {results[\"coverage_rate\"]:.1%}')
