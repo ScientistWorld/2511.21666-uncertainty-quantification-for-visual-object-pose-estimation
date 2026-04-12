@@ -107,35 +107,44 @@ class SLUE:
         Q_list.append(make_Q_equality([(1,7,1),(2,8,1),(3,9,1)]))  # Q5
         Q_list.append(make_Q_equality([(4,7,1),(5,8,1),(6,9,1)]))  # Q6
         # Cross-product: r1 x r2 = r3
-        # r1_y*r2_z - r1_z*r2_y - r3_x = 0  => H[2,6]=1, H[3,5]=-1, c[7]=1
-        Q_list.append(make_Q_equality([(2,6,1),(3,5,-1)], d=0.0,
-            c=np.array([0,0,0,0,0,0,1,0,0,0,0,0])))  # Q7
-        # r1_y*r2_x - r1_x*r2_z - r3_y = 0  => H[3,4]=1, H[2,6]=-1, c[8]=1
-        Q_list.append(make_Q_equality([(3,4,1),(2,6,-1)], d=0.0,
-            c=np.array([0,0,0,0,0,0,0,1,0,0,0,0])))  # Q8
-        # r1_x*r2_y - r1_y*r2_x - r3_z = 0  => H[2,5]=1, H[1,4]=-1, c[9]=1
-        Q_list.append(make_Q_equality([(2,5,1),(1,4,-1)], d=0.0,
-            c=np.array([0,0,0,0,0,0,0,0,1,0,0,0])))  # Q9
+        # r1_y*r2_z - r1_z*r2_y - r3_x = 0  => v1*v5 - v2*v4 - v6 = 0
+        # H[1,5]=0.5, H[2,4]=-0.5, c[6]=-0.5
+        Q_list.append(make_Q_equality([(2,6,0.5),(3,5,-0.5)], d=0.0,
+            c=np.array([0,0,0,0,0,0,-0.5,0,0,0,0,0])))  # Q7
+        # r1_z*r2_x - r1_x*r2_z - r3_y = 0  => v2*v3 - v0*v5 - v7 = 0
+        # H[2,3]=0.5, H[0,5]=-0.5, c[7]=-0.5
+        Q_list.append(make_Q_equality([(3,4,0.5),(1,6,-0.5)], d=0.0,
+            c=np.array([0,0,0,0,0,0,0,-0.5,0,0,0,0])))  # Q8
+        # r1_x*r2_y - r1_y*r2_x - r3_z = 0  => v0*v4 - v1*v3 - v8 = 0
+        # H[0,4]=0.5, H[1,3]=-0.5, c[8]=-0.5
+        Q_list.append(make_Q_equality([(1,5,0.5),(2,4,-0.5)], d=0.0,
+            c=np.array([0,0,0,0,0,0,0,0,-0.5,0,0,0])))  # Q9
         # Cross-product: r2 x r3 = r1
-        # r2_z*r3_y - r2_y*r3_z - r1_x = 0  => H[6,10]=1, H[7,9]=-1, c[4]=1
-        Q_list.append(make_Q_equality([(6,10,1),(7,9,-1)], d=0.0,
-            c=np.array([0,0,0,0,1,0,0,0,0,0,0,0])))  # Q10
-        # r2_y*r3_x - r2_x*r3_z - r1_y = 0  => H[7,8]=1, H[5,10]=-1, c[5]=1
-        Q_list.append(make_Q_equality([(7,8,1),(5,10,-1)], d=0.0,
-            c=np.array([0,0,0,0,0,1,0,0,0,0,0,0])))  # Q11
-        # r2_x*r3_y - r2_y*r3_x - r1_z = 0  => H[5,9]=1, H[6,8]=-1, c[6]=1
-        Q_list.append(make_Q_equality([(5,9,1),(6,8,-1)], d=0.0,
-            c=np.array([0,0,0,0,0,0,1,0,0,0,0,0])))  # Q12
+        # r2_y*r3_z - r2_z*r3_y - r1_x = 0  => v4*v8 - v5*v7 - v0 = 0
+        # H[4,8]=0.5, H[5,7]=-0.5, c[0]=-0.5
+        Q_list.append(make_Q_equality([(5,9,0.5),(6,8,-0.5)], d=0.0,
+            c=np.array([-0.5,0,0,0,0,0,0,0,0,0,0,0])))  # Q10
+        # r2_z*r3_x - r2_x*r3_z - r1_y = 0  => v5*v6 - v3*v8 - v1 = 0
+        # H[5,6]=0.5, H[3,8]=-0.5, c[1]=-0.5
+        Q_list.append(make_Q_equality([(6,7,0.5),(4,9,-0.5)], d=0.0,
+            c=np.array([0,-0.5,0,0,0,0,0,0,0,0,0,0])))  # Q11
+        # r2_x*r3_y - r2_y*r3_x - r1_z = 0  => v3*v7 - v4*v6 - v2 = 0
+        # H[3,7]=0.5, H[4,6]=-0.5, c[2]=-0.5
+        Q_list.append(make_Q_equality([(4,8,0.5),(5,7,-0.5)], d=0.0,
+            c=np.array([0,0,-0.5,0,0,0,0,0,0,0,0,0])))  # Q12
         # Cross-product: r3 x r1 = r2
-        # r3_y*r1_z - r3_z*r1_y - r2_x = 0  => H[9,4]=1, H[10,3]=-1, c[7]=-1
-        Q_list.append(make_Q_equality([(9,4,1),(10,3,-1)], d=0.0,
-            c=np.array([0,0,0,0,0,0,0,-1,0,0,0,0])))  # Q13
-        # r3_z*r1_x - r3_x*r1_z - r2_y = 0  => H[9,2]=1, H[8,4]=-1, c[8]=-1
-        Q_list.append(make_Q_equality([(9,2,1),(8,4,-1)], d=0.0,
-            c=np.array([0,0,0,0,0,0,0,0,-1,0,0,0])))  # Q14
-        # r3_x*r1_y - r3_y*r1_x - r2_z = 0  => H[8,3]=1, H[9,2]=-1, c[9]=-1
-        Q_list.append(make_Q_equality([(8,3,1),(9,2,-1)], d=0.0,
-            c=np.array([0,0,0,0,0,0,0,0,0,-1,0,0])))  # Q15
+        # r3_y*r1_z - r3_z*r1_y - r2_x = 0  => v7*v2 - v8*v1 - v3 = 0
+        # H[7,2]=0.5, H[8,1]=-0.5, c[3]=-0.5
+        Q_list.append(make_Q_equality([(8,3,0.5),(9,2,-0.5)], d=0.0,
+            c=np.array([0,0,0,-0.5,0,0,0,0,0,0,0,0])))  # Q13
+        # r3_z*r1_x - r3_x*r1_z - r2_y = 0  => v8*v0 - v6*v2 - v4 = 0
+        # H[8,0]=0.5, H[6,2]=-0.5, c[4]=-0.5
+        Q_list.append(make_Q_equality([(9,1,0.5),(7,3,-0.5)], d=0.0,
+            c=np.array([0,0,0,0,-0.5,0,0,0,0,0,0,0])))  # Q14
+        # r3_x*r1_y - r3_y*r1_x - r2_z = 0  => v6*v1 - v7*v0 - v5 = 0
+        # H[6,1]=0.5, H[7,0]=-0.5, c[5]=-0.5
+        Q_list.append(make_Q_equality([(7,2,0.5),(8,1,-0.5)], d=0.0,
+            c=np.array([0,0,0,0,0,-0.5,0,0,0,0,0,0])))  # Q15
 
         assert len(Q_list) == 15
 
@@ -178,33 +187,38 @@ class SLUE:
             A_list.append(make_linear_homogenized(c_chir))
 
             # ---- Backprojection: |k_j^T(Rb+t) - y_j| <= r_i * depth ----
-            # From Julia: full quadratic form with H_rr, H_tt, H_cross blocks
-            # H = (iy3*kr_bK)'*(iy3*kr_bK) - r_i^2 * (e3'*kr_bK)'*(e3'*kr_bK)
+            # From paper: (k_j - y_j + r_i*e3)^T(Rb+t) >= 0
+            # Decompose: k_j - y_j = K[j,:] - y_j*e3^T
+            # k_j - y_j + r_i*e3 = K[j,:] + (r_i - y_j)*e3^T
+            # Full quadratic form H_bp = sum over j of:
+            #   (iy3_j * kr_bK)^T * (iy3_j * kr_bK)
+            # where iy3_j = I - (r_i - y_j) * e3*e3^T
             # kr_bK = kron(b_i, K)  (3, 9) in Python
-            # iy3_j = I - y_j * e3*e3^T
-            # e3'*K is (1, 3)
 
             kr_bK = np.kron(b_i, K)  # (3, 9)
-            e3T_kr = e3 @ kr_bK     # (1, 9): [b_x, b_y, b_z] weighted by K row 2
             e3T_K = e3 @ K          # (1, 3): K[2, :]
 
-            # Build rank-2 backprojection H matrix (12, 12)
             H_bp = np.zeros((12, 12))
             for j in range(2):
                 y_j = y_u if j == 0 else y_v
-                iy3 = np.eye(3) - y_j * np.outer(e3, e3)
+                offset = r_i - y_j  # (r_i - y_u) or (r_i - y_v)
+                iy3 = np.eye(3) - offset * np.outer(e3, e3)
 
                 # iy3 * kr_bK  -> (3, 9)
                 iy3_kr = iy3 @ kr_bK
 
+                # Compute e3^T * kr_bK with offset factored in
+                # e3^T * (I - offset*e3*e3^T) = e3^T - offset*0 = e3^T
+                e3T_kr = e3 @ kr_bK  # (1, 9)
+
                 # H[1:9, 1:9] rotation block
-                H_rr = iy3_kr.T @ iy3_kr - r_i**2 * np.outer(e3T_kr, e3T_kr)
+                H_rr = iy3_kr.T @ iy3_kr
 
                 # H[10:12, 10:12] translation block
-                H_tt = iy3.T @ iy3 - r_i**2 * np.outer(e3T_K, e3T_K)
+                H_tt = iy3.T @ iy3
 
                 # H[1:9, 10:12] and H[10:12, 1:9] cross block
-                H_cross = iy3_kr.T @ iy3 - r_i**2 * np.outer(e3T_kr, e3T_K)
+                H_cross = iy3_kr.T @ iy3
 
                 # Assemble into H_bp
                 H_bp[0:9, 0:9] += H_rr
@@ -212,7 +226,7 @@ class SLUE:
                 H_bp[0:9, 9:12] += H_cross
                 H_bp[9:12, 0:9] += H_cross.T
 
-            # Assemble 13x13 matrix (0th row/col from H_bp in lower block)
+            # Assemble 13x13 matrix
             H_full = np.zeros((13, 13))
             H_full[1:13, 1:13] = H_bp
             A_list.append(H_full)
@@ -263,13 +277,14 @@ class SLUE:
         # W = [[x_bar^T H x_bar - 1, -x_bar^T H],
         #      [-H x_bar,              H     ]]
         # This encodes: (δ - δ_bar)^T H (δ - δ_bar) >= 1 as x^T W x >= 0
-        W_00 = x_bar.T @ H @ x_bar - 1.0
-        W_0r = -(H @ x_bar).T  # (1, 12) row vector
-        W_rr = H               # (12, 12)
+        W_00 = x_bar.T @ H @ x_bar - 1.0  # scalar
+        W_01 = cp.reshape(-(H @ x_bar).T, (1, 12))  # (1, 12)
+        W_10 = cp.reshape(-(H @ x_bar), (12, 1))    # (12, 1)
+        W_11 = H                                      # (12, 12)
 
         W = cp.bmat([
-            [cp.reshape(W_00, (1, 1)), W_0r],
-            [cp.reshape(W_0r.T, (12, 1)), W_rr]
+            [cp.reshape(W_00, (1, 1)), W_01],
+            [W_10,                     W_11]
         ])
 
         # Build M = -W + sum_i lambda_i * A_i + sum_j mu_j * Q_j >> 0

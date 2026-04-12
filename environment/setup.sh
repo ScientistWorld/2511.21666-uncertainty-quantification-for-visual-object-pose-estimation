@@ -11,9 +11,9 @@
 # IMPORTANT: Install into the SYSTEM Python, not a virtual environment.
 # The overlay may be recreated on container rebuilds — a venv inside
 # it will be lost and all subsequent jobs will fail.
-# Use: uv pip install --system <packages>
+# Use: python3 -m pip install <packages>
 # Do NOT create a venv (python -m venv, virtualenv, etc.).
 
 set -e
 
-uv pip install --system --no-cache numpy scipy cvxpy clarabel scs osqp highspy
+python3 -m pip install --no-cache-dir numpy scipy cvxpy clarabel scs osqp highspy

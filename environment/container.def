@@ -22,10 +22,10 @@
 # Use 'runtime' (~1 GB) unless you need to compile CUDA code,
 # in which case use 'devel' (~4 GB).
 
-# --- CPU-only base (default) ---
-# Docker Hub python image — most reliable option
+# --- CPU-only base ---
+# Docker Hub python (registry-1 is the actual registry hostname)
 Bootstrap: docker
-From: python:3.12-slim
+From: registry.hub.docker.com/library/python:3.12-slim
 
 %files
     # Data that the agent can see (training data + test features only)
@@ -43,16 +43,39 @@ From: python:3.12-slim
 
 %post
     apt-get update && apt-get install -y --no-install-recommends \
-        libomp-dev libgl1-mesa-glx libglib2.0-0 \
-        tmux nano vim-tiny less curl wget git && \
+        python3 python3-pip python3-dev \
+        git vim nano curl wget tmux less libgl1-mesa-glx libglib2.0-0 && \
     ln -sf /usr/bin/vim.tiny /usr/bin/vim && \
-    rm -rf /var/lib/apt/lists/* \
-    && ln -sf /usr/bin/python3 /usr/bin/python
+    rm -rf /var/lib/apt/lists/* && \
+    ln -sf /usr/bin/python3 /usr/bin/python
 
     # *** DO NOT put pip install here. Use setup.sh instead. ***
 
     mkdir -p /home/user/data
     chmod 755 /home/user
+
+
+    # --- Merged from setup.sh ---
+    pip install --break-system-packages uv 2>/dev/null || pip install uv 2>/dev/null || true
+    export UV_SYSTEM_PYTHON=1 UV_BREAK_SYSTEM_PACKAGES=1
+    # Install Python packages into the container overlay.
+    #
+    # This script is run by the system on the login node (which has internet)
+    # inside the container with a persistent overlay. Changes persist across
+    # job submissions without rebuilding the container.
+    #
+    # Put ALL pip installs here, NOT in container.def.
+    # Only use container.def for the base Docker image and apt-get packages.
+    #
+    # IMPORTANT: Install into the SYSTEM Python, not a virtual environment.
+    # The overlay may be recreated on container rebuilds — a venv inside
+    # it will be lost and all subsequent jobs will fail.
+    # Use: uv pip install <packages>
+    # Do NOT create a venv (python -m venv, virtualenv, etc.).
+    
+    set -e
+    
+    uv pip install numpy scipy cvxpy clarabel scs osqp highspy
 
 %environment
     export HOME=/home/user
