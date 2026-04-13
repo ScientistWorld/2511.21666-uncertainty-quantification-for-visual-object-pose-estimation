@@ -12,7 +12,7 @@ cd /home/user
 
 export PYTHONPATH="/home/user/pypackages:/home/user/pylibs:/home/user/method:/home/user:${PYTHONPATH:-}"
 
-/usr/bin/python3.12 -c "
+python3 -c "
 import sys
 sys.path.insert(0, '/home/user/method')
 sys.path.insert(0, '/home/user')

@@ -2,4 +2,4 @@ action: submit
 gpus: 0
 test: false
 milestone: method_runs
-notes: "Fix Python version mismatch: container default python3=3.10 but pylibs compiled for 3.12. Use /usr/bin/python3.12 explicitly with PYTHONPATH=pylibs:pypackages. Job 24275864-447 failed with ModuleNotFoundError. Quick test: 3/3 problems solved, 100% coverage, ~31s/problem. Submit for full 20-problem evaluation."
+notes: "Fix Python version mismatch: container default python3=3.10, pylibs compiled for 3.12. Job 972ca782-3dd: /usr/bin/python3.12: No such file in container. Fix: rebuild container with deadsnakes PPA + update-alternatives to set python3.12 as default. scripts/run.sh: use python3 (now 3.12 via alternatives). Full 20-problem evaluation."
