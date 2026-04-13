@@ -1,6 +1,9 @@
 #!/bin/bash
 set -e
 
-uv pip install --system numpy==1.26.4 scipy cvxpy clarabel scs ecos mosek
+# Install Python packages for SLUE pose uncertainty estimation.
+# Uses CLARABEL solver (open-source, no license needed).
+uv pip install --system numpy scipy cvxpy clarabel scs ecos
 
-# Download any models or data (on login node, before job)
+# PyTorch (for any potential deep learning components)
+uv pip install --system torch --index-url https://download.pytorch.org/whl/cpu
