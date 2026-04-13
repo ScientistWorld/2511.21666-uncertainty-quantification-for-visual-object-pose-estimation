@@ -1,44 +1,35 @@
-# Paper's Method
+# SLUE: S-Lemma Uncertainty Ellipsoid Estimation
 
-## Key Contribution
+## Core Idea
+Use the S-lemma (a classical result in convex optimization) to compute the minimum-volume ellipsoid that outer-bounds the set of poses consistent with noisy keypoint detections.
 
-SLUE (S-Lemma Uncertainty Ellipsoid estimation) — a convex optimization method to compute the minimum-volume ellipsoidal outer bound on object pose uncertainty, given high-probability bounds on 2D keypoint detections in a monocular image. The method has a sum-of-squares (SOS) relaxation hierarchy guaranteed to converge to the true minimum-volume ellipsoid.
+## Key Insight
+The keypoint uncertainty constraints can be written as quadratic inequalities in the pose variables (rotation matrix vec(R) ∈ ℝ⁹ and translation t ∈ ℝ³). The SO(3) constraint (R ∈ SO(3)) is also a set of quadratic equality constraints. Together, these define a **semialgebraic set** — a set defined by polynomial inequalities.
 
-## Approach
+## S-Lemma Relaxation (First-Order, κ=1)
+The S-lemma states that for a single quadratic constraint, the primal (checking if one quadratic is ≤ 0 implies another is ≤ 0) and its dual (there exists λ ≥ 0 such that W ≼ λ A) are equivalent. For multiple constraints, the generalized S-lemma gives only a relaxation.
 
-The method has three key stages:
+The bounding ellipsoid problem is:
+- Maximize log det(H) (minimize volume)
+- Subject to: W(H) ≽ 0 (under multipliers λ_i ≥ 0 for inequalities, η_j for equalities)
 
-### Stage 1: Keypoint Uncertainty Sets
-From an RGB image, detect pixel locations of object keypoints (e.g., corners of a known 3D model). Use conformal prediction to obtain uncertainty sets (norm-balls) around each detection that contain the ground truth keypoint with probability at least 1-α. This paper uses infinity-norm (square axis-aligned) uncertainty sets for computational efficiency.
+Where W(H) encodes the ellipsoid constraint (x-center)^T H (x-center) ≤ 1.
 
-### Stage 2: Pose Uncertainty Constraint Set
-Each keypoint uncertainty set implies a set of constraints on the object pose (rotation R ∈ SO(3) and translation t ∈ ℝ³). Combining all keypoint constraints and the chirality constraint (keypoints must be in front of the camera) yields a non-convex pose uncertainty constraint set (𝒫_∞). The ground truth pose is contained in this set with probability at least β.
+This becomes a **semidefinite program (SDP)** with:
+- H: 12×12 PSD matrix (rotation matrix form) or 7×7 (quaternion form)
+- λ: non-negative multipliers for inequality constraints (chirality + backprojection)
+- η: free multipliers for equality constraints (SO(3) constraints)
 
-The constraints can be written in quadratic form as a set of N quadratic inequalities (backprojection + chirality) plus 15 quadratic equality constraints (rotation matrix orthonormal properties).
+## Implementation Steps
+1. **Build constraint matrices**: Convert chirality and backprojection constraints into quadratic form [1; r; t]^T A_i [1; r; t] ≤ 0
+2. **Add SO(3) constraints**: 15 equality constraints encoding R ∈ SO(3)
+3. **Add translation bound**: Limit the translation ellipsoid to a reasonable region
+4. **Solve SDP**: Max log det(H) subject to the S-lemma LMI
+5. **Marginalize**: Project the joint ellipsoid to translation and rotation marginals
 
-### Stage 3: Minimum-Volume Bounding Ellipsoid via S-Lemma
-The pose uncertainty constraint set (𝒫_∞) is non-convex and implicit. The goal is to find the minimum-volume ellipsoid centered at a pose estimate (R̄, t̄) that outer-bounds 𝒫_∞.
+## Extensions
+- **Second-order (κ=2)**: Use sum-of-squares (SOS) hierarchy with polynomial multipliers for tighter bounds
+- **Quaternion form**: Reduce variables from 12 to 7 by representing rotation as a unit quaternion
 
-The key insight is the S-Lemma from convex optimization: the condition "ellipsoid contains 𝒫_∞" can be written as a linear matrix inequality in the ellipsoid matrix H via dual variables (Lagrange multipliers). This yields a semidefinite program (SDP):
-
-maximize: log det(H)
-subject to: W(H) ≼ Σ λᵢ Aᵢ + Σ μⱼ Qⱼ, λᵢ ≥ 0
-
-where W(H) is the ellipsoid matrix and Aᵢ, Qⱼ are the constraint matrices.
-
-A sum-of-squares (SOS) relaxation hierarchy generalizes this to polynomial dual variables, improving the bound tightness while maintaining convexity. The hierarchy converges to the true minimum-volume ellipsoid as the relaxation order increases.
-
-### Marginalization
-The joint ellipsoid in (rotation, translation) is projected to separate:
-- A translation ellipsoid (simple orthogonal projection)
-- An axis-angle orientation ellipsoid (using Rodrigues' rotation formula)
-
-## Main Claims
-
-1. **Primary claim**: SLUE produces substantially tighter translation uncertainty bounds than RANSAG and GRCC — often smaller by multiple orders of magnitude — because it optimizes for the ellipsoid's shape rather than just its scale.
-
-2. **Secondary claims**:
-   - Angular bounds are competitive with baselines
-   - SLUE is significantly faster (39ms at κ=1, 548ms at κ=2) than RANSAG (238ms / 3671ms) and GRCC (36531ms)
-   - Coverage guarantees hold empirically on real datasets
-   - The SOS hierarchy converges to the minimum-volume bound at low relaxation orders
+## Paper Reference
+Shaikewitz, Georgiou, Carlone. "Uncertainty Quantification for Visual Object Pose Estimation." arXiv:2511.21666 (2025).

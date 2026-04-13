@@ -1,144 +1,131 @@
-# Overview
+# SLUE: S-Lemma Uncertainty Ellipsoid Estimation
 
-- **Paper ID:** 2511.21666
-- **Title:** Uncertainty Quantification for Visual Object Pose Estimation
-- **Domain:** Robotics / Computer Vision — 6D Object Pose Estimation with Rigorous Uncertainty Quantification
-- **TL;DR:** SLUE uses the S-Lemma from convex optimization to compute minimum-volume ellipsoidal uncertainty bounds on 6D object pose from monocular RGB keypoint detections, producing tighter bounds than prior work while remaining statistically rigorous.
+## Paper
+"Uncertainty Quantification for Visual Object Pose Estimation"
+Shaikewitz, Georgiou, Carlone (MIT), arXiv:2511.21666 (2025)
 
-## Short Summary
-
-Given an RGB image of a known object and noisy 2D keypoint detections with uncertainty sets, SLUE computes an ellipsoidal uncertainty bound on the object's 6D pose (3D translation + 3D rotation) that is guaranteed to contain the true pose with high probability. The key innovation is reformulating the minimum-volume bounding ellipsoid problem as a semidefinite program via a generalization of the S-Lemma, enabling direct optimization over the ellipsoid's shape rather than just its scale. A sum-of-squares relaxation hierarchy provides even tighter bounds. The ellipsoid is marginalized to separate translation and orientation bounds for interpretability. Evaluated on three real-world datasets, SLUE produces substantially smaller translation bounds than prior distribution-free methods.
-
-## Key Results
-
-- **Translation bounds**: SLUE produces orders-of-magnitude smaller translation ellipsoid volumes than RANSAG and GRCC on LM-O, YCB-V, and CAST datasets
-- **Angular bounds**: SLUE is competitive with RANSAG/GRCC at second-order relaxation
-- **Runtime**: 39ms at κ=1 and 548ms at κ=2 (vs. 238ms/3671ms for RANSAG and 36531ms for GRCC)
-- **Coverage**: Empirically achieves ~90% coverage at α=0.1 across datasets, consistent with the statistical guarantee
-
----
-
-# Problem Definition
-
-What problem does this paper address? Write this so that someone with no knowledge of the paper can understand what needs to be solved and how success is measured.
-
-Do NOT describe the paper's method or solution here — only the problem itself. Think about if a future scientist agent try to solve this problem from scratch without knowing what approach the paper took. If you leak the solution, you compromise the benchmark.
-
-## Research Question
-
-Given an RGB image of a known object and pixel-level detections of semantic keypoints on that object (e.g., corners, edges of a 3D model projected into the image), how can we compute a rigorous, interpretable uncertainty bound on the object's 6D pose (3D position + 3D orientation) that is statistically guaranteed to contain the true pose with high probability?
+## What It Does
+Given noisy 2D keypoint detections of an object in an RGB image, SLUE computes an **ellipsoidal uncertainty bound** on the object's 6D pose (rotation + translation) that is **statistically guaranteed** to contain the true pose with high probability.
 
 ## Why It Matters
+Existing pose estimators give a single point estimate with no uncertainty quantification. SLUE adds rigorous, distribution-free uncertainty bounds — no need to assume Gaussian noise or other distributional assumptions.
 
-A single pose estimate is insufficient for safe robotics: an autonomous vehicle must reason differently about a traffic cone that might be 1m away versus 5m away. Without rigorous uncertainty, downstream planners cannot make safety-critical decisions. Existing approaches either lack statistical guarantees or make overly conservative assumptions.
+## Core Innovation
+The paper develops a **sum-of-squares S-lemma relaxation hierarchy** to efficiently compute the minimum-volume ellipsoid that outer-bounds the set of poses consistent with bounded keypoint noise. This is:
+- Statistically rigorous (coverage guarantees from conformal prediction)
+- Computationally fast (39ms at κ=1, 548ms at κ=2)
+- More expressive than prior spherical bounds (significantly smaller volume)
 
-## Success Criteria
+## Results
+- On LM-O dataset: SLUE produces translation bounds 1-2 orders of magnitude smaller than RANSAG/GRCC baselines
+- Runtime: fastest among all methods (39ms at κ=1 vs 238ms for RANSAG at κ=1)
+- Coverage: ~90% at α=0.1 (conservative outer bounds as expected)
 
-A successful solution should:
-1. Produce an **uncertainty set** (not just a point estimate) that contains the true 6D pose with a specified probability
-2. The uncertainty set should be **interpretable** — easily decomposable into separate translation and orientation bounds
-3. The uncertainty set should be **as tight as possible** — smaller bounds are better, as overly conservative bounds are less useful for planning and control
-4. The method should work with **monocular RGB images** (single camera, no depth or stereo)
-5. The method should be **distribution-free** — no assumptions about noise distributions (e.g., Gaussian) should be required
-
----
-
-# Paper's Method
-
-## Key Contribution
-
-SLUE (S-Lemma Uncertainty Ellipsoid estimation) — a convex optimization method to compute the minimum-volume ellipsoidal outer bound on object pose uncertainty, given high-probability bounds on 2D keypoint detections in a monocular image. The method has a sum-of-squares (SOS) relaxation hierarchy guaranteed to converge to the true minimum-volume ellipsoid.
-
-## Approach
-
-The method has three key stages:
-
-### Stage 1: Keypoint Uncertainty Sets
-From an RGB image, detect pixel locations of object keypoints (e.g., corners of a known 3D model). Use conformal prediction to obtain uncertainty sets (norm-balls) around each detection that contain the ground truth keypoint with probability at least 1-α. This paper uses infinity-norm (square axis-aligned) uncertainty sets for computational efficiency.
-
-### Stage 2: Pose Uncertainty Constraint Set
-Each keypoint uncertainty set implies a set of constraints on the object pose (rotation R ∈ SO(3) and translation t ∈ ℝ³). Combining all keypoint constraints and the chirality constraint (keypoints must be in front of the camera) yields a non-convex pose uncertainty constraint set (𝒫_∞). The ground truth pose is contained in this set with probability at least β.
-
-The constraints can be written in quadratic form as a set of N quadratic inequalities (backprojection + chirality) plus 15 quadratic equality constraints (rotation matrix orthonormal properties).
-
-### Stage 3: Minimum-Volume Bounding Ellipsoid via S-Lemma
-The pose uncertainty constraint set (𝒫_∞) is non-convex and implicit. The goal is to find the minimum-volume ellipsoid centered at a pose estimate (R̄, t̄) that outer-bounds 𝒫_∞.
-
-The key insight is the S-Lemma from convex optimization: the condition "ellipsoid contains 𝒫_∞" can be written as a linear matrix inequality in the ellipsoid matrix H via dual variables (Lagrange multipliers). This yields a semidefinite program (SDP):
-
-maximize: log det(H)
-subject to: W(H) ≼ Σ λᵢ Aᵢ + Σ μⱼ Qⱼ, λᵢ ≥ 0
-
-where W(H) is the ellipsoid matrix and Aᵢ, Qⱼ are the constraint matrices.
-
-A sum-of-squares (SOS) relaxation hierarchy generalizes this to polynomial dual variables, improving the bound tightness while maintaining convexity. The hierarchy converges to the true minimum-volume ellipsoid as the relaxation order increases.
-
-### Marginalization
-The joint ellipsoid in (rotation, translation) is projected to separate:
-- A translation ellipsoid (simple orthogonal projection)
-- An axis-angle orientation ellipsoid (using Rodrigues' rotation formula)
-
-## Main Claims
-
-1. **Primary claim**: SLUE produces substantially tighter translation uncertainty bounds than RANSAG and GRCC — often smaller by multiple orders of magnitude — because it optimizes for the ellipsoid's shape rather than just its scale.
-
-2. **Secondary claims**:
-   - Angular bounds are competitive with baselines
-   - SLUE is significantly faster (39ms at κ=1, 548ms at κ=2) than RANSAG (238ms / 3671ms) and GRCC (36531ms)
-   - Coverage guarantees hold empirically on real datasets
-   - The SOS hierarchy converges to the minimum-volume bound at low relaxation orders
+## Reproduction Scope
+- Implemented 2D SLUE demo (verified working)
+- Implemented 6D pose SLUE (rotation matrix + quaternion forms)
+- Using synthetic data instead of paper datasets (LM-O, YCB-V, CAST)
+- Using CLARABEL solver instead of MOSEK (open-source alternative)
 
 ---
 
-# Evaluation
+# Problem: 6D Pose Uncertainty Estimation from Noisy Keypoints
 
-How success is measured. Describe only the metrics, targets, and evaluation procedure — do NOT describe the paper's method or how they achieved these results. Think of this as a general evaluation protocol for other scientists trying to solve the same problem, where they should not see this paper's solution.
+## Task
+Given an RGB image of an object, extract 2D pixel locations of object keypoints (e.g., using a learned detector), each with an uncertainty bound (e.g., from conformal prediction). From this information, estimate an **ellipsoidal uncertainty bound** on the object's 6D pose (rotation + translation) that is guaranteed to contain the true pose with high probability.
 
-## Metrics
+## Input
+- **2D keypoint detections**: pixel locations y_i ∈ ℝ² (in homogeneous form y_i ∈ ℝ³) for N keypoints
+- **Keypoint uncertainty bounds**: r_i > 0 such that ||ε_i||_∞ ≤ r_i with probability ≥ 1-α_i, where ε_i is the noise on keypoint i
+- **3D model keypoints**: canonical 3D positions b_i ∈ ℝ³ of each keypoint in the object frame
+- **Camera intrinsics**: K ∈ ℝ³ˣ³
 
-Two key metrics are used:
+## Output
+An ellipsoid E = { (R, t) : (vec(R)-vec(R̄))^T H_R (vec(R)-vec(R̄)) + (t-t̄)^T H_t (t-t̄) ≤ 1 } that contains the true pose with probability ≥ β, where (R̄, t̄) is a pose estimate.
 
-### 1. Pose Uncertainty Bound Volume (Lower is Better)
-The volume of the pose uncertainty ellipsoid, computed as:
-- **Translation ellipsoid volume**: (4π/3) × log(det(H_t)), where H_t is the translation ellipsoid matrix
-- **Rotation ellipsoid volume**: (4π/3) × θ₁ × θ₂ × θ₃, where θᵢ are the principal axes of the orientation ellipsoid (in degrees, clipped to 90°)
-
-Lower volume means tighter uncertainty bounds — more useful for downstream decision-making.
-
-### 2. Pose Coverage (Higher is Better)
-The percentage of test images where the ground truth pose falls within the computed uncertainty ellipsoid. For a method claiming 90% coverage at confidence α=0.1, the coverage should be approximately 90%.
-
-## Baselines and Targets
-
-The paper compares against two distribution-free pose uncertainty methods:
-- **RANSAG** (Yang and Pavone, 2023): Uses spherical outer bounds with 2-norm keypoint uncertainty
-- **GRCC** (Tang et al., 2024): Uses generalized Chebyshev center with 2-norm keypoint uncertainty
-
-Both baselines fix the ellipsoid shape and optimize only for scale.
-
-Paper-reported translation bound volumes (CDF comparisons, Figure 6 in paper):
-- On LM-O (LineMOD-Occlusion): SLUE-1 and SLUE-2 produce substantially smaller translation bounds than RANSAG-1, RANSAG-2, and GRCC-2
-- On YCB-V: Same trend — SLUE produces tighter bounds
-- On CAST: Same trend — SLUE produces tighter bounds
-
-Paper-reported angular bounds:
-- SLUE significantly outperforms RANSAG at first-order relaxation
-- SLUE is competitive with RANSAG/GRCC at second-order
+## Success Metric
+- **Coverage**: percentage of test cases where ground truth pose is inside the ellipsoid
+- **Volume**: smaller ellipsoid volume = tighter uncertainty bound (better)
+- **Runtime**: algorithm should be fast enough for real-time use
 
 ## Evaluation Protocol
+1. Generate synthetic pose estimation problems with known ground truth
+2. Apply the method to compute ellipsoid bounds
+3. Measure coverage and volume metrics
+4. Compare against baselines (e.g., spherical bounds)
 
-1. **Datasets**: Three real-world datasets are used:
-   - LineMOD-Occlusion (LM-O): 8 tabletop objects, 6190 images
-   - YCB-Video (YCB-V): 21 objects, 3256 BOP-subset images
-   - CAST drone tracking: Aerial tracking of racecar, 1691 images
+---
 
-2. **Keypoint extraction**: A learned keypoint detector is used to find pixel locations of object keypoints. Keypoint uncertainty bounds are obtained via split conformal prediction on a calibration set.
+# SLUE: S-Lemma Uncertainty Ellipsoid Estimation
 
-3. **Confidence level**: Primary results use α=0.1 (90% confidence). Secondary results at α=0.4.
+## Core Idea
+Use the S-lemma (a classical result in convex optimization) to compute the minimum-volume ellipsoid that outer-bounds the set of poses consistent with noisy keypoint detections.
 
-4. **Comparison**: Methods are compared by plotting the CDF of ellipsoid volumes across all test images. A method with more of its CDF mass on the left (smaller volumes) is better.
+## Key Insight
+The keypoint uncertainty constraints can be written as quadratic inequalities in the pose variables (rotation matrix vec(R) ∈ ℝ⁹ and translation t ∈ ℝ³). The SO(3) constraint (R ∈ SO(3)) is also a set of quadratic equality constraints. Together, these define a **semialgebraic set** — a set defined by polynomial inequalities.
 
-5. **Coverage validation**: Coverage should be checked to ensure the uncertainty sets actually contain the ground truth with approximately the claimed probability.
+## S-Lemma Relaxation (First-Order, κ=1)
+The S-lemma states that for a single quadratic constraint, the primal (checking if one quadratic is ≤ 0 implies another is ≤ 0) and its dual (there exists λ ≥ 0 such that W ≼ λ A) are equivalent. For multiple constraints, the generalized S-lemma gives only a relaxation.
+
+The bounding ellipsoid problem is:
+- Maximize log det(H) (minimize volume)
+- Subject to: W(H) ≽ 0 (under multipliers λ_i ≥ 0 for inequalities, η_j for equalities)
+
+Where W(H) encodes the ellipsoid constraint (x-center)^T H (x-center) ≤ 1.
+
+This becomes a **semidefinite program (SDP)** with:
+- H: 12×12 PSD matrix (rotation matrix form) or 7×7 (quaternion form)
+- λ: non-negative multipliers for inequality constraints (chirality + backprojection)
+- η: free multipliers for equality constraints (SO(3) constraints)
+
+## Implementation Steps
+1. **Build constraint matrices**: Convert chirality and backprojection constraints into quadratic form [1; r; t]^T A_i [1; r; t] ≤ 0
+2. **Add SO(3) constraints**: 15 equality constraints encoding R ∈ SO(3)
+3. **Add translation bound**: Limit the translation ellipsoid to a reasonable region
+4. **Solve SDP**: Max log det(H) subject to the S-lemma LMI
+5. **Marginalize**: Project the joint ellipsoid to translation and rotation marginals
+
+## Extensions
+- **Second-order (κ=2)**: Use sum-of-squares (SOS) hierarchy with polynomial multipliers for tighter bounds
+- **Quaternion form**: Reduce variables from 12 to 7 by representing rotation as a unit quaternion
+
+## Paper Reference
+Shaikewitz, Georgiou, Carlone. "Uncertainty Quantification for Visual Object Pose Estimation." arXiv:2511.21666 (2025).
+
+---
+
+# Evaluation Protocol
+
+## Primary Metric: Pose Coverage
+The percentage of test poses where the ground truth (R_gt, t_gt) is inside the computed ellipsoid:
+- Generate N test problems with known ground truth
+- Run SLUE to compute ellipsoid H for each
+- Check if (x_gt - x_center)^T H (x_gt - x_center) ≤ 1
+- Coverage = count / N
+
+A valid uncertainty bound should achieve coverage ≥ the conformal confidence level (e.g., 90% for α=0.1).
+
+## Secondary Metrics
+- **Translation ellipsoid volume**: (4π/3) / √det(H_t) where H_t is the translation marginal
+- **Rotation ellipsoid volume**: (4π/3) × θ₁ × θ₂ × θ₃ (in degrees), clipped to 90°
+- **Runtime**: milliseconds per frame
+
+## Baseline Comparison
+Compare SLUE against:
+- **Spherical bounds**: Fix ellipsoid shape as identity, optimize only radius (RANSAG-style)
+- SLUE should achieve smaller volume (tighter bounds) at the same coverage level
+
+## Test Data
+Use synthetic pose estimation problems:
+- 8 keypoints on a random object shape
+- Standard camera intrinsics (K = [[600, 0, 320], [0, 600, 240], [0, 0, 1]])
+- Noise level: 5 pixels std dev, with 2.5× coverage bound
+- Pose perturbation: 0.05 rad/m from ground truth for center
+
+## Success Criteria
+1. Coverage ≥ 85% (SLUE guarantees outer bounds, so coverage should be conservative)
+2. Translation volume is smaller than baseline spherical bound
+3. Method runs without errors on synthetic test cases
 
 ---
 

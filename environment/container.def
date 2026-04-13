@@ -1,26 +1,6 @@
 Bootstrap: docker
-From: registry.hub.docker.com/library/python:3.12-slim
+From: nvidia/cuda:12.1.0-runtime-ubuntu22.04
 
 %post
-    apt-get update && apt-get install -y --no-install-recommends \
-        python3 python3-pip python3-dev \
-        git vim nano curl wget tmux less libgl1-mesa-glx libglib2.0-0 && \
-    ln -sf /usr/bin/vim.tiny /usr/bin/vim && \
-    rm -rf /var/lib/apt/lists/* && \
-    ln -sf /usr/bin/python3 /usr/bin/python
-
-    mkdir -p /home/user/data
-    chmod 755 /home/user
-
-    # Install uv package manager
-    pip install --break-system-packages uv 2>/dev/null || true
-
-    # Install Python packages using uv (fast)
-    export UV_SYSTEM_PYTHON=1 UV_BREAK_SYSTEM_PACKAGES=1
-    uv pip install --system numpy scipy cvxpy clarabel scs osqp || \
-        uv pip install --system 'numpy>=1.26,<2' 'scipy>=1.11,<1.17' 'cvxpy>=1.5,<1.8'
-
-%environment
-    export HOME=/home/user
-    export PYTHONUNBUFFERED=1
-    export PYTHONPATH="/home/user:${PYTHONPATH:-}"
+    apt-get update && apt-get install -y python3 python3-pip git curl wget
+    rm -rf /var/lib/apt/lists/*

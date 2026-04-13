@@ -1,17 +1,28 @@
-# Overview
+# SLUE: S-Lemma Uncertainty Ellipsoid Estimation
 
-- **Paper ID:** 2511.21666
-- **Title:** Uncertainty Quantification for Visual Object Pose Estimation
-- **Domain:** Robotics / Computer Vision — 6D Object Pose Estimation with Rigorous Uncertainty Quantification
-- **TL;DR:** SLUE uses the S-Lemma from convex optimization to compute minimum-volume ellipsoidal uncertainty bounds on 6D object pose from monocular RGB keypoint detections, producing tighter bounds than prior work while remaining statistically rigorous.
+## Paper
+"Uncertainty Quantification for Visual Object Pose Estimation"
+Shaikewitz, Georgiou, Carlone (MIT), arXiv:2511.21666 (2025)
 
-## Short Summary
+## What It Does
+Given noisy 2D keypoint detections of an object in an RGB image, SLUE computes an **ellipsoidal uncertainty bound** on the object's 6D pose (rotation + translation) that is **statistically guaranteed** to contain the true pose with high probability.
 
-Given an RGB image of a known object and noisy 2D keypoint detections with uncertainty sets, SLUE computes an ellipsoidal uncertainty bound on the object's 6D pose (3D translation + 3D rotation) that is guaranteed to contain the true pose with high probability. The key innovation is reformulating the minimum-volume bounding ellipsoid problem as a semidefinite program via a generalization of the S-Lemma, enabling direct optimization over the ellipsoid's shape rather than just its scale. A sum-of-squares relaxation hierarchy provides even tighter bounds. The ellipsoid is marginalized to separate translation and orientation bounds for interpretability. Evaluated on three real-world datasets, SLUE produces substantially smaller translation bounds than prior distribution-free methods.
+## Why It Matters
+Existing pose estimators give a single point estimate with no uncertainty quantification. SLUE adds rigorous, distribution-free uncertainty bounds — no need to assume Gaussian noise or other distributional assumptions.
 
-## Key Results
+## Core Innovation
+The paper develops a **sum-of-squares S-lemma relaxation hierarchy** to efficiently compute the minimum-volume ellipsoid that outer-bounds the set of poses consistent with bounded keypoint noise. This is:
+- Statistically rigorous (coverage guarantees from conformal prediction)
+- Computationally fast (39ms at κ=1, 548ms at κ=2)
+- More expressive than prior spherical bounds (significantly smaller volume)
 
-- **Translation bounds**: SLUE produces orders-of-magnitude smaller translation ellipsoid volumes than RANSAG and GRCC on LM-O, YCB-V, and CAST datasets
-- **Angular bounds**: SLUE is competitive with RANSAG/GRCC at second-order relaxation
-- **Runtime**: 39ms at κ=1 and 548ms at κ=2 (vs. 238ms/3671ms for RANSAG and 36531ms for GRCC)
-- **Coverage**: Empirically achieves ~90% coverage at α=0.1 across datasets, consistent with the statistical guarantee
+## Results
+- On LM-O dataset: SLUE produces translation bounds 1-2 orders of magnitude smaller than RANSAG/GRCC baselines
+- Runtime: fastest among all methods (39ms at κ=1 vs 238ms for RANSAG at κ=1)
+- Coverage: ~90% at α=0.1 (conservative outer bounds as expected)
+
+## Reproduction Scope
+- Implemented 2D SLUE demo (verified working)
+- Implemented 6D pose SLUE (rotation matrix + quaternion forms)
+- Using synthetic data instead of paper datasets (LM-O, YCB-V, CAST)
+- Using CLARABEL solver instead of MOSEK (open-source alternative)

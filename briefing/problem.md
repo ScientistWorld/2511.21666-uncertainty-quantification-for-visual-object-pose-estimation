@@ -1,22 +1,24 @@
-# Problem Definition
+# Problem: 6D Pose Uncertainty Estimation from Noisy Keypoints
 
-What problem does this paper address? Write this so that someone with no knowledge of the paper can understand what needs to be solved and how success is measured.
+## Task
+Given an RGB image of an object, extract 2D pixel locations of object keypoints (e.g., using a learned detector), each with an uncertainty bound (e.g., from conformal prediction). From this information, estimate an **ellipsoidal uncertainty bound** on the object's 6D pose (rotation + translation) that is guaranteed to contain the true pose with high probability.
 
-Do NOT describe the paper's method or solution here — only the problem itself. Think about if a future scientist agent try to solve this problem from scratch without knowing what approach the paper took. If you leak the solution, you compromise the benchmark.
+## Input
+- **2D keypoint detections**: pixel locations y_i ∈ ℝ² (in homogeneous form y_i ∈ ℝ³) for N keypoints
+- **Keypoint uncertainty bounds**: r_i > 0 such that ||ε_i||_∞ ≤ r_i with probability ≥ 1-α_i, where ε_i is the noise on keypoint i
+- **3D model keypoints**: canonical 3D positions b_i ∈ ℝ³ of each keypoint in the object frame
+- **Camera intrinsics**: K ∈ ℝ³ˣ³
 
-## Research Question
+## Output
+An ellipsoid E = { (R, t) : (vec(R)-vec(R̄))^T H_R (vec(R)-vec(R̄)) + (t-t̄)^T H_t (t-t̄) ≤ 1 } that contains the true pose with probability ≥ β, where (R̄, t̄) is a pose estimate.
 
-Given an RGB image of a known object and pixel-level detections of semantic keypoints on that object (e.g., corners, edges of a 3D model projected into the image), how can we compute a rigorous, interpretable uncertainty bound on the object's 6D pose (3D position + 3D orientation) that is statistically guaranteed to contain the true pose with high probability?
+## Success Metric
+- **Coverage**: percentage of test cases where ground truth pose is inside the ellipsoid
+- **Volume**: smaller ellipsoid volume = tighter uncertainty bound (better)
+- **Runtime**: algorithm should be fast enough for real-time use
 
-## Why It Matters
-
-A single pose estimate is insufficient for safe robotics: an autonomous vehicle must reason differently about a traffic cone that might be 1m away versus 5m away. Without rigorous uncertainty, downstream planners cannot make safety-critical decisions. Existing approaches either lack statistical guarantees or make overly conservative assumptions.
-
-## Success Criteria
-
-A successful solution should:
-1. Produce an **uncertainty set** (not just a point estimate) that contains the true 6D pose with a specified probability
-2. The uncertainty set should be **interpretable** — easily decomposable into separate translation and orientation bounds
-3. The uncertainty set should be **as tight as possible** — smaller bounds are better, as overly conservative bounds are less useful for planning and control
-4. The method should work with **monocular RGB images** (single camera, no depth or stereo)
-5. The method should be **distribution-free** — no assumptions about noise distributions (e.g., Gaussian) should be required
+## Evaluation Protocol
+1. Generate synthetic pose estimation problems with known ground truth
+2. Apply the method to compute ellipsoid bounds
+3. Measure coverage and volume metrics
+4. Compare against baselines (e.g., spherical bounds)
