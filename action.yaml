@@ -2,4 +2,4 @@ action: submit
 gpus: 0
 test: false
 milestone: method_runs
-notes: "Build failed 2x: nvidia/cuda:12.1.0-runtime is ~40GB, exhausts build system disk. Switch to ubuntu:22.04 + cuda-toolkit-12-4 (Nvidia apt repo). Fix Python 3.12: deadsnakes PPA + update-alternatives. Scripts use python3 (now 3.12). Full 20-problem SLUE evaluation."
+notes: "Build #3 timed out: apt-get cuda-toolkit triggered tzdata interactive prompt. Fixed: DEBIAN_FRONTEND=noninteractive + TZ=UTC in container.def + setup.sh. Base: ubuntu:22.04 + cuda-toolkit-12-4 (Nvidia apt). Python 3.12 via deadsnakes PPA + update-alternatives."
