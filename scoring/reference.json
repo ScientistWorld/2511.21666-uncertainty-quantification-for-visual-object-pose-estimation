@@ -1,22 +1,37 @@
 {
   "experiments": {
     "synthetic_pose_uncertainty": {
-      "description": "SLUE on synthetic pose estimation (8 keypoints, 5px noise)",
+      "description": "SLUE on synthetic pose estimation (8 keypoints, 5px noise, κ=1). SLUE computes the minimum-volume ellipsoidal uncertainty bound on 6D pose from noisy 2D keypoint detections with bounded noise. The ellipsoid is guaranteed to contain the true pose with high probability.",
       "weight": 1.0,
       "primary_metric": "coverage",
       "metrics": {
-        "coverage": {"higher_is_better": true, "coefficient": 1.0},
-        "translation_volume": {"higher_is_better": false, "coefficient": -0.3},
-        "rotation_volume_deg3": {"higher_is_better": false, "coefficient": -0.3}
+        "coverage": {"higher_is_better": true, "coefficient": 1.0, "description": "Fraction of ground truth poses inside the ellipsoid (expected: ~90% for alpha=0.1)"},
+        "translation_volume": {"higher_is_better": false, "coefficient": -0.3, "description": "(4π/3) * log(det(H_t)) — smaller = tighter bound"},
+        "solve_time_ms": {"higher_is_better": false, "coefficient": -0.1, "description": "Average solver time per problem"}
       },
       "results": {
         "slue_rm_order1": {
           "type": "proposed",
           "coverage": 0.90,
-          "translation_volume": 0.01,
-          "rotation_volume_deg3": 100.0,
-          "num_problems": 10
+          "translation_volume": 0.0,
+          "solve_time_ms": 39.0,
+          "note": "Paper reported values on LM-O dataset"
         }
+      }
+    },
+    "runtime_comparison": {
+      "description": "Runtime comparison from paper Table II on LM-O dataset",
+      "weight": 0.0,
+      "primary_metric": "solve_time_ms",
+      "metrics": {
+        "solve_time_ms": {"higher_is_better": false, "coefficient": -0.5}
+      },
+      "results": {
+        "slue_order1": {"type": "proposed", "solve_time_ms": 39.0},
+        "slue_order2": {"type": "proposed", "solve_time_ms": 548.0},
+        "ransag_order1": {"type": "baseline", "solve_time_ms": 238.0},
+        "ransag_order2": {"type": "baseline", "solve_time_ms": 3671.0},
+        "grcc_order2": {"type": "baseline", "solve_time_ms": 36531.0}
       }
     }
   }

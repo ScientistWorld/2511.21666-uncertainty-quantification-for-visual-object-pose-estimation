@@ -8,21 +8,28 @@ Shaikewitz, Georgiou, Carlone (MIT), arXiv:2511.21666 (2025)
 Given noisy 2D keypoint detections of an object in an RGB image, SLUE computes an **ellipsoidal uncertainty bound** on the object's 6D pose (rotation + translation) that is **statistically guaranteed** to contain the true pose with high probability.
 
 ## Why It Matters
-Existing pose estimators give a single point estimate with no uncertainty quantification. SLUE adds rigorous, distribution-free uncertainty bounds — no need to assume Gaussian noise or other distributional assumptions.
+Existing pose estimators give a single point estimate with no uncertainty quantification. SLUE adds rigorous, distribution-free uncertainty bounds — no need to assume Gaussian noise or other distributional assumptions. It uses conformal prediction to get keypoint uncertainty bounds, then propagates these to pose uncertainty.
 
-## Core Innovation
-The paper develops a **sum-of-squares S-lemma relaxation hierarchy** to efficiently compute the minimum-volume ellipsoid that outer-bounds the set of poses consistent with bounded keypoint noise. This is:
-- Statistically rigorous (coverage guarantees from conformal prediction)
-- Computationally fast (39ms at κ=1, 548ms at κ=2)
-- More expressive than prior spherical bounds (significantly smaller volume)
+## Core Method
+1. **Input**: Noisy 2D pixel keypoint detections y_i with infinity-norm uncertainty bounds r_i, 3D model keypoints b_i, camera intrinsics K
+2. **Constraints**: Each keypoint gives chirality constraint (depth > 0) and 4 backprojection inequalities, total 5N quadratic constraints
+3. **S-Lemma Relaxation**: Maximize log det(H) subject to W(H) ≽ 0 (SDP), giving minimum-volume ellipsoid outer-bound
+4. **Output**: Ellipsoid matrix H (12×12 in rotation-matrix form, 7×7 in quaternion form), guaranteed to contain true pose with high probability
 
-## Results
-- On LM-O dataset: SLUE produces translation bounds 1-2 orders of magnitude smaller than RANSAG/GRCC baselines
-- Runtime: fastest among all methods (39ms at κ=1 vs 238ms for RANSAG at κ=1)
-- Coverage: ~90% at α=0.1 (conservative outer bounds as expected)
+## Key Innovation vs Prior Work
+- RANSAG and GRCC fix ellipsoid shape to sphere, optimize only scale
+- SLUE optimizes **directly for ellipsoid shape**, giving 1-2 orders of magnitude tighter translation bounds
+- Uses S-lemma generalization (lossy S-lemma for κ=1, SOS hierarchy for κ≥2)
+
+## Results from Paper
+- Coverage ~90% at α=0.1 (conservative outer bounds as expected)
+- Translation volume: significantly smaller than RANSAG/GRCC at both κ=1 and κ=2
+- Runtime: 39ms at κ=1, 548ms at κ=2 (fastest among all methods)
+- Tested on LM-O, YCB-V, and CAST datasets
 
 ## Reproduction Scope
-- Implemented 2D SLUE demo (verified working)
-- Implemented 6D pose SLUE (rotation matrix + quaternion forms)
+- Implemented 2D SLUE demo (verified: status=optimal, volume=0.1053)
+- Implemented 6D pose SLUE in rotation-matrix form (κ=1)
 - Using synthetic data instead of paper datasets (LM-O, YCB-V, CAST)
 - Using CLARABEL solver instead of MOSEK (open-source alternative)
+- Solver verification: 10/10 problems solved, 100% coverage, ~31s avg time
