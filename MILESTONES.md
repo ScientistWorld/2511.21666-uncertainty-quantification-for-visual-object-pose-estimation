@@ -4,6 +4,14 @@
 
 ## Progress Log
 
+### [2026-04-13 13:00] - method_runs (continued)
+- **Job 972ca782-3dd FAILED** — `/usr/bin/python3.12: No such file or directory` in container
+  - Root cause: container base image has python3 -> python3.10, overlay's Python 3.12 not in /usr/bin
+  - Fix: rebuild container with deadsnakes PPA + update-alternatives to set python3.12 as default
+  - `environment/container.def`: added PPA, install python3.12, `update-alternatives` priority 12 > 10
+  - All scripts now use `python3` (will resolve to 3.12 after container rebuild)
+- All scripts updated: run.sh, evaluate.sh, baseline.sh
+
 ### [2026-04-13 12:52] - method_runs (continued)
 - **Job 24275864-447 FAILED** — Python version mismatch: container default `python3` is 3.10 but `pylibs/` compiled extensions are for Python 3.12
 - Error: `ModuleNotFoundError: No module named 'numpy._core._multiarray_umath'` — `.so` files in `pylibs/` are `cpython-312-x86_64-linux-gnu.so`
