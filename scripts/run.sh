@@ -5,9 +5,10 @@ cd /home/user
 echo "=== SLUE Reproduction Run ==="
 echo "Testing SLUE 6D pose estimation on synthetic data"
 
-export PYTHONPATH=/home/user/pylibs:$PYTHONPATH
+# Use Python 3.12 with pylibs overlay (Python 3.10 is too old for compiled .so files)
+export PYTHONPATH=/home/user/pylibs:/home/user/pypackages:$PYTHONPATH
 
-python3 -c "
+exec /usr/bin/python3.12 -c "
 import sys, json, time, numpy as np
 sys.path.insert(0, 'method')
 sys.path.insert(0, 'data')
@@ -23,7 +24,6 @@ for i in range(n_problems):
 
 print(f'Generated {n_problems} synthetic pose problems')
 
-# Run SLUE on all problems
 results = []
 t_start = time.time()
 for i, prob in enumerate(problems):
@@ -36,7 +36,6 @@ for i, prob in enumerate(problems):
     ell_val = float(dev @ H @ dev) if H is not None else None
     inside = ell_val <= 1.0 if ell_val is not None else False
 
-    # Translation marginal
     H_t = None
     vol_t = None
     if H is not None:
@@ -63,7 +62,6 @@ print(f'Coverage: {coverage:.1%} ({sum(1 for r in results if r[\"inside\"])}/{n_
 print(f'Average solve time: {avg_time:.1f} ms')
 print(f'Total time: {t_total:.1f} s')
 
-# Write scores.json
 scores = {
     'experiments': {
         'synthetic_pose_uncertainty': {

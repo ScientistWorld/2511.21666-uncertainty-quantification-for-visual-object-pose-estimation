@@ -4,12 +4,12 @@
 set -e
 cd /home/user
 
-# Ensure pylibs is in PYTHONPATH for cvxpy
-export PYTHONPATH=/home/user/pylibs:$PYTHONPATH
+# Ensure pylibs is in PYTHONPATH for cvxpy (use Python 3.12)
+export PYTHONPATH=/home/user/pylibs:/home/user/pypackages:$PYTHONPATH
 
 echo "=== SLUE Evaluation ==="
 
-python3 -c "
+exec /usr/bin/python3.12 -c "
 import sys, json, time, numpy as np
 sys.path.insert(0, 'method')
 sys.path.insert(0, 'data')
