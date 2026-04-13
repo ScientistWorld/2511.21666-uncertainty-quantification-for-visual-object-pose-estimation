@@ -4,6 +4,14 @@
 
 ## Progress Log
 
+### [2026-04-13 12:52] - method_runs (continued)
+- **Job 24275864-447 FAILED** — Python version mismatch: container default `python3` is 3.10 but `pylibs/` compiled extensions are for Python 3.12
+- Error: `ModuleNotFoundError: No module named 'numpy._core._multiarray_umath'` — `.so` files in `pylibs/` are `cpython-312-x86_64-linux-gnu.so`
+- Fix: Use `/usr/bin/python3.12` explicitly and set `PYTHONPATH=/home/user/pylibs:/home/user/pypackages`
+- Updated `scripts/run.sh`, `scripts/evaluate.sh`, `scripts/baseline.sh` to use Python 3.12
+- Quick local test: 3/3 problems solved, 100% coverage, ~31s/problem (CLARABEL)
+- All validate.py checks pass (import separation + reference structure)
+
 ### [2026-04-13 12:25] - method_runs
 - Fixed `uncertaintyset_linf_R` backprojection constraints to match Julia reference exactly
 - Key fix: use `kron(bi', K)` for the (3,9) mixed-product matrix, giving correct 9-vector coefficients for rotation

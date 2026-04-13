@@ -2,4 +2,4 @@ action: submit
 gpus: 0
 test: false
 milestone: method_runs
-notes: "SLUE 6D implementation verified on login node: 10/10 problems solved, 100% coverage, 31s avg solve time (CLARABEL). Confirmed correct constraint construction matching Julia reference. Submit CPU job for full evaluation."
+notes: "Fix Python version mismatch: container default python3=3.10 but pylibs compiled for 3.12. Use /usr/bin/python3.12 explicitly with PYTHONPATH=pylibs:pypackages. Job 24275864-447 failed with ModuleNotFoundError. Quick test: 3/3 problems solved, 100% coverage, ~31s/problem. Submit for full 20-problem evaluation."
