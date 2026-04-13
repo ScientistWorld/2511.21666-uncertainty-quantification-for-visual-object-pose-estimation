@@ -2,4 +2,4 @@ action: submit
 gpus: 0
 test: false
 milestone: method_runs
-notes: "Fix Python version mismatch: container default python3=3.10, pylibs compiled for 3.12. Job 972ca782-3dd: /usr/bin/python3.12: No such file in container. Fix: rebuild container with deadsnakes PPA + update-alternatives to set python3.12 as default. scripts/run.sh: use python3 (now 3.12 via alternatives). Full 20-problem evaluation."
+notes: "Build failed 2x: nvidia/cuda:12.1.0-runtime is ~40GB, exhausts build system disk. Switch to ubuntu:22.04 + cuda-toolkit-12-4 (Nvidia apt repo). Fix Python 3.12: deadsnakes PPA + update-alternatives. Scripts use python3 (now 3.12). Full 20-problem SLUE evaluation."

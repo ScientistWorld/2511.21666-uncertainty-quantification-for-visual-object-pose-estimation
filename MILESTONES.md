@@ -4,6 +4,13 @@
 
 ## Progress Log
 
+### [2026-04-13 13:15] - method_runs (continued)
+- **Build FAILED twice** — "no space left on device" during SIF extraction (0% and 41%)
+- Root cause: `nvidia/cuda:12.1.0-runtime-ubuntu22.04` base image is ~40GB
+- Fix: Switch to `ubuntu:22.04` (~100MB) + `cuda-toolkit-12-4` from NVIDIA apt repo
+- SLUE is CPU-based (CLARABEL solver), no GPU needed
+- Updated `environment/container.def` with new base image + CUDA toolkit
+
 ### [2026-04-13 13:00] - method_runs (continued)
 - **Job 972ca782-3dd FAILED** — `/usr/bin/python3.12: No such file or directory` in container
   - Root cause: container base image has python3 -> python3.10, overlay's Python 3.12 not in /usr/bin
