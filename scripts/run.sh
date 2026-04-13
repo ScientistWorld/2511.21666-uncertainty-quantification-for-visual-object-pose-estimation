@@ -5,10 +5,10 @@ cd /home/user
 echo "=== SLUE Reproduction Run ==="
 echo "Testing SLUE 6D pose estimation on synthetic data"
 
-# Use Python 3.12 with pylibs overlay (Python 3.10 is too old for compiled .so files)
+# Set PYTHONPATH for overlay filesystem (overlay.img provides Python packages)
 export PYTHONPATH=/home/user/pylibs:/home/user/pypackages:$PYTHONPATH
 
-exec /usr/bin/python3.12 -c "
+python3 -c "
 import sys, json, time, numpy as np
 sys.path.insert(0, 'method')
 sys.path.insert(0, 'data')
