@@ -2,34 +2,22 @@
   "experiments": {
     "pose_coverage": {
       "results": {
-        "SLUE_synthetic": {
-          "type": "proposed",
-          "pose_coverage": 0.0
-        }
+        "SLUE_synthetic": {"type": "proposed", "pose_coverage": 0.0}
       }
     },
     "translation_bound_volume": {
       "results": {
-        "SLUE_synthetic": {
-          "type": "proposed",
-          "trans_volume": 227.16
-        }
+        "SLUE_synthetic": {"type": "proposed", "trans_volume": 0.0}
       }
     },
     "angular_bound_volume": {
       "results": {
-        "SLUE_synthetic": {
-          "type": "proposed",
-          "ang_volume": 0.0
-        }
+        "SLUE_synthetic": {"type": "proposed", "ang_volume": 0.0}
       }
     },
     "solve_time": {
       "results": {
-        "SLUE_synthetic": {
-          "type": "proposed",
-          "solve_time_ms": 21918.3
-        }
+        "SLUE_synthetic": {"type": "proposed", "solve_time_ms": 0.0}
       }
     }
   }

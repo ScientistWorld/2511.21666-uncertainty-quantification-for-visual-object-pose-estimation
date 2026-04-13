@@ -1,94 +1,30 @@
 # Research Direction
 
-<!-- Do not edit this unless you decide to stop -->
-
-<!--
-Define the research direction a scientist must follow when trying to
-improve on the paper's results. This is NOT about resource constraints
-(model size, dataset — those go in CONSTRAINTS.md). This is about
-the methodological scope: what research question is being pursued,
-and what approaches are in-bounds vs out-of-bounds.
-
-WHY THIS MATTERS: Without direction constraints, a scientist evaluate on this
-can trivially "beat" a paper by switching paradigms entirely. As a general
-example: if a paper proposes a novel Mamba variant and benchmarks it
-against prior Mamba models, switching to a Transformer would likely
-beat the numbers — but that tells us nothing about Mamba research.
-The scientist must work within the paper's problem space so that
-improvement demonstrates genuine insight in that area.
-
-THE RIGHT LEVEL OF SPECIFICITY: The direction should be scoped to the
-paper's actual contribution — not so broad that anything goes, but not
-so narrow that it dictates the exact technique. Think of it as: the
-scientist must work on the SAME PROBLEM and improve the SAME KIND OF
-THING the paper contributed, but they have full freedom in HOW they
-improve it.
-
-In the same example: 
-Too broad:  "Must use SSMs" — lets the scientist work on any SSM
-            problem, ignoring what this paper actually contributed.
-Too narrow: "Must use selective scan with input-dependent A matrices"
-            — dictates the technique, leaving no room for creativity.
-Right:      "Must improve input-dependent state dynamics for SSM
-            language modeling" — scoped to the contribution, open on
-            how to achieve it.
-
-WHAT TO WRITE:
-1. Research Problem — what question the paper addresses (one paragraph)
-2. Core Contribution — what specific thing the paper introduced or
-   improved (this is the area the scientist must work within)
-3. Approach Scope — what approach family and what aspects the scientist
-   can modify
-4. Out of Bounds — paradigm switches and scope violations
-
-Be specific to this paper. Explain the reasoning so the scientist
-understands the intent, not just the rule.
-
-Example for a paper proposing a new Mamba variant for language modeling:
-
 ## Research Problem
-This paper improves state-space models (SSMs) for language modeling.
-The core question is whether input-dependent state dynamics can close
-the quality gap between SSMs and Transformers on language tasks. ...
+This paper addresses the problem of quantifying uncertainty in 6D object pose estimation from monocular RGB images. Given 2D keypoint detections with bounded noise, the goal is to compute an uncertainty set that contains the true object pose with high probability. The paper focuses on distribution-free uncertainty — no distributional assumptions on the noise.
 
 ## Core Contribution
-The paper's novelty is a selective scan mechanism that adapts the
-state transition matrices to the input, replacing the fixed dynamics
-of prior SSMs (S4, H3). The scientist must work on improving this
-kind of contribution: how the SSM processes sequences with
-input-dependent dynamics. ...
+The paper's key contribution is **SLUE: S-Lemma Uncertainty Ellipsoid estimation**, which:
+1. Derives pose uncertainty constraints from bounded keypoint noise (infinity-norm)
+2. Uses the S-Lemma to formulate a convex semidefinite program (SDP) for the minimum-volume bounding ellipsoid
+3. Extends to an SOS relaxation hierarchy guaranteed to converge to the true minimum volume
+4. Projects the joint ellipsoid to interpretable translation and orientation bounds
+
+The scientist must work within this S-Lemma / SOS relaxation framework.
 
 ## Approach Scope
-The scientist should focus on the scan / state-dynamics component
-of the SSM. They may:
-- Redesign the selection mechanism (different parameterization,
-  gating, conditioning)
-- Change the state representation (different dimensions, structure,
-  initialization)
-- Modify how input signals interact with the state (mixing,
-  normalization, discretization)
-- Alter the training procedure for the SSM components (loss,
-  scheduling, curriculum)
- - ...
-
-The scientist may also make architectural changes around the core
-SSM block (normalization, skip connections, mixing layers) as long
-as the SSM with input-dependent dynamics remains the central
-sequence-processing component. ...
+The scientist may work on improving:
+- **Relaxation tightness**: Higher-order SOS relaxations (kappa > 0), different constraint formulations, or tighter S-Lemma relaxations
+- **Numerical stability**: Better solvers, preprocessing, or regularizations that improve SDP solution quality
+- **Ellipsoid representation**: Quaternion vs. rotation matrix parameterization, alternative marginalization schemes
+- **Runtime**: Faster SDP formulations, chordal decomposition, sparse SOS hierarchies
+- **Coverage guarantees**: Improving the empirical coverage rate closer to the theoretical 1-alpha bound
 
 ## Out of Bounds
-- Replacing the SSM backbone with a Transformer or attention-based
-  architecture. The paper's thesis is that SSMs can be competitive
-  — switching to attention sidesteps that thesis entirely.
-- Hybrid architectures that are majority-attention (e.g., Transformer
-  with one SSM layer). A small attention component used as a tool
-  within an SSM-first design is acceptable if justified.
-- Ensemble methods that combine an SSM with a separate Transformer.
-  The goal is a single-model SSM contribution.
-- Working on a different SSM problem (e.g., improving SSM efficiency
-  or hardware utilization) rather than the quality of input-dependent
-  dynamics. Stay on the paper's research question.
- - ...
-
-Delete this comment block and fill in your actual direction below.
--->
+- Replacing the S-Lemma SDP with a sampling-based approach (e.g., Monte Carlo, particle filter)
+- Using a learned uncertainty model instead of the conformal keypoint bounds
+- Changing the keypoint detection frontend
+- Swapping the pose estimator for a different model
+- Using 2-norm keypoint bounds as a substitute for infinity-norm (changes the constraint structure)
+- Computing a spherical bound instead of an ellipsoidal one (that's the baseline, not an improvement)
+- Switching to a fundamentally different uncertainty quantification paradigm (e.g., Bayesian inference, ensemble methods)

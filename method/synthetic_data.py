@@ -10,6 +10,7 @@ claimed probability.
 import numpy as np
 from typing import Tuple, Optional
 import pickle
+import time as time_module
 
 
 def generate_cube_keypoints(size: float = 0.1) -> np.ndarray:
@@ -21,6 +22,275 @@ def generate_cube_keypoints(size: float = 0.1) -> np.ndarray:
             for z in [-s, s]:
                 corners.append([x, y, z])
     return np.array(corners)
+
+
+def estimate_pose_pnp(
+    keypoints_3d: np.ndarray,
+    keypoints_2d: np.ndarray,
+    K: np.ndarray,
+) -> Tuple[np.ndarray, np.ndarray]:
+    """
+    Estimate 6D pose (R, t) from 3D-2D point correspondences using PnP.
+
+    Tries OpenCV's cv2.solvePnP with RANSAC first. Falls back to a
+    RANSAC + DLT + refinement pipeline if OpenCV is unavailable.
+
+    Args:
+        keypoints_3d: (N, 3) 3D model keypoints
+        keypoints_2d: (N, 2) 2D image detections
+        K: (3, 3) camera intrinsics
+
+    Returns:
+        R_est: (3, 3) estimated rotation matrix (orthogonalized)
+        t_est: (3,) estimated translation vector
+    """
+    try:
+        import cv2
+        has_cv2 = True
+    except ImportError:
+        has_cv2 = False
+
+    if has_cv2:
+        try:
+            # Use RANSAC-based PnP for robustness to outliers
+            _, rvec, tvec, inliers = cv2.solvePnPRansac(
+                keypoints_3d.astype(np.float64),
+                keypoints_2d.astype(np.float64),
+                K.astype(np.float64),
+                distCoeffs=None,
+                flags=cv2.SOLVEPNP_ITERATIVE,
+                useExtrinsicGuess=False,
+                ransacReprojThreshold=10.0,
+                iterationsCount=100,
+            )
+            # Convert rotation vector to rotation matrix
+            R_cv, _ = cv2.Rodrigues(rvec)
+            return R_cv.astype(np.float64), tvec.flatten().astype(np.float64)
+        except Exception:
+            pass
+
+    # Fallback: RANSAC + DLT + Gauss-Newton refinement
+    return _ransac_dlt_pnp(keypoints_3d, keypoints_2d, K)
+
+
+def _ransac_dlt_pnp(
+    keypoints_3d: np.ndarray,
+    keypoints_2d: np.ndarray,
+    K: np.ndarray,
+    n_iterations: int = 50,
+    inlier_threshold: float = 10.0,
+) -> Tuple[np.ndarray, np.ndarray]:
+    """
+    RANSAC-based PnP using DLT with Gauss-Newton refinement.
+
+    Pipeline:
+    1. RANSAC: randomly sample minimal sets, compute pose via DLT
+    2. Select best pose by counting inliers
+    3. Refine with Gauss-Newton iterative optimization
+
+    This is equivalent to OpenCV's SOLVEPNP_ITERATIVE without RANSAC.
+    """
+    N = keypoints_3d.shape[0]
+    K_inv = np.linalg.inv(K)
+
+    best_pose = None
+    best_inlier_count = 0
+    best_total_error = float('inf')
+
+    # Precompute normalized 2D points
+    pts_2d_norm = np.zeros((N, 3))
+    for i in range(N):
+        pts_2d_norm[i] = K_inv @ np.append(keypoints_2d[i], 1.0)
+
+    def solve_dlt(indices):
+        """Solve PnP using DLT on a subset of points."""
+        n = len(indices)
+        A = np.zeros((2 * n, 12))
+
+        for row_idx, i in enumerate(indices):
+            x = pts_2d_norm[i, 0]
+            y = pts_2d_norm[i, 1]
+            X, Y, Z = keypoints_3d[i]
+
+            # Constraint 1: (x*P_31 - P_11)*X + (x*P_32 - P_12)*Y + ... = 0
+            A[2*row_idx, 0:4] = [-X * x, -Y * x, -Z * x, -1.0]
+            A[2*row_idx, 4:8] = [X, Y, Z, 1.0]
+            A[2*row_idx, 8:12] = [-x * X, -x * Y, -x * Z, -x]
+
+            # Constraint 2
+            A[2*row_idx+1, 0:4] = [-X * y, -Y * y, -Z * y, -1.0]
+            A[2*row_idx+1, 4:8] = [-y * X, -y * Y, -y * Z, -y]
+            A[2*row_idx+1, 8:12] = [X, Y, Z, 1.0]
+
+        _, _, Vh = np.linalg.svd(A)
+        p = Vh[-1]
+        return p.reshape(3, 4)
+
+    def compute_errors(R, t):
+        """Compute reprojection errors for all points."""
+        errors = np.zeros(N)
+        for i in range(N):
+            p_cam = R @ keypoints_3d[i] + t
+            depth = max(p_cam[2], 1e-6)
+            proj = np.array([
+                K[0, 0] * p_cam[0] / depth + K[0, 2],
+                K[1, 1] * p_cam[1] / depth + K[1, 2],
+            ])
+            errors[i] = np.linalg.norm(proj - keypoints_2d[i])
+        return errors
+
+    def make_proper_rotation(R):
+        """SVD orthogonalization with reflection fix."""
+        U, _, Vh = np.linalg.svd(R)
+        R_o = U @ Vh
+        if np.linalg.det(R_o) < 0:
+            U[:, -1] *= -1
+            R_o = U @ Vh
+        return R_o
+
+    def rotation_to_axis_angle(R):
+        """Convert rotation matrix to axis-angle."""
+        cos_angle = (np.trace(R) - 1) / 2
+        cos_angle = np.clip(cos_angle, -1, 1)
+        angle = np.arccos(cos_angle)
+        if abs(angle) < 1e-8:
+            return np.zeros(3), 0.0
+        axis = np.array([
+            R[2, 1] - R[1, 2],
+            R[0, 2] - R[2, 0],
+            R[1, 0] - R[0, 1],
+        ])
+        axis = axis / (2 * np.sin(angle) + 1e-10)
+        return axis, angle
+
+    def axis_angle_to_rotation(axis, angle):
+        """Convert axis-angle to rotation matrix."""
+        if angle < 1e-10:
+            return np.eye(3)
+        axis = axis / np.linalg.norm(axis)
+        K_mat = np.array([
+            [0, -axis[2], axis[1]],
+            [axis[2], 0, -axis[0]],
+            [-axis[1], axis[0], 0],
+        ])
+        return np.eye(3) + np.sin(angle) * K_mat + (1 - np.cos(angle)) * (K_mat @ K_mat)
+
+    def refine_pose(R_init, t_init, max_iter=20, tol=1e-6):
+        """Gauss-Newton refinement of pose estimate."""
+        R = R_init.copy()
+        t = t_init.copy()
+
+        axis, angle = rotation_to_axis_angle(R)
+        params = np.concatenate([axis * angle, t])  # 6 parameters
+
+        for iteration in range(max_iter):
+            J = np.zeros((2 * N, 6))
+            residuals = np.zeros(2 * N)
+
+            for i in range(N):
+                p = keypoints_3d[i]
+                p_cam = R @ p + t
+                depth = max(p_cam[2], 1e-6)
+                fx = K[0, 0]
+                fy = K[1, 1]
+                cx = K[0, 2]
+                cy = K[1, 2]
+
+                u = fx * p_cam[0] / depth + cx
+                v = fy * p_cam[1] / depth + cy
+
+                residuals[2*i] = u - keypoints_2d[i, 0]
+                residuals[2*i+1] = v - keypoints_2d[i, 1]
+
+                # Jacobian of reprojection w.r.t. [axis, angle] and [tx, ty, tz]
+                du_dRx = fx / depth * p[0]
+                du_dRy = fx / depth * p[1]
+                du_dRz = fx / depth * p[2]
+                dv_dRx = fy / depth * p[0]
+                dv_dRy = fy / depth * p[1]
+                dv_dRz = fy / depth * p[2]
+
+                J[2*i, :3] = [du_dRx, du_dRy, du_dRz]
+                J[2*i, 3:6] = [fx/depth, 0, -fx*p_cam[0]/(depth**2)]
+                J[2*i+1, :3] = [dv_dRx, dv_dRy, dv_dRz]
+                J[2*i+1, 3:6] = [0, fy/depth, -fy*p_cam[1]/(depth**2)]
+
+            # Solve normal equations
+            delta = np.linalg.lstsq(J, residuals, rcond=None)[0]
+
+            # Update
+            axis_update = delta[:3]
+            angle_update = np.linalg.norm(axis_update)
+            if angle_update > 1e-10:
+                axis_unit = axis_update / angle_update
+                R_delta = axis_angle_to_rotation(axis_unit, angle_update)
+                R = R_delta @ R
+
+            t = t + delta[3:6]
+            params = params + delta
+
+            if np.linalg.norm(delta) < tol:
+                break
+
+        return make_proper_rotation(R), t
+
+    # RANSAC loop
+    min_samples = 4
+    for it in range(n_iterations):
+        # Randomly sample 4 points
+        indices = np.random.choice(N, size=min_samples, replace=False)
+
+        try:
+            P_raw = solve_dlt(indices)
+            M = K_inv @ P_raw
+            R_raw = M[:, :3]
+            t_raw = M[:, 3]
+
+            # Scale
+            scale = np.power(np.abs(np.linalg.det(R_raw)), 1.0/3.0)
+            if scale < 1e-10:
+                scale = 1.0
+            R_dlt = R_raw / scale
+            t_dlt = t_raw / scale
+
+            # Orthogonalize
+            R_dlt = make_proper_rotation(R_dlt)
+
+            # Refine with Gauss-Newton
+            R_ref, t_ref = refine_pose(R_dlt, t_dlt, max_iter=10)
+
+            # Count inliers
+            errors = compute_errors(R_ref, t_ref)
+            inliers = errors < inlier_threshold
+            n_inliers = np.sum(inliers)
+
+            total_error = np.sum(errors**2)
+
+            if n_inliers > best_inlier_count or \
+               (n_inliers == best_inlier_count and total_error < best_total_error):
+                best_inlier_count = n_inliers
+                best_total_error = total_error
+                best_pose = (R_ref, t_ref)
+
+        except (np.linalg.LinAlgError, FloatingPointError):
+            continue
+
+    if best_pose is None:
+        # Fallback: use centroid alignment
+        mean_3d = np.mean(keypoints_3d, axis=0)
+        mean_2d = np.mean(keypoints_2d, axis=0)
+        mean_2d_norm = K_inv @ np.append(mean_2d, 1.0)
+        depth_est = 1.0 / (mean_2d_norm[2] + 1e-10) if abs(mean_2d_norm[2]) > 1e-10 else 1.0
+        t_fallback = depth_est * mean_2d_norm
+        R_fallback = np.eye(3)
+        best_pose = (R_fallback, t_fallback)
+
+    R_final, t_final = best_pose
+
+    # Final refinement using all points
+    R_final, t_final = refine_pose(R_final, t_final, max_iter=30)
+
+    return R_final.astype(np.float64), t_final.flatten().astype(np.float64)
 
 
 def project_keypoint(
@@ -103,22 +373,14 @@ def generate_synthetic_problem(
     noise = np.random.normal(0, noise_std, (N, 2))
     keypoints_2d_det = keypoints_2d_gt + noise
 
-    # Perturb the pose estimate (the "center" of the ellipsoid)
-    # This simulates imperfect pose estimation
-    angle_noise = 0.05  # radians
-    axis_noise = np.random.randn(3)
-    axis_noise = axis_noise / np.linalg.norm(axis_noise)
-    theta = angle_noise * np.random.rand()
-    K_axis = np.array([
-        [0, -axis_noise[2], axis_noise[1]],
-        [axis_noise[2], 0, -axis_noise[0]],
-        [-axis_noise[1], axis_noise[0], 0]
-    ])
-    R_noise = np.eye(3) + np.sin(theta) * K_axis + (1 - np.cos(theta)) * (K_axis @ K_axis)
-
-    t_noise = np.random.randn(3) * 0.02
-    R_bar = R_noise @ R_gt
-    t_bar = t_gt + t_noise
+    # Compute pose estimate from noisy keypoint detections using PnP.
+    # This ensures the pose estimate (R_bar, t_bar) is consistent with
+    # the keypoint detections and satisfies the backprojection constraints
+    # in P∞. Using a perturbed ground truth caused the estimate to violate
+    # these constraints, resulting in 0% GT coverage.
+    R_bar, t_bar = estimate_pose_pnp(
+        keypoints_3d, keypoints_2d_det, K
+    )
 
     return {
         'keypoints_3d': keypoints_3d,

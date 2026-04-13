@@ -1,29 +1,43 @@
 #!/bin/bash
-# Run SLUE method on synthetic dataset
+# Run the SLUE method on synthetic data
 set -e
 cd /home/user
-cd method
+
+export PYTHONPATH="/home/user/pypackages:/home/user/method:/home/user:${PYTHONPATH:-}"
+
 python3 -c "
 import sys
 sys.path.insert(0, '/home/user/method')
+sys.path.insert(0, '/home/user')
+
 import numpy as np
 from slue import SLUE
-from synthetic_data import generate_synthetic_problem, generate_cube_keypoints, generate_standard_camera, rotation_from_euler
+from synthetic_data import create_dataset, generate_cube_keypoints, generate_standard_camera
+
+np.random.seed(42)
 
 K = generate_standard_camera()
 keypoints_3d = generate_cube_keypoints(size=0.15)
-t_gt = np.array([0.0, 0.0, 1.0])
-R_gt = rotation_from_euler(0.1, 0.1, 0.3)
-problem = generate_synthetic_problem(keypoints_3d, R_gt, t_gt, K, noise_std=2.0, alpha=0.1, n_calibration=100)
+problems = create_dataset(n_problems=5, noise_std=2.0, alpha=0.1)
 
-solver = SLUE(kappa=0, solver='CLARABEL')
-result = solver.solve(
-    problem['keypoints_3d'],
-    problem['keypoints_2d_det'],
-    problem['keypoint_radii'],
-    problem['K'],
-    problem['R_bar'],
-    problem['t_bar'],
-)
-print(result)
+solver = SLUE(kappa=0, solver='SCS')
+
+print('Running SLUE on 5 test problems...')
+for i, problem in enumerate(problems):
+    result = solver.solve(
+        problem['keypoints_3d'],
+        problem['keypoints_2d_det'],
+        problem['keypoint_radii'],
+        problem['K'],
+        problem['R_bar'],
+        problem['t_bar'],
+    )
+    if result.get('H') is not None:
+        print(f'  Problem {i}: trans_vol={result[\"translation_volume\"]:.2f}, '
+              f'rot_vol={result[\"rotation_volume\"]:.2f}, '
+              f'time={result[\"solve_time\"]:.2f}s')
+    else:
+        print(f'  Problem {i}: FAILED ({result.get(\"status\", \"unknown\")})')
 " 2>&1
+
+echo "Method run complete."

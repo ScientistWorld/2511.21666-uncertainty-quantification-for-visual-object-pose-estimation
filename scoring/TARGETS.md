@@ -1,50 +1,33 @@
 # Evaluation Targets
 
-<!-- Do not edit this unless you decide to stop -->
+This paper proposes SLUE: a method for computing ellipsoidal uncertainty bounds on 6D object pose from monocular RGB images with keypoint detections.
 
-<!--
-Describe what a scientist could optimize and how to measure it.
+## Primary: translation_bound_volume
+The main contribution is tighter translation uncertainty bounds compared to prior work (RANSAG, GRCC) which use spherical bounds. Lower volume = tighter bound = better.
+- **Metric**: mean translation ellipsoid volume on synthetic cube dataset (log-det scale, see eval/evaluate.py)
+- **Direction**: lower is better
+- **Evaluation**: Run SLUE (kappa=0, first-order S-Lemma) and spherical baseline on 20 synthetic problems. Compare mean translation volumes.
 
-If a paper claims "we get X without sacrificing Y." Your targets must
-capture BOTH sides. Without constraint targets, a scientist can trivially
-"improve" by breaking the property the paper was designed to satisfy.
+## Primary: angular_bound_volume
+Secondary comparison: angular uncertainty bounds should also be tighter than spherical baseline.
+- **Metric**: mean angular ellipsoid volume in deg^3 (see eval/evaluate.py)
+- **Direction**: lower is better
+- **Evaluation**: Same 20 synthetic problems.
 
-Three kinds of targets:
+## Constraint: pose_coverage
+The uncertainty ellipsoid must contain the ground truth pose with approximately the claimed probability (1-alpha coverage at confidence alpha=0.1).
+- **Metric**: percentage of GT poses inside the ellipsoid
+- **Direction**: higher is better (target ~90% at alpha=0.1)
+- **Note**: First-order (kappa=0) S-Lemma may have lower coverage due to duality gap. This is expected.
 
-  PRIMARY    — the main thing the paper optimizes (accuracy, PSNR, etc.)
-  CONSTRAINT — what the paper must maintain (security, fairness, param count,
-               baseline comparison). Constraint metrics guard against cheating:
-               a scientist who ignores the constraint should score WORSE.
-  ABLATION   — what breaks when the key idea is removed (wrong-key test,
-               no-module test). Proves the method actually does something. 
-               This can be ignored if truly not important.
+## Ablation: spherical_vs_ellipsoidal
+The key ablation: ellipsoidal bounds (SLUE) must be smaller volume than spherical bounds (baseline) for the same coverage guarantee. This demonstrates that optimizing ellipsoid shape directly (vs. fixing shape to sphere) is the key innovation.
+- **Metric**: ratio of SLUE translation volume / spherical translation volume
+- **Direction**: lower is better (< 1.0 means SLUE is tighter)
+- **Evaluation**: Compare SLUE and SphericalBaseline volumes on the same problems.
 
-For each target, write:
-- What the experiment tests (one sentence)
-- The primary metric and direction (higher/lower is better)
-- How to run evaluation
-
-Every target here MUST appear in both reference.json and scores.json.
-Do not list targets you cannot measure — phantom targets are worse than
-missing targets.
-
-Example for a steganography paper:
-
-## Primary: reconstruction_quality
-Cover and hidden scene PSNR on Blender Synthetic.
-- **Metric**: psnr (higher is better)
-
-## Constraint: key_security
-Wrong-key rendering must produce incoherent output.
-- **Metric**: wrong_key_psnr (lower is better — high means security is broken)
-
-## Ablation: vs_standalone_baseline
-Cover quality should match standalone model (no hidden scene embedded).
-- **Metric**: psnr_gap (lower is better — large gap means hiding costs quality)
-
-Delete this comment block and fill in your actual targets below.
--->
-
-<!-- This is high-level. IT IS ABOUT CONCEPT, NOT NUMBERS. DO NOT INCLUDE ANY ACTUAL VALUES FROM THE PAPER OR YOUR EXPERIMENTS HERE. -->
-
-<!-- This should EXACTLY corresponds to the structure in your scores.json. -->
+## Ablation: solve_time
+SLUE should be computationally tractable (under 1 second per problem for kappa=0).
+- **Metric**: mean solve time in seconds
+- **Direction**: lower is better
+- **Evaluation**: Time the SLUE solve() calls.

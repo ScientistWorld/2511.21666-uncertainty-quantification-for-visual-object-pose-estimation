@@ -1,30 +1,29 @@
 #!/bin/bash
 # Download all data and models needed for this environment.
 #
-# Run on a node with internet access BEFORE building the container
-# or submitting compute jobs.
+# This paper uses SYNTHETIC data (cube keypoints) generated procedurally.
+# No external datasets or models are needed.
 #
-# This script should be idempotent — safe to run multiple times.
-# It should skip files that already exist.
+# Estimated total download size: 0 MB
 #
-# Update the storage estimate below as you add downloads.
-#
-# Estimated total download size: TODO GB
-# Estimated disk usage after extraction: TODO GB
-#
-# During reproduction, prefer downloading to shared directories
-# (shared/datasets/, shared/models/) so other papers can reuse them.
-# You do not need to run this script during reproduction — it exists
-# for future portability. Write it to download to workspace-local
-# paths (data/, checkpoints/) instead of the shared directories
-# so a future user with just the workspace can run this script and get everything they need.
+# The synthetic data generator (method/synthetic_data.py) creates:
+# - 8 cube corners as 3D keypoints (cube size: 0.15m)
+# - Standard camera model (fx=fy=600, cx=320, cy=240)
+# - Gaussian keypoint noise (std=2.0 pixels)
+# - Split conformal prediction for uncertainty radii
 
 set -e
 
 cd "$(dirname "$0")"
 
-# TODO: implement downloads
-# Examples:
-#   wget -nc https://example.com/dataset.tar.gz -P data/
-#   python -c "from huggingface_hub import snapshot_download; snapshot_download('model/name', local_dir='checkpoints/')"
-#   huggingface-cli download Qwen/Qwen3-1.7B --local-dir /checkpoints/Qwen3-1.7B
+echo "No external downloads needed."
+echo "This paper uses synthetic data generated procedurally by method/synthetic_data.py"
+echo "Key parameters:"
+echo "  - 8 cube corner keypoints (0.15m size)"
+echo "  - Camera: fx=fy=600, cx=320, cy=240"
+echo "  - Noise: 2.0 pixel std"
+echo "  - Confidence: alpha=0.1"
+echo ""
+echo "If you need the real datasets (LM-O, YCB-V, CAST) mentioned in the paper,"
+echo "they would need to be downloaded separately and require a keypoint detector."
+echo "This environment uses synthetic data as a reproducible substitute."

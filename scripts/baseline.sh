@@ -1,20 +1,51 @@
 #!/bin/bash
-# Run a baseline method from the paper.
+# Run the spherical baseline from the paper.
 #
-# Baselines are simple reference methods the paper compares against. 
-# Implement this only if applicable, i.e. the paper has baselines.
-# You do not need to implement all baselines to begin — 
-# just enough to validate that the evaluation pipeline works 
-# and provide a reference point. You can decide to expand more baselines later.
-# Each baseline must be actually run and scored through evaluate.sh
-# so the numbers are verified, not self-reported.
-# You can decide what this baseline script should do yourself.
-#
-# Usage:
-#   bash scripts/baseline.sh <name>
+# The spherical baseline is a naive uncertainty bound that fixes the
+# ellipsoid shape to H = lambda*I (a sphere) instead of optimizing
+# for the ellipsoid shape like SLUE does. This demonstrates that
+# SLUE's key contribution (optimizing for ellipsoid shape) produces
+# tighter bounds.
 
 set -e
-
 cd /home/user
 
-# TODO: run baseline
+export PYTHONPATH="/home/user/pypackages:/home/user/method:/home/user:${PYTHONPATH:-}"
+
+python3 -c "
+import sys
+sys.path.insert(0, '/home/user/method')
+sys.path.insert(0, '/home/user')
+
+import numpy as np
+from spherical_baseline import SphericalBaseline
+from synthetic_data import create_dataset, generate_cube_keypoints, generate_standard_camera
+
+np.random.seed(42)
+
+K = generate_standard_camera()
+keypoints_3d = generate_cube_keypoints(size=0.15)
+problems = create_dataset(n_problems=5, noise_std=2.0, alpha=0.1)
+
+solver = SphericalBaseline(solver='SCS')
+
+print('Running Spherical Baseline on 5 test problems...')
+for i, problem in enumerate(problems):
+    result = solver.solve(
+        problem['keypoints_3d'],
+        problem['keypoints_2d_det'],
+        problem['keypoint_radii'],
+        problem['K'],
+        problem['R_bar'],
+        problem['t_bar'],
+    )
+    if result.get('lambda') is not None:
+        print(f'  Problem {i}: lambda={result[\"lambda\"]:.6f}, '
+              f'trans_vol={result[\"translation_volume\"]:.2f}, '
+              f'rot_vol={result[\"rotation_volume\"]:.2f}, '
+              f'time={result[\"solve_time\"]:.2f}s')
+    else:
+        print(f'  Problem {i}: FAILED ({result.get(\"status\", \"unknown\")})')
+" 2>&1
+
+echo "Baseline run complete."

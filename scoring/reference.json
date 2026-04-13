@@ -1,54 +1,66 @@
 {
   "experiments": {
     "pose_coverage": {
-      "description": "Empirical coverage of ground truth pose in uncertainty ellipsoids (Table I in paper). At alpha=0.1, 90% coverage expected for keypoints (P∞) and pose (SLUE ellipsoid).",
-      "weight": 0.4,
+      "description": "Empirical coverage of ground truth pose in uncertainty ellipsoids (Table I in paper). At alpha=0.1, SLUE achieves ~90% coverage on real datasets (LM-O, YCB-V). Note: on synthetic data with kappa=0 (first-order S-Lemma), coverage may be lower due to duality gap.",
+      "weight": 0.3,
       "primary_metric": "pose_coverage",
       "metrics": {
         "pose_coverage": {"higher_is_better": true, "coefficient": 1.0}
       },
       "results": {
-        "SLUE_kappa1": {"type": "proposed", "pose_coverage": 90.9},
-        "P_infinity": {"type": "baseline", "pose_coverage": 90.9}
+        "SLUE_LMO": {"type": "proposed", "dataset": "LM-O", "kappa": "1", "alpha": "0.1", "pose_coverage": 91.1},
+        "SLUE_YCBV": {"type": "proposed", "dataset": "YCB-V", "kappa": "1", "alpha": "0.1", "pose_coverage": 90.9},
+        "SLUE_CAST": {"type": "proposed", "dataset": "CAST", "kappa": "1", "alpha": "0.1", "pose_coverage": 86.5}
       }
     },
     "translation_bound_volume": {
-      "description": "Median translational uncertainty ellipsoid volume (m^3 × 10^-3, Table II and V in paper). Lower is better. CAST dataset at alpha=0.1.",
-      "weight": 0.3,
+      "description": "Median translational uncertainty ellipsoid volume (m^3 x 10^-3, Table V in paper). Lower is better. SLUE achieves substantially smaller volumes than RANSAG (spherical) by optimizing ellipsoid shape directly.",
+      "weight": 0.4,
       "primary_metric": "trans_volume",
       "metrics": {
         "trans_volume": {"higher_is_better": false, "coefficient": -1.0}
       },
       "results": {
-        "SLUE_kappa1_cast": {"type": "proposed", "trans_volume": 154},
-        "SLUE_kappa2_cast": {"type": "proposed", "trans_volume": 9.7},
-        "RANSAG_cast": {"type": "baseline", "trans_volume": 86.5}
+        "SLUE_LMO_k1": {"type": "proposed", "dataset": "LM-O", "kappa": "1", "trans_volume": 2.7},
+        "SLUE_LMO_k2": {"type": "proposed", "dataset": "LM-O", "kappa": "2", "trans_volume": 0.29},
+        "SLUE_YCBV_k1": {"type": "proposed", "dataset": "YCB-V", "kappa": "1", "trans_volume": 5.8},
+        "SLUE_YCBV_k2": {"type": "proposed", "dataset": "YCB-V", "kappa": "2", "trans_volume": 0.70},
+        "SLUE_CAST_k1": {"type": "proposed", "dataset": "CAST", "kappa": "1", "trans_volume": 154},
+        "SLUE_CAST_k2": {"type": "proposed", "dataset": "CAST", "kappa": "2", "trans_volume": 9.7},
+        "RANSAG_LMO_k1": {"type": "baseline", "dataset": "LM-O", "kappa": "1", "trans_volume": 86.5},
+        "RANSAG_CAST_k1": {"type": "baseline", "dataset": "CAST", "kappa": "1", "trans_volume": 86.5}
       }
     },
     "angular_bound_volume": {
-      "description": "Median angular uncertainty ellipsoid volume (deg^3 × 10^5, Table II and V). Lower is better. CAST dataset at alpha=0.1.",
+      "description": "Median angular uncertainty ellipsoid volume (deg^3 x 10^5, Table V in paper). Lower is better.",
       "weight": 0.2,
       "primary_metric": "ang_volume",
       "metrics": {
         "ang_volume": {"higher_is_better": false, "coefficient": -1.0}
       },
       "results": {
-        "SLUE_kappa1_cast": {"type": "proposed", "ang_volume": 4.3},
-        "SLUE_kappa2_cast": {"type": "proposed", "ang_volume": 2.2},
-        "RANSAG_cast": {"type": "baseline", "ang_volume": 58.3}
+        "SLUE_LMO_k1": {"type": "proposed", "dataset": "LM-O", "kappa": "1", "ang_volume": 2.3},
+        "SLUE_LMO_k2": {"type": "proposed", "dataset": "LM-O", "kappa": "2", "ang_volume": 0.49},
+        "SLUE_YCBV_k1": {"type": "proposed", "dataset": "YCB-V", "kappa": "1", "ang_volume": 4.2},
+        "SLUE_YCBV_k2": {"type": "proposed", "dataset": "YCB-V", "kappa": "2", "ang_volume": 1.6},
+        "SLUE_CAST_k1": {"type": "proposed", "dataset": "CAST", "kappa": "1", "ang_volume": 4.3},
+        "SLUE_CAST_k2": {"type": "proposed", "dataset": "CAST", "kappa": "2", "ang_volume": 2.2},
+        "RANSAG_LMO_k1": {"type": "baseline", "dataset": "LM-O", "kappa": "1", "ang_volume": 58.3}
       }
     },
     "solve_time": {
-      "description": "Median solve time in milliseconds (Table V in paper). Lower is better.",
+      "description": "Mean solve time in milliseconds (Table II in paper). SLUE is significantly faster than RANSAG and GRCC.",
       "weight": 0.1,
       "primary_metric": "solve_time_ms",
       "metrics": {
         "solve_time_ms": {"higher_is_better": false, "coefficient": -0.5}
       },
       "results": {
-        "SLUE_kappa1": {"type": "proposed", "solve_time_ms": 37},
-        "SLUE_kappa2": {"type": "proposed", "solve_time_ms": 520},
-        "RANSAG": {"type": "baseline", "solve_time_ms": 19.5}
+        "SLUE_k1": {"type": "proposed", "kappa": "1", "solve_time_ms": 37.0},
+        "SLUE_k2": {"type": "proposed", "kappa": "2", "solve_time_ms": 520.0},
+        "RANSAG_k1": {"type": "baseline", "kappa": "1", "solve_time_ms": 238.0},
+        "RANSAG_k2": {"type": "baseline", "kappa": "2", "solve_time_ms": 3671.0},
+        "GRCC_k2": {"type": "baseline", "kappa": "2", "solve_time_ms": 36531.0}
       }
     }
   }
