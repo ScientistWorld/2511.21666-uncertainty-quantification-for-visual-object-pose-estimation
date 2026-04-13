@@ -50,17 +50,6 @@ def ellipsoid_coverage(
     The ellipsoid constraint is:
         (delta)^T H (delta) <= 1
     where delta = [vec(R - R_center); t - t_center].
-
-    Args:
-        H: 12x12 positive definite matrix from SLUE
-        R_center, t_center: center of the ellipsoid (pose estimate)
-        R_gt, t_gt: ground truth pose to check
-        tol: numerical tolerance
-
-    Returns:
-        (is_inside, ellipsoid_value)
-        is_inside: True if ellipsoid_value <= 1 + tol
-        ellipsoid_value: delta^T H delta (should be <= 1)
     """
     delta = compute_deviation_vector(R_center, t_center, R_gt, t_gt)
     val = float(delta @ H @ delta)
@@ -73,22 +62,7 @@ def sphere_coverage(
     R_gt: np.ndarray, t_gt: np.ndarray,
     tol: float = 1e-4
 ) -> Tuple[bool, float]:
-    """
-    Check if ground truth is inside the sphere defined by lambda.
-
-    The sphere constraint is:
-        lam * ||delta||^2 <= 1
-    where delta = [vec(R - R_center); t - t_center].
-
-    Args:
-        lam: scalar (H = lam * I)
-        R_center, t_center: center of the sphere
-        R_gt, t_gt: ground truth pose
-        tol: numerical tolerance
-
-    Returns:
-        (is_inside, sphere_value)
-    """
+    """Check if ground truth is inside the sphere defined by lambda."""
     delta = compute_deviation_vector(R_center, t_center, R_gt, t_gt)
     val = float(lam * np.dot(delta, delta))
     return val <= 1.0 + tol, val
@@ -101,18 +75,8 @@ def sphere_coverage(
 def translation_ellipsoid_volume(H: np.ndarray) -> float:
     """
     Volume of the translation marginal ellipsoid.
-
-    Marginals H_t by projecting H onto the translation subspace:
-        H_t = (P_t^T H^{-1} P_t)^{-1}
-    where P_t = [0_3x9, I_3].
-
+    Marginals H_t by projecting H onto the translation subspace.
     Volume = (4*pi/3) * log(det(H_t))
-
-    Args:
-        H: 12x12 ellipsoid matrix
-
-    Returns:
-        Scalar volume (can be negative if det(H_t) < 1)
     """
     P_t = np.zeros((3, 12))
     P_t[:, 9:12] = np.eye(3)
@@ -125,12 +89,7 @@ def translation_ellipsoid_volume(H: np.ndarray) -> float:
 
 
 def translation_sphere_volume(lam: float) -> float:
-    """
-    Volume of the translation marginal sphere (H = lam * I).
-
-    With H = lam * I, H_t = lam * I_3, det(H_t) = lam^3.
-    Volume = (4*pi/3) * log(lam^3) = 4*pi * log(lam).
-    """
+    """Volume of translation marginal sphere. lam > 0 required."""
     if lam <= 0:
         return float('inf')
     det_H_t = lam ** 3
@@ -139,21 +98,9 @@ def translation_sphere_volume(lam: float) -> float:
 
 def rotation_ellipsoid_volume(H: np.ndarray) -> float:
     """
-    Volume of the rotation marginal ellipsoid in angle space.
-
-    1. Marginalize H onto the 9-dim rotation subspace
-    2. Compute principal axes from eigenvalues of H_r^{-1}
-    3. Map to angle space: theta_i = arctan(2 * sqrt(eig_i)) * 180/pi
-       (this comes from the axis-angle parameterization, where the
-        metric tensor has eigenvalues [1,1,1,4] in the tangent space)
-    4. Clip axes to [0, 90] degrees
-    5. Volume = (4*pi/3) * theta_1 * theta_2 * theta_3
-
-    Args:
-        H: 12x12 ellipsoid matrix
-
-    Returns:
-        Volume in deg^3
+    Volume of rotation marginal ellipsoid in angle space.
+    Marginalizes H onto 9-dim rotation subspace, maps eigenvalues to angles.
+    Volume = (4*pi/3) * theta_1 * theta_2 * theta_3 (degrees^3)
     """
     P_r = np.zeros((9, 12))
     P_r[:, 0:9] = np.eye(9)
@@ -166,7 +113,7 @@ def rotation_ellipsoid_volume(H: np.ndarray) -> float:
     eigvals = np.linalg.eigvalsh(H_r_inv)
     eigvals = np.maximum(eigvals, 1e-10)
 
-    # Map to angular axes (see SLUE paper, Appendix on SO(3) metric)
+    # Map to angular axes (arctan(2*sqrt(eig)) in degrees, clipped to 90)
     axes = np.arctan(2.0 * np.sqrt(eigvals)) * 180.0 / np.pi
     axes = np.clip(axes, 0.0, 90.0)
 
@@ -174,13 +121,7 @@ def rotation_ellipsoid_volume(H: np.ndarray) -> float:
 
 
 def rotation_sphere_volume(lam: float) -> float:
-    """
-    Volume of the rotation marginal sphere (H = lam * I).
-
-    With H = lam * I, all rotation axes have the same eigenvalue.
-    theta = arctan(2*sqrt(lam)) * 180/pi.
-    Volume = (4*pi/3) * theta^3.
-    """
+    """Volume of rotation marginal sphere (H = lam * I)."""
     if lam <= 0:
         return float('inf')
     axis_val = np.arctan(2.0 * np.sqrt(lam)) * 180.0 / np.pi
@@ -189,8 +130,43 @@ def rotation_sphere_volume(lam: float) -> float:
 
 
 # ============================================================
-# Spherical baseline solver (for comparison)
+# Spherical baseline solver
 # ============================================================
+
+def SO3_constraint_matrices(n: int = 12) -> List[np.ndarray]:
+    """Build SO(3) equality constraint matrices for rotation matrix parameterization."""
+    m = n + 1  # 13
+
+    def make_Q(symmetric_entries, d_val=0.0, c_dict=None):
+        Q = np.zeros((m, m))
+        Q[0, 0] = d_val
+        for (i, j, v) in symmetric_entries:
+            Q[i-1, j-1] = v
+            Q[j-1, i-1] = v
+        if c_dict:
+            for col, val in c_dict.items():
+                Q[0, col-1] = val
+                Q[col-1, 0] = val
+        return Q
+
+    Qs = []
+    Qs.append(make_Q([(2,2,1),(3,3,1),(4,4,1)], d_val=-1.0))
+    Qs.append(make_Q([(5,5,1),(6,6,1),(7,7,1)], d_val=-1.0))
+    Qs.append(make_Q([(8,8,1),(9,9,1),(10,10,1)], d_val=-1.0))
+    Qs.append(make_Q([(2,5,1),(3,6,1),(4,7,1)]))
+    Qs.append(make_Q([(2,8,1),(3,9,1),(4,10,1)]))
+    Qs.append(make_Q([(5,8,1),(6,9,1),(7,10,1)]))
+    Qs.append(make_Q([(2,7,0.5),(3,6,-0.5)], c_dict={8: -1.0}))
+    Qs.append(make_Q([(3,5,0.5),(4,7,-0.5)], c_dict={9: -1.0}))
+    Qs.append(make_Q([(2,6,-0.5),(4,5,0.5)], c_dict={10: -1.0}))
+    Qs.append(make_Q([(6,10,0.5),(7,9,-0.5)], c_dict={2: -1.0}))
+    Qs.append(make_Q([(7,8,0.5),(5,10,-0.5)], c_dict={3: -1.0}))
+    Qs.append(make_Q([(5,9,0.5),(6,8,-0.5)], c_dict={4: -1.0}))
+    Qs.append(make_Q([(9,4,0.5),(10,3,-0.5)], c_dict={5: -1.0}))
+    Qs.append(make_Q([(10,2,0.5),(8,4,-0.5)], c_dict={6: -1.0}))
+    Qs.append(make_Q([(8,3,0.5),(9,2,-0.5)], c_dict={7: -1.0}))
+    return Qs
+
 
 def spherical_baseline_solve(
     problem: dict,
@@ -199,20 +175,8 @@ def spherical_baseline_solve(
 ) -> dict:
     """
     Solve spherical bounding ellipsoid (baseline).
-
-    This fixes H = lambda * I_12 and maximizes lambda subject to the
-    same chirality + backprojection constraints as SLUE. The result is
-    a sphere in the 12-dim pose space, which is always less tight than
-    SLUE's optimized ellipsoid.
-
-    Uses the constraint construction from slue_6d.py but without
-    importing it -- keeps eval method-agnostic.
-
-    Args:
-        problem: dictionary with y, r, b, K, R_center, t_center
-
-    Returns:
-        {'lambda': float, 'status': str, 'solve_time': float}
+    Fixes H = lambda * I_12 and maximizes lambda.
+    Uses the SAME constraint construction as SLUE for fair comparison.
     """
     try:
         import cvxpy as cp
@@ -232,19 +196,15 @@ def spherical_baseline_solve(
 
     e3 = np.array([0.0, 0.0, 1.0])
 
-    # ---- Inequality constraints (chirality + backprojection) ----
     A_mats = []
 
-    # Chirality: depth > 0 => -(e3^T R b_i + e3^T t) <= 0
-    # In homogeneous form for [1; r; t]:
-    # A_i = -[[0, e3^T(b_i^T ⊗ I)], [I⊗e3*b_i, 0], [e3, 0]]
-    # Linear: -e3^T R b_i - e3^T t <= 0
+    # Chirality: -(e3^T R b_i + e3^T t) <= 0
     for i in range(N):
         bi = b[:, i]
-        kron_term = np.kron(bi, e3).reshape(3, 3).T.flatten()  # (9,) = e3^T(b_i^T ⊗ I)
+        kr_bK = np.kron(bi.reshape(1, 3), K)  # (3, 9)
         c_vec = np.zeros(n)
-        c_vec[:9] = kron_term
-        c_vec[9:] = e3
+        c_vec[:9] = e3 @ kr_bK  # (1, 9) -> (9,)
+        c_vec[9:] = e3 @ K
 
         A = np.zeros((m, m))
         A[0, 1:10] = 0.5 * c_vec[:9]
@@ -259,33 +219,28 @@ def spherical_baseline_solve(
         A_tbound[10+k, 10+k] = 0.5
     A_mats.append(A_tbound)
 
-    # Backprojection: for each keypoint, for u and v axes, +/- sign
-    # From slue_6d.py: uncertaintyset_linf_R
+    # Backprojection (linf): 4 constraints per keypoint
     for i in range(N):
         yi = y_homog[:, i]
         ri = r[i]
         bi = b[:, i]
 
-        for j in range(2):  # u and v axes
+        iy3 = np.eye(3) - np.outer(yi, e3)  # (3, 3)
+        kr_bK = np.kron(bi.reshape(1, 3), K)  # (3, 9)
+
+        for j in range(2):
             ej = np.zeros(3)
             ej[j] = 1.0
 
-            iy3 = np.eye(3) - np.outer(yi, e3)
-            KT = K.T
-            e3_yT = np.outer(e3, yi)
+            # From Julia reference: c_rot = ej'*iy3*kr_bK - ri*e3'*kr_bK (1x9)
+            c_rot = ej @ iy3 @ kr_bK - ri * (e3 @ kr_bK)  # (9,)
+            # c_trans = ej'*iy3*K - ri*e3'*K (1x3)
+            c_trans = ej @ iy3 @ K - ri * (e3 @ K)  # (3,)
 
-            b_kron_e3 = np.kron(bi, e3).flatten()  # (9,)
-            b_kron_I = np.kron(bi, np.eye(3))     # (3, 9)
-
-            block1_pos = ri * b_kron_e3 + (KT - e3_yT) @ b_kron_I @ ej
-            block1_neg = ri * b_kron_e3 - (KT - e3_yT) @ b_kron_I @ ej
-            block2_pos = ri * e3 + (KT - e3_yT) @ ej
-            block2_neg = ri * e3 - (KT - e3_yT) @ ej
-
-            for sign, block1, block2 in [(+1, block1_pos, block2_pos), (-1, block1_neg, block2_neg)]:
+            for sign in [+1, -1]:
                 c_vec = np.zeros(n)
-                c_vec[:9] = sign * block1
-                c_vec[9:] = sign * block2
+                c_vec[:9] = sign * c_rot
+                c_vec[9:] = sign * c_trans
 
                 A = np.zeros((m, m))
                 A[0, 1:10] = 0.5 * c_vec[:9]
@@ -294,27 +249,21 @@ def spherical_baseline_solve(
                 A[10:13, 0] = 0.5 * c_vec[9:]
                 A_mats.append(A)
 
-    # ---- Equality constraints (SO(3)) ----
     Q_mats = SO3_constraint_matrices(n)
 
-    # ---- Solver ----
     x_bar = stack_pose(R_center, t_center)
     x_norm_sq = float(np.dot(x_bar, x_bar))
 
-    # H = lam * I, so W_00 = lam * ||x_bar||^2 - 1
-    # W_11 = lam * I_12, W_01 = -lam * x_bar
     lam_var = cp.Variable(1, nonneg=True)
-
     W_00 = lam_var * x_norm_sq - 1.0
     W_01 = cp.reshape(-lam_var * x_bar, (1, 12))
     W_11 = lam_var * np.eye(12)
 
     W_full = cp.bmat([
         [cp.reshape(W_00, (1, 1)), W_01],
-        [W_10 := cp.reshape(-lam_var * x_bar, (12, 1)), W_11]
+        [cp.reshape(-lam_var * x_bar, (12, 1)), W_11]
     ])
 
-    # M = -W + sum A_i + sum Q_j >> 0
     M = -W_full
     for A_mat in A_mats:
         M = M + A_mat
@@ -338,65 +287,8 @@ def spherical_baseline_solve(
         return {'lambda': None, 'status': prob.status, 'solve_time': solve_time}
 
 
-def SO3_constraint_matrices(n: int = 12) -> List[np.ndarray]:
-    """
-    Build SO(3) equality constraint matrices for rotation matrix parameterization.
-
-    Variable x = [1; vec(R); t] with indices:
-        0: constant 1
-        1-3: r1 (col 1 of R)
-        4-6: r2 (col 2 of R)
-        7-9: r3 (col 3 of R)
-        10-12: t (3 elements)
-
-    Returns list of 15 matrices, each (n+1) x (n+1).
-    """
-    m = n + 1  # 13
-
-    def make_Q(symmetric_entries, d_val=0.0, c_dict=None):
-        Q = np.zeros((m, m))
-        Q[0, 0] = d_val
-        for (i, j, v) in symmetric_entries:
-            Q[i-1, j-1] = v
-            Q[j-1, i-1] = v
-        if c_dict:
-            for col, val in c_dict.items():
-                Q[0, col-1] = val
-                Q[col-1, 0] = val
-        return Q
-
-    Qs = []
-
-    # Q1-Q3: unit norm of columns (r_i^T r_i = 1)
-    Qs.append(make_Q([(2,2,1),(3,3,1),(4,4,1)], d_val=-1.0))
-    Qs.append(make_Q([(5,5,1),(6,6,1),(7,7,1)], d_val=-1.0))
-    Qs.append(make_Q([(8,8,1),(9,9,1),(10,10,1)], d_val=-1.0))
-
-    # Q4-Q6: orthogonal columns (r_i^T r_j = 0)
-    Qs.append(make_Q([(2,5,1),(3,6,1),(4,7,1)]))
-    Qs.append(make_Q([(2,8,1),(3,9,1),(4,10,1)]))
-    Qs.append(make_Q([(5,8,1),(6,9,1),(7,10,1)]))
-
-    # Q7-Q9: r1 × r2 = r3
-    Qs.append(make_Q([(2,7,0.5),(3,6,-0.5)], c_dict={8: -1.0}))
-    Qs.append(make_Q([(3,5,0.5),(4,7,-0.5)], c_dict={9: -1.0}))
-    Qs.append(make_Q([(2,6,-0.5),(4,5,0.5)], c_dict={10: -1.0}))
-
-    # Q10-Q12: r2 × r3 = r1
-    Qs.append(make_Q([(6,10,0.5),(7,9,-0.5)], c_dict={2: -1.0}))
-    Qs.append(make_Q([(7,8,0.5),(5,10,-0.5)], c_dict={3: -1.0}))
-    Qs.append(make_Q([(5,9,0.5),(6,8,-0.5)], c_dict={4: -1.0}))
-
-    # Q13-Q15: r3 × r1 = r2
-    Qs.append(make_Q([(9,4,0.5),(10,3,-0.5)], c_dict={5: -1.0}))
-    Qs.append(make_Q([(10,2,0.5),(8,4,-0.5)], c_dict={6: -1.0}))
-    Qs.append(make_Q([(8,3,0.5),(9,2,-0.5)], c_dict={7: -1.0}))
-
-    return Qs
-
-
 # ============================================================
-# SLUE ellipsoidal solver wrapper
+# SLUE ellipsoidal solver (calls method/slue_6d.py)
 # ============================================================
 
 def slue_ellipsoid_solve(
@@ -405,26 +297,28 @@ def slue_ellipsoid_solve(
     silent: bool = True,
 ) -> dict:
     """
-    Call SLUE 6D (method/slue_6d.py) to compute ellipsoidal bound.
-
-    Args:
-        problem: dictionary with y, y_homog, r, b, K, R_center, t_center
-
-    Returns:
-        {'H': np.ndarray, 'status': str, 'solve_time': float}
+    Call SLUE 6D method/slue_6d.py to compute ellipsoidal bound.
+    This is the ONLY method-specific function in this otherwise method-agnostic module.
+    Uses dynamic module loading to respect eval/method import separation.
     """
+    import importlib.util
+    import sys
+
+    def load_module(name, path):
+        spec = importlib.util.spec_from_file_location(name, path)
+        mod = importlib.util.module_from_spec(spec)
+        sys.modules[name] = mod
+        spec.loader.exec_module(mod)
+        return mod
+
     try:
-        from method.slue_6d import bounding_ellipse_R_wrapper
-    except ImportError:
-        try:
-            import sys
-            sys.path.insert(0, '/home/user')
-            from method.slue_6d import bounding_ellipse_R_wrapper
-        except ImportError:
-            return {'H': None, 'status': 'error', 'error': 'slue_6d not available'}
+        mod = load_module('slue_6d', '/home/user/method/slue_6d.py')
+        bounding_ellipse_R_wrapper = mod.bounding_ellipse_R_wrapper
+    except Exception:
+        return {'H': None, 'status': 'error', 'error': 'slue_6d not available'}
 
     center = stack_pose(problem['R_center'], problem['t_center'])
-    y = problem['y_homog']  # (3, N)
+    y = problem['y_homog']
     r = problem['r']
     b = problem['b']
     K = problem['K']
@@ -448,23 +342,6 @@ def run_evaluation(
 ) -> dict:
     """
     Run evaluation on a list of problems with a given solver.
-
-    Args:
-        problems: List of problem dicts (from synthetic_pose.py)
-        solver_fn: Callable taking a problem dict, returning
-                   {'H': np.ndarray} or {'lambda': float} plus status/solve_time
-        solver_type: 'ellipsoid' or 'sphere'
-        compute_volumes: Whether to compute volume metrics
-
-    Returns:
-        dict with metrics:
-            - coverage_rate: fraction of GT poses inside bounds
-            - mean_trans_vol: mean translation volume
-            - mean_rot_vol: mean rotation volume
-            - mean_solve_time: mean solve time (seconds)
-            - n_valid: number of solved problems
-            - n_total: total number of problems
-            - individual_coverage, individual_ellipsoid_values, etc.
     """
     coverage_flags = []
     trans_vols = []
@@ -474,8 +351,8 @@ def run_evaluation(
 
     for i, problem in enumerate(problems):
         result = solver_fn(problem)
-
         status = result.get('status', 'unknown')
+
         if status not in ['optimal', 'optimal_inaccurate']:
             trans_vols.append(np.nan)
             rot_vols.append(np.nan)
@@ -561,52 +438,4 @@ def run_evaluation(
         'solve_times': solve_times,
         'n_valid': n_valid,
         'n_total': len(problems),
-    }
-
-
-# ============================================================
-# Convenience: compare SLUE vs baseline
-# ============================================================
-
-def compare_slue_vs_baseline(problems: List[dict]) -> dict:
-    """
-    Run both SLUE (ellipsoidal) and spherical baseline on problems,
-    and compare their volumes.
-
-    Args:
-        problems: List of problem dicts from synthetic_pose.py
-
-    Returns:
-        dict with SLUE results, baseline results, and comparison metrics
-    """
-    print("Running SLUE (ellipsoidal bound)...")
-    slue_results = run_evaluation(problems, slue_ellipsoid_solve, solver_type='ellipsoid')
-
-    print("Running Spherical Baseline...")
-    base_results = run_evaluation(problems, spherical_baseline_solve, solver_type='sphere')
-
-    slue_tvol = slue_results['mean_trans_vol']
-    base_tvol = base_results['mean_trans_vol']
-    slue_rvol = slue_results['mean_rot_vol']
-    base_rvol = base_results['mean_rot_vol']
-
-    return {
-        'slue': slue_results,
-        'baseline': base_results,
-        'comparison': {
-            'trans_vol_ratio': slue_tvol / base_tvol if base_tvol != 0 else np.nan,
-            'rot_vol_ratio': slue_rvol / base_rvol if base_rvol != 0 else np.nan,
-            'trans_vol_improvement_pct': (1.0 - slue_tvol / base_tvol) * 100.0 if base_tvol != 0 else np.nan,
-            'rot_vol_improvement_pct': (1.0 - slue_rvol / base_rvol) * 100.0 if base_rvol != 0 else np.nan,
-        },
-        'summary': {
-            'slue_trans_vol': round(slue_tvol, 2),
-            'baseline_trans_vol': round(base_tvol, 2),
-            'slue_rot_vol': round(slue_rvol, 2),
-            'baseline_rot_vol': round(base_rvol, 2),
-            'slue_coverage': round(slue_results['coverage_rate'] * 100, 1),
-            'baseline_coverage': round(base_results['coverage_rate'] * 100, 1),
-            'slue_solve_time_ms': round(slue_results['mean_solve_time'] * 1000, 1),
-            'baseline_solve_time_ms': round(base_results['mean_solve_time'] * 1000, 1),
-        }
     }

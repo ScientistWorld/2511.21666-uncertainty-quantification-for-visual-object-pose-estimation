@@ -14,24 +14,8 @@
           "type": "proposed",
           "coverage": 0.90,
           "translation_volume": 0.0,
-          "solve_time_ms": 39.0,
-          "note": "Paper reported values on LM-O dataset"
+          "solve_time_ms": 39.0
         }
-      }
-    },
-    "runtime_comparison": {
-      "description": "Runtime comparison from paper Table II on LM-O dataset",
-      "weight": 0.0,
-      "primary_metric": "solve_time_ms",
-      "metrics": {
-        "solve_time_ms": {"higher_is_better": false, "coefficient": -0.5}
-      },
-      "results": {
-        "slue_order1": {"type": "proposed", "solve_time_ms": 39.0},
-        "slue_order2": {"type": "proposed", "solve_time_ms": 548.0},
-        "ransag_order1": {"type": "baseline", "solve_time_ms": 238.0},
-        "ransag_order2": {"type": "baseline", "solve_time_ms": 3671.0},
-        "grcc_order2": {"type": "baseline", "solve_time_ms": 36531.0}
       }
     }
   }
