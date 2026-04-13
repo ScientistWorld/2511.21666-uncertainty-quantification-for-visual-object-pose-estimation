@@ -2,10 +2,12 @@ Bootstrap: docker
 From: ubuntu:22.04
 
 %post
+    export DEBIAN_FRONTEND=noninteractive
+    export TZ=UTC
     apt-get update && apt-get install -y wget gnupg software-properties-common
     rm -rf /var/lib/apt/lists/*
 
-    # Install CUDA toolkit from NVIDIA's apt repo (much smaller than nvidia/cuda image)
+    # Install CUDA toolkit from NVIDIA's apt repo (minimal footprint)
     wget -q https://developer.download.nvidia.com/compute/cuda/repos/ubuntu2204/x86_64/cuda-keyring_1.1-1_all.deb
     dpkg -i cuda-keyring_1.1-1_all.deb
     rm cuda-keyring_1.1-1_all.deb
