@@ -4,91 +4,155 @@ cd /home/user
 
 echo "=== SLUE Reproduction Run ==="
 echo "Testing SLUE 6D pose estimation on synthetic data"
+echo "Comparing against spherical baseline (SLUE key innovation: ellipsoid shape optimization)"
 
-# Set PYTHONPATH for overlay filesystem (overlay.img provides Python packages)
-export PYTHONPATH=/home/user/pylibs:/home/user/pypackages:$PYTHONPATH
+# The overlay filesystem (mounted read-only) provides Python 3.10-compatible packages
+# at /usr/local/lib/python3.10/dist-packages/. The workspace bind-mount includes
+# /home/user/pylibs which has Python 3.12 packages (compiled on host) - these must
+# NOT be used with Python 3.10. Prepend the overlay's Python 3.10 packages to PYTHONPATH
+# so Python 3.10 finds them first.
+PYTHON=/usr/bin/python3
+export PYTHONPATH="/usr/local/lib/python3.10/dist-packages:/home/user/method:/home/user/data:/home/user/eval:/home/user:${PYTHONPATH:-}"
 
-python3 -c "
+$PYTHON -c "
 import sys, json, time, numpy as np
 sys.path.insert(0, 'method')
 sys.path.insert(0, 'data')
+sys.path.insert(0, 'eval')
+
 import slue_6d
 import synthetic_pose
+import eval.evaluate as ev
+
+print(f'Python: {sys.version}')
 
 np.random.seed(42)
 n_problems = 20
+
+# Generate test problems
+print(f'Generating {n_problems} synthetic pose problems...')
 problems = []
 for i in range(n_problems):
     p = synthetic_pose.generate_problem(num_keypoints=8, noise_std=5.0, center_noise_std=0.05, seed=100+i)
     problems.append(p)
 
-print(f'Generated {n_problems} synthetic pose problems')
+print(f'Generated {n_problems} problems')
 
-results = []
-t_start = time.time()
+# --- Run SLUE (ellipsoidal bound, kappa=1, rotation matrix form) ---
+print()
+print('=== SLUE (Ellipsoidal Bound, kappa=1) ===')
+slue_results = []
+slue_start = time.time()
 for i, prob in enumerate(problems):
     H, status = slue_6d.bounding_ellipse_R_wrapper(
         prob['center_rm'], prob['y'], prob['r'], prob['b'], prob['K'],
         tbound=2.0, silent=True
     )
-
-    dev = np.concatenate([prob['R_gt'].flatten(), prob['t_gt']]) - prob['center_rm']
-    ell_val = float(dev @ H @ dev) if H is not None else None
-    inside = ell_val <= 1.0 if ell_val is not None else False
-
-    H_t = None
-    vol_t = None
     if H is not None:
         H_t = slue_6d.marginalize_translation(H)
         vol_t = slue_6d.ellipsoid_volume(H_t)
+        delta = np.concatenate([prob['R_gt'].flatten(), prob['t_gt']]) - prob['center_rm']
+        ell_val = float(delta @ H @ delta)
+        inside = ell_val <= 1.0
+        slue_results.append({
+            'status': status,
+            'H_ok': True,
+            'ell_val': ell_val,
+            'inside': inside,
+            'trans_vol': vol_t,
+        })
+    else:
+        slue_results.append({'status': status, 'H_ok': False, 'ell_val': None, 'inside': False, 'trans_vol': None})
+    if (i+1) % 5 == 0:
+        print(f'  Solved {i+1}/{n_problems}...')
 
-    results.append({
-        'problem': i,
-        'status': status,
-        'H_ok': H is not None,
-        'ell_val': float(ell_val) if ell_val is not None else None,
-        'inside': bool(inside),
-        'translation_volume': float(vol_t) if vol_t is not None else None,
-        'log_det_H': float(np.log(np.linalg.det(H))) if H is not None else None,
-    })
+slue_time = time.time() - slue_start
+slue_ok = sum(1 for r in slue_results if r['H_ok'])
+slue_coverage = sum(1 for r in slue_results if r['inside']) / max(slue_ok, 1)
+slue_avg_time = slue_time / n_problems * 1000
+slue_trans_vol = np.nanmean([r['trans_vol'] for r in slue_results if r['trans_vol'] is not None])
 
-t_total = time.time() - t_start
-n_ok = sum(1 for r in results if r['H_ok'])
-coverage = sum(1 for r in results if r['inside']) / n_ok if n_ok > 0 else 0
-avg_time = t_total / n_problems * 1000
+print(f'  Solved: {slue_ok}/{n_problems}')
+print(f'  Coverage: {slue_coverage:.1%} ({sum(1 for r in slue_results if r[\"inside\"])}/{slue_ok})')
+print(f'  Mean translation volume: {slue_trans_vol:.4f}')
+print(f'  Avg solve time: {slue_avg_time:.1f} ms')
+print(f'  Total time: {slue_time:.1f} s')
 
-print(f'Solved {n_ok}/{n_problems} problems')
-print(f'Coverage: {coverage:.1%} ({sum(1 for r in results if r[\"inside\"])}/{n_ok})')
-print(f'Average solve time: {avg_time:.1f} ms')
-print(f'Total time: {t_total:.1f} s')
+# --- Run Spherical Baseline ---
+print()
+print('=== Spherical Baseline ===')
+sphere_results = []
+sphere_start = time.time()
+for i, prob in enumerate(problems):
+    result = ev.spherical_baseline_solve(prob, tbound=2.0, silent=True)
+    if result.get('lambda') is not None:
+        lam = result['lambda']
+        delta = np.concatenate([prob['R_gt'].flatten(), prob['t_gt']]) - prob['center_rm']
+        ell_val = float(lam * np.dot(delta, delta))
+        inside = ell_val <= 1.0
+        t_vol = ev.translation_sphere_volume(lam)
+        sphere_results.append({
+            'status': result['status'],
+            'lambda': lam,
+            'ok': True,
+            'ell_val': ell_val,
+            'inside': inside,
+            'trans_vol': t_vol,
+        })
+    else:
+        sphere_results.append({'status': result['status'], 'ok': False, 'ell_val': None, 'inside': False, 'trans_vol': None})
+    if (i+1) % 5 == 0:
+        print(f'  Solved {i+1}/{n_problems}...')
 
+sphere_time = time.time() - sphere_start
+sphere_ok = sum(1 for r in sphere_results if r['ok'])
+sphere_coverage = sum(1 for r in sphere_results if r['inside']) / max(sphere_ok, 1)
+sphere_avg_time = sphere_time / n_problems * 1000
+sphere_trans_vol = np.nanmean([r['trans_vol'] for r in sphere_results if r['trans_vol'] is not None])
+
+print(f'  Solved: {sphere_ok}/{n_problems}')
+print(f'  Coverage: {sphere_coverage:.1%} ({sum(1 for r in sphere_results if r[\"inside\"])}/{sphere_ok})')
+print(f'  Mean translation volume: {sphere_trans_vol:.4f}')
+print(f'  Avg solve time: {sphere_avg_time:.1f} ms')
+print(f'  Total time: {sphere_time:.1f} s')
+
+# --- Compute ablation: ellipsoid vs sphere volume ratio ---
+print()
+print('=== Ellipsoid vs Sphere Comparison ===')
+if slue_trans_vol > 0 and sphere_trans_vol > 0:
+    vol_ratio = slue_trans_vol / sphere_trans_vol
+    print(f'  SLUE trans vol: {slue_trans_vol:.4f}')
+    print(f'  Sphere trans vol: {sphere_trans_vol:.4f}')
+    print(f'  Volume ratio (SLUE/sphere): {vol_ratio:.4f}')
+    print(f'  SLUE is {100*(1-vol_ratio):.1f}% tighter than spherical baseline')
+else:
+    vol_ratio = float('nan')
+    print('  Cannot compute ratio (zero volume or NaN)')
+
+# --- Write scores.json (flat structure matching reference.json experiment name) ---
 scores = {
-    'experiments': {
-        'synthetic_pose_uncertainty': {
-            'description': 'SLUE on synthetic pose estimation (8 keypoints, 5px noise, 20 problems)',
-            'weight': 1.0,
-            'primary_metric': 'coverage',
-            'metrics': {
-                'coverage': {'higher_is_better': True, 'coefficient': 1.0},
-                'translation_volume': {'higher_is_better': False, 'coefficient': -0.3},
-                'solve_time_ms': {'higher_is_better': False, 'coefficient': -0.1},
-            },
-            'results': {
-                'slue_rm_order1': {
-                    'type': 'proposed',
-                    'coverage': float(coverage),
-                    'translation_volume': float(np.nanmean([r['translation_volume'] for r in results if r['translation_volume'] is not None])),
-                    'solve_time_ms': float(avg_time),
-                    'num_problems': n_problems,
-                    'n_solved': n_ok,
-                    'per_problem': results,
-                }
-            }
-        }
+    'synthetic_pose_uncertainty': {
+        'slue_rm_order1': {
+            'type': 'proposed',
+            'coverage': float(slue_coverage),
+            'translation_volume': float(slue_trans_vol),
+            'solve_time_ms': float(slue_avg_time),
+        },
+        'spherical_baseline': {
+            'type': 'baseline',
+            'coverage': float(sphere_coverage),
+            'translation_volume': float(sphere_trans_vol),
+            'solve_time_ms': float(sphere_avg_time),
+        },
     }
 }
 
 with open('scoring/scores.json', 'w') as f:
     json.dump(scores, f, indent=2)
+print()
 print('Written scoring/scores.json')
-"
+print(f'SLUE: coverage={slue_coverage:.1%}, trans_vol={slue_trans_vol:.4f}, time={slue_avg_time:.1f}ms')
+print(f'Sphere: coverage={sphere_coverage:.1%}, trans_vol={sphere_trans_vol:.4f}, time={sphere_avg_time:.1f}ms')
+if not np.isnan(vol_ratio):
+    print(f'Volume ratio: {vol_ratio:.4f} (SLUE is {100*(1/vol_ratio-1):.1f}% tighter)')
+" 2>&1

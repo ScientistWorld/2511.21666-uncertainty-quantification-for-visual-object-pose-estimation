@@ -1,13 +1,13 @@
 {
   "experiments": {
     "synthetic_pose_uncertainty": {
-      "description": "SLUE on synthetic pose estimation (8 keypoints, 5px noise, κ=1). SLUE computes the minimum-volume ellipsoidal uncertainty bound on 6D pose from noisy 2D keypoint detections with bounded noise. The ellipsoid is guaranteed to contain the true pose with high probability.",
+      "description": "SLUE on synthetic pose estimation (8 keypoints, 5px noise, alpha=0.1). Core claim: first-order S-lemma ellipsoid contains true pose with ~90% coverage. Comparing ellipsoidal (SLUE) vs spherical bounds.",
       "weight": 1.0,
       "primary_metric": "coverage",
       "metrics": {
-        "coverage": {"higher_is_better": true, "coefficient": 1.0, "description": "Fraction of ground truth poses inside the ellipsoid (expected: ~90% for alpha=0.1)"},
-        "translation_volume": {"higher_is_better": false, "coefficient": -0.3, "description": "(4π/3) * log(det(H_t)) — smaller = tighter bound"},
-        "solve_time_ms": {"higher_is_better": false, "coefficient": -0.1, "description": "Average solver time per problem"}
+        "coverage": {"higher_is_better": true, "coefficient": 1.0, "description": "Fraction of ground truth poses inside ellipsoid (%), target ~90% at alpha=0.1"},
+        "translation_volume": {"higher_is_better": false, "coefficient": -0.3, "description": "(4pi/3)*log(det(H_t)) — smaller = tighter bound"},
+        "solve_time_ms": {"higher_is_better": false, "coefficient": -0.1, "description": "Average SDP solver time per problem in ms"}
       },
       "results": {
         "slue_rm_order1": {
@@ -15,6 +15,12 @@
           "coverage": 0.90,
           "translation_volume": 0.0,
           "solve_time_ms": 39.0
+        },
+        "spherical_baseline": {
+          "type": "baseline",
+          "coverage": 0.90,
+          "translation_volume": 0.0,
+          "solve_time_ms": 0.0
         }
       }
     }

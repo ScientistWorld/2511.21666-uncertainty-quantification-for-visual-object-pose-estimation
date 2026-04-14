@@ -1,23 +1,19 @@
 {
   "experiments": {
-    "pose_coverage": {
+    "synthetic_pose_coverage": {
       "results": {
-        "SLUE_synthetic": {"type": "proposed", "pose_coverage": 0.0}
+        "slue_rm_order1": {"type": "proposed", "coverage": 0.0, "translation_volume": 0.0, "solve_time_ms": 0.0},
+        "spherical_baseline": {"type": "baseline", "coverage": 0.0, "translation_volume": 0.0, "solve_time_ms": 0.0}
       }
     },
-    "translation_bound_volume": {
+    "lmo_coverage": {
       "results": {
-        "SLUE_synthetic": {"type": "proposed", "trans_volume": 0.0}
+        "slue_rm_order1": {"type": "proposed", "pose_coverage": 0.0}
       }
     },
-    "angular_bound_volume": {
+    "runtime_comparison": {
       "results": {
-        "SLUE_synthetic": {"type": "proposed", "ang_volume": 0.0}
-      }
-    },
-    "solve_time": {
-      "results": {
-        "SLUE_synthetic": {"type": "proposed", "solve_time_ms": 0.0}
+        "slue_rm_order1": {"type": "proposed", "solve_time_ms": 0.0}
       }
     }
   }
