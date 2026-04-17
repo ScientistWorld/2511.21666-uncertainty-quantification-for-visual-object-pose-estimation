@@ -14,7 +14,10 @@
 
 set -e
 
-cd /home/user
+ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+cd "$ROOT"
+
+mkdir -p data/downloads
 
 echo "No external downloads needed."
 echo "Synthetic data is generated procedurally by data/synthetic_pose.py"

@@ -1,9 +1,10 @@
 #!/bin/bash
 # Run the fixed-shape spherical S-lemma baseline on the same benchmark.
 set -euo pipefail
-cd /home/user
+ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+cd "$ROOT"
 
-export PYTHONPATH="/home/user:/home/user/data:/home/user/baseline:${PYTHONPATH:-}"
+export PYTHONPATH="$ROOT:$ROOT/data:$ROOT/baseline:${PYTHONPATH:-}"
 
 extra_args=()
 if [ "${BACKPROJECTION_PRODUCTS:-0}" = "1" ]; then

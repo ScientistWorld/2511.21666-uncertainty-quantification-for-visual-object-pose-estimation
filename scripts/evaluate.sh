@@ -1,9 +1,10 @@
 #!/bin/bash
 # Evaluate saved predictions and write scoring/scores.json.
 set -euo pipefail
-cd /home/user
+ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+cd "$ROOT"
 
-export PYTHONPATH="/home/user:/home/user/data:/home/user/eval:${PYTHONPATH:-}"
+export PYTHONPATH="$ROOT:$ROOT/data:$ROOT/eval:${PYTHONPATH:-}"
 
 args=(
   --predictions "${PREDICTIONS:-checkpoints/synthetic_predictions.json}" \

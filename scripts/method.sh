@@ -1,9 +1,10 @@
 #!/bin/bash
 # Run the paper's first-order SLUE method on the synthetic pose benchmark.
 set -euo pipefail
-cd /home/user
+ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+cd "$ROOT"
 
-export PYTHONPATH="/home/user:/home/user/data:/home/user/method:${PYTHONPATH:-}"
+export PYTHONPATH="$ROOT:$ROOT/data:$ROOT/method:${PYTHONPATH:-}"
 
 extra_args=()
 if [ "${BACKPROJECTION_PRODUCTS:-0}" = "1" ]; then

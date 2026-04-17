@@ -1,6 +1,7 @@
 #!/bin/bash
 set -euo pipefail
-cd /home/user
+ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+cd "$ROOT"
 
 echo "=== Train/test evaluation split ==="
 python3 --version
