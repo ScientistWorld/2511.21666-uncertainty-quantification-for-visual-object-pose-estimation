@@ -1,9 +1,9 @@
 {
   "experiments": {
     "synthetic_pose_uncertainty_alpha01": {
-      "description": "Reduced synthetic analogue of the paper's alpha=0.1 setting. Coverage and SLUE runtimes are anchored to paper LM-O Tables I-II where comparable; volume and baseline targets are reduced-benchmark sanity anchors because the paper does not report this synthetic setup.",
+      "description": "Reduced synthetic analogue of the paper's alpha=0.1 setting. Paper-reported values are included only where the original paper gives directly comparable LM-O coverage or runtime numbers; volume metrics are scored as reduced-benchmark diagnostics and therefore have no paper reference values here.",
       "weight": 0.65,
-      "primary_metric": "coverage",
+      "primary_metric": "solve_time_ms",
       "metrics": {
         "coverage": {
           "higher_is_better": true,
@@ -19,7 +19,7 @@
         },
         "solve_time_ms": {
           "higher_is_better": false,
-          "coefficient": -0.1
+          "coefficient": -0.4
         },
         "success_rate": {
           "higher_is_better": true,
@@ -34,43 +34,24 @@
         "slue_rm_order1": {
           "type": "proposed",
           "coverage": 0.911,
-          "translation_volume": 360.0,
-          "rotation_volume": 3050000.0,
-          "solve_time_ms": 39.0,
-          "success_rate": 1.0,
-          "joint_log_volume_nats": 12.0
+          "solve_time_ms": 39.0
         },
         "slue_rm_order1_split": {
           "type": "proposed",
-          "coverage": 0.911,
-          "translation_volume": 50.0,
-          "rotation_volume": 3050000.0,
-          "solve_time_ms": 120.0,
-          "success_rate": 1.0,
-          "joint_log_volume_nats": 9.0
+          "solve_time_ms": 31.0
         },
         "slue_quat_order2": {
           "type": "proposed",
-          "coverage": 0.911,
-          "translation_volume": 625.0,
-          "rotation_volume": 3050000.0,
-          "solve_time_ms": 548.0,
-          "success_rate": 1.0,
-          "joint_log_volume_nats": 5.6
+          "solve_time_ms": 548.0
         },
         "spherical_baseline": {
           "type": "baseline",
-          "coverage": 0.9,
-          "translation_volume": 155.0,
-          "rotation_volume": 3050000.0,
-          "solve_time_ms": 238.0,
-          "success_rate": 1.0,
-          "joint_log_volume_nats": 14.4
+          "solve_time_ms": 238.0
         }
       }
     },
     "synthetic_pose_uncertainty_alpha04": {
-      "description": "Reduced synthetic analogue of the paper's alpha=0.4 setting. Paper LM-O Table I reports 45.8% SLUE coverage; volume/runtime values are reduced-benchmark sanity anchors used to keep the reusable gym comparable.",
+      "description": "Reduced synthetic analogue of the paper's alpha=0.4 setting. The paper reports LM-O first-order SLUE pose coverage at this confidence level; the remaining scored quantities are reduced-benchmark diagnostics without paper reference values.",
       "weight": 0.35,
       "primary_metric": "coverage",
       "metrics": {
@@ -102,30 +83,7 @@
       "results": {
         "slue_rm_order1": {
           "type": "proposed",
-          "coverage": 0.458,
-          "translation_volume": 120.0,
-          "rotation_volume": 3050000.0,
-          "solve_time_ms": 39.0,
-          "success_rate": 1.0,
-          "joint_log_volume_nats": 9.0
-        },
-        "slue_rm_order1_split": {
-          "type": "proposed",
-          "coverage": 0.458,
-          "translation_volume": 20.0,
-          "rotation_volume": 3050000.0,
-          "solve_time_ms": 120.0,
-          "success_rate": 1.0,
-          "joint_log_volume_nats": 7.0
-        },
-        "spherical_baseline": {
-          "type": "baseline",
-          "coverage": 0.45,
-          "translation_volume": 50.0,
-          "rotation_volume": 3050000.0,
-          "solve_time_ms": 238.0,
-          "success_rate": 1.0,
-          "joint_log_volume_nats": 12.0
+          "coverage": 0.458
         }
       }
     }

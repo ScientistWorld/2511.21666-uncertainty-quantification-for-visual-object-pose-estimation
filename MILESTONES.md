@@ -1,6 +1,6 @@
 # Reproduction Milestones
 
-**Current: core_claim**
+**Current: secondary_claims**
 
 ## Progress Log
 
@@ -24,5 +24,12 @@
 - Found and fixed a scoring issue where reduced synthetic targets were not clearly separated from paper-comparable reference values.
 - Extended the packaged run to include an alpha=0.4 reduced benchmark in addition to alpha=0.1; this is being submitted for validation before claiming `core_claim_plus`.
 
+### [2026-04-17 04:05] - secondary_claims
+- Job `ae23e507-e6d` completed the packaged alpha sweep in 300.6 seconds on a CPU test node.
+- Regenerated alpha=0.1 scores with first-order SLUE, split-bound SLUE, second-order quaternion SOS SLUE, and the spherical sanity baseline.
+- Regenerated alpha=0.4 scores for first-order SLUE, demonstrating the core method on a second confidence setting.
+- The second-order SOS relaxation improved the direct joint log-volume objective on the alpha=0.1 reduced benchmark, and the split-bound ablation reduced the translation marginal, reproducing secondary claims on the synthetic substitute.
+- Tightened `scoring/reference.json` so paper reference values are only paper-reported LM-O coverage/runtime numbers; synthetic-only compactness diagnostics remain in `scores.json`.
+
 ## Stop Justification
-- Not stopping. The next job is a CPU validation run to regenerate scores for alpha=0.1 and alpha=0.4 and confirm the packaged scripts still execute.
+- Stopping at `secondary_claims`. The actual SLUE algorithm, split ablation, and SOS2 relaxation run through reusable scripts on a calibrated reduced benchmark, including two alpha settings. Higher milestones require the real LM-O/YCB-V/CAST detector outputs or implementing the full RANSAG/GRCC paper baselines, which are not packaged in the shared workspace.

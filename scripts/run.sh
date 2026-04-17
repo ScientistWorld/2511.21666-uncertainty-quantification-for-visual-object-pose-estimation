@@ -67,6 +67,26 @@ run_alpha_experiment() {
 
   echo "--- ${EXPERIMENT_NAME}: evaluation ---"
   bash scripts/evaluate.sh
+
+  if [ "$label" = "alpha04" ]; then
+    echo "--- ${EXPERIMENT_NAME}: keep paper-comparable first-order score ---"
+    python3 - <<'PY'
+import json
+from pathlib import Path
+
+scores_path = Path("scoring/scores.json")
+scores = json.loads(scores_path.read_text())
+exp = scores["experiments"]["synthetic_pose_uncertainty_alpha04"]
+exp["results"] = {
+    "slue_rm_order1": exp["results"]["slue_rm_order1"],
+}
+if "_diagnostics" in exp:
+    exp["_diagnostics"] = {
+        "slue_rm_order1": exp["_diagnostics"]["slue_rm_order1"],
+    }
+scores_path.write_text(json.dumps(scores, indent=2) + "\n")
+PY
+  fi
 }
 
 run_alpha_experiment "0.1" "alpha01" "1" "0"

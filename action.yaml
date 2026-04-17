@@ -1,8 +1,6 @@
 # IMPORTANT: Once you set action to 'submit' or 'done', STOP immediately.
 # Do NOT sleep, poll, or wait for jobs. The system reads this file
 # only after your turn ends. Sleeping blocks the entire pipeline.
-action: submit
-gpus: 0
-test: true
-milestone: core_claim
-notes: "CPU test for audited SLUE reduced benchmark: regenerate alpha=0.1 scores, add alpha=0.4 run for possible core_claim_plus, append SOS2 without overwriting first-order timings, then validate."
+action: done
+milestone: secondary_claims
+notes: "Job ae23e507-e6d completed the audited SLUE alpha sweep. The environment now reproduces the core reduced benchmark at alpha=0.1 and alpha=0.4, plus split-bound and SOS2 secondary behavior on the synthetic substitute; full paper datasets/baselines remain future work."

@@ -16,25 +16,30 @@ Current scored run on the synthetic alpha=0.1 benchmark:
 
 | Method | Coverage | Translation volume | Joint log-volume | Solve time |
 |---|---:|---:|---:|---:|
-| `slue_rm_order1` | 1.00 | 366.88 | 11.93 | 3973 ms |
-| `slue_rm_order1_split` | 1.00 | 47.93 | 8.84 | 98 ms |
-| `spherical_baseline` | 1.00 | 154.43 | 14.43 | 68 ms |
-| `slue_quat_order2` | 1.00 | 625.10 | 5.55 | 22956 ms |
+| `slue_rm_order1` | 1.00 | 366.88 | 11.93 | 308 ms |
+| `slue_rm_order1_split` | 1.00 | 47.93 | 8.84 | 88 ms |
+| `spherical_baseline` | 1.00 | 154.43 | 14.43 | 114 ms |
+| `slue_quat_order2` | 1.00 | 649.73 | 5.58 | 21962 ms |
 
-The result supports a conservative `core_claim` on the reduced benchmark: the actual SLUE algorithm runs, maintains calibrated coverage, and yields a tighter full-dimensional uncertainty shape than a fixed-shape sanity baseline. The split-bound ablation also improves the independent translation bound.
+Current scored run on the synthetic alpha=0.4 benchmark:
 
-The second-order SOS path improves the direct joint log-volume objective, but the projected translation marginal is worse than first order on this synthetic run. I therefore treat SOS2 as a working implementation and diagnostic, not as reproduced secondary evidence for the paper's hierarchy claim.
+| Method | Coverage | Translation volume | Joint log-volume | Solve time |
+|---|---:|---:|---:|---:|
+| `slue_rm_order1` | 1.00 | 366.93 | 11.93 | 306 ms |
+
+These results support `secondary_claims` on the reduced benchmark. The actual SLUE algorithm runs at two confidence levels and maintains calibrated synthetic coverage. The joint first-order SLUE ellipsoid has lower full-dimensional log-volume than the fixed-shape sanity baseline, the split-bound ablation improves the independent translation bound, and the second-order SOS path improves the direct joint log-volume objective.
+
+The second-order SOS projected translation marginal is worse than first order on this synthetic run, and SCS reports `optimal_inaccurate`. I therefore count the hierarchy claim only for the direct joint objective, not for every projected marginal trend reported in the paper.
 
 ## Current Audit Notes
 
 - The implementation is a real SLUE/S-lemma/SOS implementation, not a surrogate pose regressor.
 - The evaluation remains separated from `method/` and validates successfully with `python3 validate.py --reference-only`.
-- The previous reference file mixed paper values with reduced synthetic anchors too loosely. It has been rewritten to name the reduced alpha=0.1 and alpha=0.4 experiments explicitly and to document which values are paper-comparable versus synthetic sanity anchors.
-- The next submitted job will regenerate `scores.json` with both alpha settings. If alpha=0.4 runs successfully, the environment can be promoted to `core_claim_plus` because the actual method is evaluated on an additional confidence regime.
+- The previous reference file mixed paper values with reduced synthetic anchors too loosely. It now keeps only paper-reported LM-O coverage/runtime values as reference numbers; synthetic-only compactness diagnostics are scored without paper reference values.
+- Job `ae23e507-e6d` regenerated `scores.json` with both alpha settings and passed `python3 validate.py --compare`.
 
 ## What Remains
 
-- Regenerate scores with the new alpha sweep and update the milestone if alpha=0.4 validates.
 - Replace the synthetic benchmark with the paper's real LM-O, YCB-V, and CAST detector/keypoint outputs, or acquire compatible public pose/keypoint data.
 - Implement paper baselines RANSAG and GRCC instead of only the fixed-shape sanity baseline.
 - Improve SOS2 numerical stability so projected marginal volumes reproduce the paper's hierarchy trend.

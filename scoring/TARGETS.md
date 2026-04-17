@@ -4,9 +4,9 @@
 
 This is the main reduced benchmark for the paper's alpha=0.1 setting. The full paper evaluates LM-O, YCB-V, and CAST; this gym currently uses a synthetic fixed-object substitute because the real benchmark assets and detector outputs are not packaged here.
 
-Scored paper-comparable metrics:
+Paper-reported reference metrics:
 - `coverage`: fraction of evaluation poses contained in the predicted uncertainty set. Higher is better. The paper reports 0.911 for first-order SLUE on LM-O.
-- `solve_time_ms`: average solver time per problem. Lower is better. The paper reports 39 ms for first-order SLUE and 548 ms for second-order SLUE on LM-O.
+- `solve_time_ms`: average solver time per problem. Lower is better. The paper reports 39 ms for first-order SLUE, 548 ms for second-order SLUE, 238 ms for first-order RANSAG, and 31 ms for the first-order split ablation on LM-O. Runtime is hardware- and implementation-dependent, so reproduced Python/CVXPY values are diagnostic rather than expected to match exactly.
 
 Additional reduced-benchmark diagnostics in `scores.json`:
 - `joint_log_volume_nats`: full-dimensional compactness of the returned shape matrix. Lower is better.
@@ -18,7 +18,7 @@ Additional reduced-benchmark diagnostics in `scores.json`:
 
 This second reduced benchmark checks the same pipeline at alpha=0.4. It is included to test whether the implemented method and evaluation behave consistently across a different confidence level.
 
-Scored paper-comparable metric:
+Paper-reported reference metric:
 - `coverage`: the paper reports 0.458 for first-order SLUE on LM-O at alpha=0.4.
 
-The same reduced-benchmark compactness, runtime, and success diagnostics are written to `scores.json`, but they are not normalized against paper values because the paper does not report matching synthetic volumes.
+The reduced benchmark writes only the first-order SLUE alpha=0.4 score into `scores.json` because that is the paper-comparable method for this setting. The generated prediction file also contains split and baseline outputs for inspection, but they are not part of the formal alpha=0.4 score because the paper does not report corresponding alpha=0.4 split or fixed-shape baseline values.

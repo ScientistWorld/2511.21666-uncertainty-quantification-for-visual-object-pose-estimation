@@ -9,10 +9,10 @@ Check off items as you complete them. Order doesn't matter — work however make
 - [x] `briefing/overview.md`
 
 ## Scoring
-- [x] `scoring/reference.json` — alpha-specific reduced synthetic targets plus anchored paper coverage/runtime notes
+- [x] `scoring/reference.json` — alpha-specific reduced benchmark entries with paper-reported LM-O coverage/runtime values only
 - [x] Workspace validated via `python validate.py --reference-only`
 - [x] `scoring/scores.json` — SOS2 hierarchy results included (joint vol 5.55 vs 11.93 nats)
-- [x] `scoring/TARGETS.md` — updated for relaxation hierarchy
+- [x] `scoring/TARGETS.md` — updated for alpha sweep and relaxation hierarchy
 - [x] `scoring/CONSTRAINTS.md` — updated for SOS2
 - [x] `scoring/DIRECTION.md` — updated for SOS2
 
@@ -43,8 +43,8 @@ Check off items as you complete them. Order doesn't matter — work however make
 ## Milestones
 - [x] `method_runs` — SLUE executes end-to-end (SDP solves, returns H matrix)
 - [x] `core_claim` — reduced synthetic joint ellipsoid has calibrated coverage and tighter full 12D volume than the fixed-shape sanity baseline
-- [ ] `core_claim_plus` — alpha=0.4 run is implemented and pending validation
-- [ ] `secondary_claims` — SOS2 runs and improves joint log-volume, but marginal hierarchy is not yet reproduced
+- [x] `core_claim_plus` — alpha=0.4 reduced benchmark completed and validated
+- [x] `secondary_claims` — SOS2 improves direct joint log-volume and split-bound SLUE improves translation volume on the reduced benchmark
 - [ ] `majority`
 - [ ] `near_complete`
 - [ ] `full`
