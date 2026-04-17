@@ -6,15 +6,25 @@
           "coverage": 1.0,
           "translation_volume": 366.8835235642102,
           "rotation_volume": 3053628.059289278,
-          "solve_time_ms": 292.165391498808,
+          "solve_time_ms": 312.7037875068102,
           "success_rate": 1.0
         },
         "spherical_baseline": {
           "coverage": 1.0,
           "translation_volume": 154.42652545183338,
           "rotation_volume": 3053628.059289278,
-          "solve_time_ms": 105.57867108339754,
+          "solve_time_ms": 118.75403583447526,
           "success_rate": 1.0
+        }
+      },
+      "_diagnostics": {
+        "slue_rm_order1": {
+          "joint_log_det": -23.857478293784443,
+          "joint_log_volume_nats": 11.928739146892221
+        },
+        "spherical_baseline": {
+          "joint_log_det": -28.855828166544327,
+          "joint_log_volume_nats": 14.427914083272164
         }
       }
     }
