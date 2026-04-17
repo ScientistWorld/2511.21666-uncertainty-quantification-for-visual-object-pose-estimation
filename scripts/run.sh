@@ -6,13 +6,31 @@ echo "=== SLUE Reproduction Run ==="
 echo "Testing SLUE 6D pose estimation on synthetic data"
 echo "Comparing against spherical baseline (SLUE key innovation: ellipsoid shape optimization)"
 
-# The overlay filesystem (mounted read-only) provides Python 3.10-compatible packages
-# at /usr/local/lib/python3.10/dist-packages/. The workspace bind-mount includes
-# /home/user/pylibs which has Python 3.12 packages (compiled on host) - these must
-# NOT be used with Python 3.10. Prepend the overlay's Python 3.10 packages to PYTHONPATH
-# so Python 3.10 finds them first.
-PYTHON=/usr/bin/python3
-export PYTHONPATH="/usr/local/lib/python3.10/dist-packages:/home/user/method:/home/user/data:/home/user/eval:/home/user:${PYTHONPATH:-}"
+# Detect Python: find any Python binary that can import numpy+cvxpy
+# Try Python 3.12 first (host-installed), then Python 3 (container base)
+for PYBIN in /usr/bin/python3.12 /usr/bin/python3; do
+    if [ -x "$PYBIN" ] && "$PYBIN" -c "import numpy; import cvxpy" 2>/dev/null; then
+        PYTHON="$PYBIN"
+        break
+    fi
+done
+if [ -z "$PYTHON" ]; then
+    echo "ERROR: No Python found with numpy+cvxpy"
+    echo "  Tried: /usr/bin/python3.12, /usr/bin/python3"
+    exit 1
+fi
+echo "Using Python: $($PYTHON --version)"
+
+# Find site-packages: check standard paths for both Python versions
+SITEPKG=""
+for SP in /usr/local/lib/python3.10/dist-packages /usr/local/lib/python3.12/dist-packages /usr/lib/python3/dist-packages; do
+    if [ -d "$SP" ]; then
+        SITEPKG="$SP"
+        break
+    fi
+done
+
+export PYTHONPATH="${SITEPKG}:/home/user/method:/home/user/data:/home/user/eval:/home/user:${PYTHONPATH:-}"
 
 $PYTHON -c "
 import sys, json, time, numpy as np

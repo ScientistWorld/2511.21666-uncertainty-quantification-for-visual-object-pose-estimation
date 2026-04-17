@@ -3,4 +3,4 @@ action: submit
 gpus: 0
 test: false
 milestone: core_claim
-notes: "Run SLUE 6D + spherical baseline on 20 synthetic problems. Verify SDP solver works, coverage ~90%, ellipsoid < sphere volume."
+notes: "Fixed: Python detection with import check, site-packages path discovery, setup.sh reinstalls numpy/cvxpy. Previous job failed with numpy not found."

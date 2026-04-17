@@ -1,15 +1,34 @@
 #!/bin/bash
 # Evaluate SLUE results and write scores.json
-# Called by reproduce.sh or run.sh
 set -e
 cd /home/user
 
 echo "=== SLUE Evaluation ==="
 
-# Use overlay's Python 3.10 packages (not workspace's Python 3.12 packages)
-export PYTHONPATH="/usr/local/lib/python3.10/dist-packages:/home/user/method:/home/user/data:/home/user/eval:/home/user:${PYTHONPATH:-}"
+# Detect Python: find any Python binary that can import numpy+cvxpy
+for PYBIN in /usr/bin/python3.12 /usr/bin/python3; do
+    if [ -x "$PYBIN" ] && "$PYBIN" -c "import numpy; import cvxpy" 2>/dev/null; then
+        PYTHON="$PYBIN"
+        break
+    fi
+done
+if [ -z "$PYTHON" ]; then
+    echo "ERROR: No Python found with numpy+cvxpy"
+    exit 1
+fi
+echo "Using Python: $($PYTHON --version)"
 
-python3 -c "
+# Find site-packages
+SITEPKG=""
+for SP in /usr/local/lib/python3.10/dist-packages /usr/local/lib/python3.12/dist-packages /usr/lib/python3/dist-packages; do
+    if [ -d "$SP" ]; then
+        SITEPKG="$SP"
+        break
+    fi
+done
+export PYTHONPATH="${SITEPKG}:/home/user/method:/home/user/data:/home/user/eval:/home/user:${PYTHONPATH:-}"
+
+$PYTHON -c "
 import sys, json, time, numpy as np
 sys.path.insert(0, 'method')
 sys.path.insert(0, 'data')

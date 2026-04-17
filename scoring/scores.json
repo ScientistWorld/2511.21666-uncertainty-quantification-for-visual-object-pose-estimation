@@ -1,19 +1,9 @@
 {
   "experiments": {
-    "synthetic_pose_coverage": {
+    "synthetic_pose_uncertainty": {
       "results": {
         "slue_rm_order1": {"type": "proposed", "coverage": 0.0, "translation_volume": 0.0, "solve_time_ms": 0.0},
         "spherical_baseline": {"type": "baseline", "coverage": 0.0, "translation_volume": 0.0, "solve_time_ms": 0.0}
-      }
-    },
-    "lmo_coverage": {
-      "results": {
-        "slue_rm_order1": {"type": "proposed", "pose_coverage": 0.0}
-      }
-    },
-    "runtime_comparison": {
-      "results": {
-        "slue_rm_order1": {"type": "proposed", "solve_time_ms": 0.0}
       }
     }
   }
