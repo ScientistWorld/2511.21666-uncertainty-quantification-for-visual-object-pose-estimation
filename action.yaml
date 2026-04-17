@@ -3,4 +3,4 @@
 # only after your turn ends. Sleeping blocks the entire pipeline.
 action: done
 gpus: 0
-notes: "Balanced disjoint synthetic-index split; 5 train metrics plus diagnostics per method, mirrored on held-out test. Current reproduction has matched coverage/success and small compactness/runtime gaps."
+notes: "Verified synthetic-data packaging; made download and run scripts resolve the repo root dynamically with no shared-path dependencies."

@@ -371,6 +371,43 @@ Use synthetic pose estimation problems:
 
 </details>
 
+### Iteration 5: gpt-5.4 (packager)
+- **Milestone**: `secondary_claims` | **Status**: done
+- **Working time**: 2m | **GPU**: 0.0h
+- **Jobs**: 11 total (8 completed, 3 failed)
+
+<details>
+<summary>Progress Log</summary>
+
+### [2026-04-17 00:55] - none
+- Read the paper and identified SLUE as a semialgebraic pose-uncertainty method using conformal keypoint bounds, generalized S-lemma SDPs, and SOS relaxations.
+- Identified the full paper benchmark as LM-O, YCB-V, and CAST, with RANSAG and GRCC baselines.
+
+### [2026-04-17 01:50] - method_runs
+- Implemented the actual first-order SLUE computation: chirality constraints, infinity-norm backprojection constraints, SO(3) constraints, translation bounds, and log-det ellipsoid optimization.
+- Added a synthetic calibrated pose benchmark so the method can run without the paper's detector outputs and real benchmark assets.
+- Verified the first-order solver returns pose ellipsoids end-to-end on generated problems.
+
+### [2026-04-17 02:35] - core_claim
+- Ran first-order SLUE, split-bound SLUE, and a fixed-shape spherical sanity baseline through the same method-agnostic evaluator.
+- Achieved calibrated synthetic coverage of 1.0 for the SLUE methods at alpha=0.1.
+- The joint SLUE ellipsoid has lower full-dimensional log-volume than the spherical sanity baseline, while the split-bound ablation gives tighter translation bounds than the baseline.
+- Added a second-order quaternion SOS implementation. It runs end-to-end and improves the direct joint log-volume objective, but its projected marginal volumes are numerically noisy, so it is not counted as a higher milestone yet.
+
+### [2026-04-17 03:20] - core_claim
+- Audited the workspace and confirmed the method code implements SLUE's S-lemma/SOS computation rather than a surrogate.
+- Found and fixed a scoring issue where reduced synthetic targets were not clearly separated from paper-comparable reference values.
+- Extended the packaged run to include an alpha=0.4 reduced benchmark in addition to alpha=0.1; this is being submitted for validation before claiming `core_claim_plus`.
+
+### [2026-04-17 04:05] - secondary_claims
+- Job `ae23e507-e6d` completed the packaged alpha sweep in 300.6 seconds on a CPU test node.
+- Regenerated alpha=0.1 scores with first-order SLUE, split-bound SLUE, second-order quaternion SOS SLUE, and the spherical sanity baseline.
+- Regenerated alpha=0.4 scores for first-order SLUE, demonstrating the core method on a second confidence setting.
+- The second-order SOS relaxation improved the direct joint log-volume objective on the alpha=0.1 reduced benchmark, and the split-bound ablation reduced the translation marginal, reproducing secondary claims on the synthetic substitute.
+- Tightened `scoring/reference.json` so paper reference values are only paper-reported LM-O coverage/runtime numbers; synthetic-only compactness diagnostics remain in `scores.json`.
+
+</details>
+
 
 ---
 
