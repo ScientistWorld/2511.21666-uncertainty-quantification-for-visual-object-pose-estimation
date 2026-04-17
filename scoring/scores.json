@@ -1,0 +1,22 @@
+{
+  "experiments": {
+    "synthetic_pose_uncertainty": {
+      "results": {
+        "slue_rm_order1": {
+          "coverage": 1.0,
+          "translation_volume": 354.38735107148295,
+          "rotation_volume": 3053628.059289278,
+          "solve_time_ms": 292.6898505926753,
+          "success_rate": 1.0
+        },
+        "spherical_baseline": {
+          "coverage": 1.0,
+          "translation_volume": 179.14867623586994,
+          "rotation_volume": 3053628.059289278,
+          "solve_time_ms": 107.4931533318401,
+          "success_rate": 1.0
+        }
+      }
+    }
+  }
+}
