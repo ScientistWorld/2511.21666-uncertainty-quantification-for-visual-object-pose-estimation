@@ -38,6 +38,11 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--backprojection-products", action="store_true")
     parser.add_argument("--run-split", action="store_true")
     parser.add_argument("--run-sos2", action="store_true")
+    parser.add_argument(
+        "--sos2-only",
+        action="store_true",
+        help="Append only the SOS2 result, leaving existing first-order predictions intact.",
+    )
     return parser.parse_args()
 
 
@@ -66,6 +71,9 @@ def load_existing(path: Path) -> dict:
 
 def main() -> None:
     args = parse_args()
+    if args.sos2_only and not args.run_sos2:
+        raise ValueError("--sos2-only requires --run-sos2")
+
     out_path = ROOT / args.output
     out_path.parent.mkdir(parents=True, exist_ok=True)
 
@@ -83,53 +91,18 @@ def main() -> None:
     )
     print("Calibrated radii:", np.array2string(radii, precision=3))
 
-    statuses: list[str] = []
-    solve_times: list[float] = []
-    hs: list[list[list[float]] | None] = []
-
-    for idx, problem in enumerate(problems, start=1):
-        t0 = time.perf_counter()
-        try:
-            H, status = slue_6d.bounding_ellipse_R_wrapper(
-                problem["center_rm"],
-                problem["y_homog"],
-                problem["r"],
-                problem["b"],
-                problem["K"],
-                tbound=args.tbound,
-                silent=True,
-                include_backprojection_products=args.backprojection_products,
-            )
-        except Exception as exc:
-            H, status = None, f"error:{type(exc).__name__}:{exc}"
-        elapsed = time.perf_counter() - t0
-
-        statuses.append(str(status))
-        solve_times.append(float(elapsed))
-        hs.append(np.asarray(H, dtype=float).tolist() if H is not None else None)
-        print(f"SLUE {idx}/{len(problems)} status={status} time={elapsed:.3f}s", flush=True)
-
     payload = load_existing(out_path)
     payload["metadata"] = metadata(args)
-    payload.setdefault("methods", {})[args.method_name] = {
-        "type": "proposed",
-        "representation": "ellipsoid",
-        "statuses": statuses,
-        "solve_times": solve_times,
-        "H": hs,
-    }
 
-    if args.run_split:
-        rot_statuses: list[str] = []
-        trans_statuses: list[str] = []
-        split_times: list[float] = []
-        h_rot: list[list[list[float]] | None] = []
-        h_trans: list[list[list[float]] | None] = []
+    if not args.sos2_only:
+        statuses: list[str] = []
+        solve_times: list[float] = []
+        hs: list[list[list[float]] | None] = []
 
         for idx, problem in enumerate(problems, start=1):
             t0 = time.perf_counter()
             try:
-                H_r, H_t, status_r, status_t = slue_6d.bounding_ellipse_R_separated_wrapper(
+                H, status = slue_6d.bounding_ellipse_R_wrapper(
                     problem["center_rm"],
                     problem["y_homog"],
                     problem["r"],
@@ -140,34 +113,71 @@ def main() -> None:
                     include_backprojection_products=args.backprojection_products,
                 )
             except Exception as exc:
-                H_r, H_t = None, None
-                status_r = status_t = f"error:{type(exc).__name__}:{exc}"
+                H, status = None, f"error:{type(exc).__name__}:{exc}"
             elapsed = time.perf_counter() - t0
 
-            rot_statuses.append(str(status_r))
-            trans_statuses.append(str(status_t))
-            split_times.append(float(elapsed))
-            h_rot.append(np.asarray(H_r, dtype=float).tolist() if H_r is not None else None)
-            h_trans.append(np.asarray(H_t, dtype=float).tolist() if H_t is not None else None)
-            print(
-                f"SLUE split {idx}/{len(problems)} "
-                f"rotation={status_r} translation={status_t} time={elapsed:.3f}s",
-                flush=True,
-            )
+            statuses.append(str(status))
+            solve_times.append(float(elapsed))
+            hs.append(np.asarray(H, dtype=float).tolist() if H is not None else None)
+            print(f"SLUE {idx}/{len(problems)} status={status} time={elapsed:.3f}s", flush=True)
 
-        payload["methods"][args.split_method_name] = {
+        payload.setdefault("methods", {})[args.method_name] = {
             "type": "proposed",
-            "representation": "separated_ellipsoid",
-            "rotation_statuses": rot_statuses,
-            "translation_statuses": trans_statuses,
-            "solve_times": split_times,
-            "H_rotation": h_rot,
-            "H_translation": h_trans,
+            "representation": "ellipsoid",
+            "statuses": statuses,
+            "solve_times": solve_times,
+            "H": hs,
         }
 
-    with out_path.open("w") as f:
-        json.dump(payload, f, indent=2)
-    print(f"Wrote {out_path}")
+        if args.run_split:
+            rot_statuses: list[str] = []
+            trans_statuses: list[str] = []
+            split_times: list[float] = []
+            h_rot: list[list[list[float]] | None] = []
+            h_trans: list[list[list[float]] | None] = []
+
+            for idx, problem in enumerate(problems, start=1):
+                t0 = time.perf_counter()
+                try:
+                    H_r, H_t, status_r, status_t = slue_6d.bounding_ellipse_R_separated_wrapper(
+                        problem["center_rm"],
+                        problem["y_homog"],
+                        problem["r"],
+                        problem["b"],
+                        problem["K"],
+                        tbound=args.tbound,
+                        silent=True,
+                        include_backprojection_products=args.backprojection_products,
+                    )
+                except Exception as exc:
+                    H_r, H_t = None, None
+                    status_r = status_t = f"error:{type(exc).__name__}:{exc}"
+                elapsed = time.perf_counter() - t0
+
+                rot_statuses.append(str(status_r))
+                trans_statuses.append(str(status_t))
+                split_times.append(float(elapsed))
+                h_rot.append(np.asarray(H_r, dtype=float).tolist() if H_r is not None else None)
+                h_trans.append(np.asarray(H_t, dtype=float).tolist() if H_t is not None else None)
+                print(
+                    f"SLUE split {idx}/{len(problems)} "
+                    f"rotation={status_r} translation={status_t} time={elapsed:.3f}s",
+                    flush=True,
+                )
+
+            payload["methods"][args.split_method_name] = {
+                "type": "proposed",
+                "representation": "separated_ellipsoid",
+                "rotation_statuses": rot_statuses,
+                "translation_statuses": trans_statuses,
+                "solve_times": split_times,
+                "H_rotation": h_rot,
+                "H_translation": h_trans,
+            }
+
+        with out_path.open("w") as f:
+            json.dump(payload, f, indent=2)
+        print(f"Wrote {out_path}")
 
     # --- Second-order quaternion SOS relaxation (optional) ---
     if args.run_sos2:
@@ -201,6 +211,7 @@ def main() -> None:
             )
 
         payload = load_existing(out_path)
+        payload["metadata"] = metadata(args)
         payload.setdefault("methods", {})[sos2_name] = {
             "type": "proposed",
             "representation": "ellipsoid_quat",

@@ -14,7 +14,7 @@ The scientist must work within this S-Lemma / SOS relaxation framework.
 
 ## Approach Scope
 The scientist may work on improving:
-- **Relaxation tightness**: Higher-order SOS relaxations (κ > 2), different constraint formulations, or tighter S-Lemma relaxations. The current second-order quaternion SOS already shows ~10× improvement over first-order.
+- **Relaxation tightness**: Higher-order SOS relaxations (κ > 2), different constraint formulations, or tighter S-Lemma relaxations. The current second-order quaternion SOS improves the direct joint log-volume objective, but its projected marginal volumes still need numerical work.
 - **Numerical stability**: Better solvers, preprocessing, or regularizations that improve SDP solution quality (SCS gives `optimal_inaccurate` for the SOS2 formulation)
 - **p=Inf product lift**: Making the redundant backprojection-product constraints stable with an open-source solver
 - **Ellipsoid representation**: Quaternion vs. rotation matrix parameterization, alternative marginalization schemes

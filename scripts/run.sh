@@ -2,7 +2,7 @@
 set -euo pipefail
 cd /home/user
 
-echo "=== SLUE reproduction: first-order + second-order SOS + multi-alpha ==="
+echo "=== SLUE reproduction: first-order + split + second-order SOS ==="
 python3 --version
 python3 - <<'PY'
 import numpy, scipy, cvxpy, clarabel
@@ -45,6 +45,7 @@ python3 method/run_synthetic.py \
   --calibration-seed "${CALIBRATION_SEED:-1000}" \
   --eval-seed "${EVAL_SEED:-2000}" \
   --tbound "${TBOUND}" \
+  --sos2-only \
   --run-sos2
 
 echo "--- Running spherical baseline ---"

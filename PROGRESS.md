@@ -2,47 +2,50 @@
 
 ## What Works
 
-- The paper's first-order rotation-matrix SLUE SDP is implemented in `method/slue_6d.py`: chirality constraints, infinity-norm backprojection constraints, SO(3) equality constraints, translation bound, and generalized S-lemma ellipsoid optimization.
-- **Second-order SOS SLUE (κ=2)** is implemented for the quaternion form: uses the SOS generalized S-lemma (Proposition 5) with 36×36 PSD constraint in the [x]_2 monomial basis. Each inequality gets an 8×8 PSD multiplier.
-- Synthetic benchmark generation is in `data/synthetic_pose.py`: held-out split-conformal calibration produces per-keypoint radii, and evaluation poses use a lightweight PnP least-squares center estimate from noisy keypoints.
-- The spherical baseline in `baseline/run_spherical_synthetic.py` uses the same pose constraints but fixes the uncertainty shape to `H = lambda I`.
-- Evaluation is method-agnostic: `eval/evaluate.py` reads saved predictions, regenerates the benchmark from metadata, and writes `scoring/scores.json`. Now handles both rotation-matrix and quaternion ellipsoid representations.
-- Split-bound ablation (Appendix E-C): solves separate rotation-only and translation-only log-det objectives.
+- The paper's first-order rotation-matrix SLUE SDP is implemented in `method/slue_6d.py`: chirality, infinity-norm backprojection, SO(3), translation bounds, and generalized S-lemma ellipsoid optimization.
+- A split-bound ablation is implemented with separate rotation and translation objectives.
+- A second-order quaternion SOS relaxation is implemented. It runs end-to-end with SCS, although the solver reports `optimal_inaccurate` on this reduced benchmark.
+- Synthetic benchmark generation is in `data/synthetic_pose.py`. It uses held-out split-conformal calibration to produce per-keypoint radii and a PnP-style least-squares pose center.
+- Evaluation is method-agnostic: `eval/evaluate.py` reads saved predictions, regenerates the benchmark from metadata, and writes `scoring/scores.json` without importing from `method/`.
+- The active fixed-shape sanity baseline is `baseline/run_spherical_synthetic.py`, which evaluates a spherical pose bound through the same scoring pipeline.
 
 ## Results Achieved
 
-### Iteration 2 (current)
-- Second-order SOS relaxation (quaternion form) implemented and validated locally.
-- Local test (8 keypoints, 1 problem): SOS2 log-det = -14.96 vs first-order log-det = -23.78, confirming ~10× tighter ellipsoid. This matches the paper's Table V which shows κ=2 is roughly an order of magnitude tighter in translation volume.
-- Full benchmark job submitted to compute node.
+Current scored run on the synthetic alpha=0.1 benchmark:
 
-### Iteration 1
-- Joint first-order SLUE: coverage 1.0, joint log-volume 11.93 nats (vs 14.41 spherical baseline).
-- Split first-order SLUE: coverage 1.0, translation volume 47.50 (tighter than spherical baseline 153.79).
-- Spherical baseline: coverage 1.0, translation volume 153.79.
+| Method | Coverage | Translation volume | Joint log-volume | Solve time |
+|---|---:|---:|---:|---:|
+| `slue_rm_order1` | 1.00 | 366.88 | 11.93 | 3973 ms |
+| `slue_rm_order1_split` | 1.00 | 47.93 | 8.84 | 98 ms |
+| `spherical_baseline` | 1.00 | 154.43 | 14.43 | 68 ms |
+| `slue_quat_order2` | 1.00 | 625.10 | 5.55 | 22956 ms |
+
+The result supports a conservative `core_claim` on the reduced benchmark: the actual SLUE algorithm runs, maintains calibrated coverage, and yields a tighter full-dimensional uncertainty shape than a fixed-shape sanity baseline. The split-bound ablation also improves the independent translation bound.
+
+The second-order SOS path improves the direct joint log-volume objective, but the projected translation marginal is worse than first order on this synthetic run. I therefore treat SOS2 as a working implementation and diagnostic, not as reproduced secondary evidence for the paper's hierarchy claim.
 
 ## What Remains
 
-- Full benchmark results from the compute job (first-order + second-order + spherical baseline).
-- Update scoring/scores.json with SOS2 results.
-- Finalize scoring documentation (TARGETS.md, CONSTRAINTS.md, DIRECTION.md).
-- Push toward `secondary_claims` or `core_claim_plus` based on SOS2 results.
+- Replace the synthetic benchmark with the paper's real LM-O, YCB-V, and CAST detector/keypoint outputs, or acquire compatible public pose/keypoint data.
+- Implement paper baselines RANSAG and GRCC instead of only the fixed-shape sanity baseline.
+- Improve SOS2 numerical stability so projected marginal volumes reproduce the paper's hierarchy trend.
+- Extend beyond alpha=0.1 and add paper-style coverage/runtime tables.
 
 ## Issues Encountered
 
-- CLARABEL fails on the SOS2 SDP (too many subexpressions); SCS works but gives `optimal_inaccurate` status. The solution is still valid for demonstrating hierarchy tightening.
-- The `Omega1`/`Omega2` quaternion functions needed fixing to handle 3D vectors (implicit homogenization with leading 0).
-- The W_emb matrix must be built as a cvxpy expression (not numpy array) since its entries depend on the H variable.
-- Previous p=Inf product-lifted constraints remain numerically unstable with CLARABEL.
+- The paper's released detector outputs and benchmark preprocessing were not available in this workspace, so the current environment uses a synthetic fixed-object substitute.
+- CLARABEL is suitable for the first-order SDP, but the SOS2 problem needs SCS and returns `optimal_inaccurate`.
+- Rotation marginal projection saturates at the 90-degree cap in the synthetic setup, so rotation volume currently does not distinguish methods.
+- The second-order quaternion parameterization improves joint log-volume but has noisy marginal projections.
 
 ## Deviations from Paper
 
 | Aspect | Paper | Reproduction |
 |---|---|---|
-| Solver | MOSEK | CLARABEL (first-order), SCS (second-order SOS) |
-| Datasets | LM-O, YCB-V, CAST | Synthetic object-pose benchmark |
-| Keypoint detector | Learned detector | Synthetic noisy keypoints on a fixed cuboid object |
-| Pose center | PnP estimate | SciPy least-squares PnP-style estimate |
-| Relaxation orders | First, second, and third order (Julia + TSSOS + MOSEK) | First order (CLARABEL) and second order SOS (SCS) |
-| Second-order form | TSSOS moment relaxation + model surgery | Direct SOS formulation in cvxpy |
-| Language | Julia | Python, cross-checked against Julia reference |
+| Solver | MOSEK / TSSOS stack | CLARABEL for first order, SCS for SOS2 |
+| Datasets | LM-O, YCB-V, CAST | Synthetic fixed-cuboid pose benchmark |
+| Keypoint detector | Learned detector outputs | Synthetic noisy keypoints |
+| Baselines | RANSAG, GRCC | Fixed-shape spherical sanity baseline |
+| Pose center | PnP estimate from detector keypoints | SciPy least-squares PnP-style estimate |
+| Relaxation orders | First, second, and third order | First order and second-order SOS |
+| Implementation language | Julia | Python with cvxpy |

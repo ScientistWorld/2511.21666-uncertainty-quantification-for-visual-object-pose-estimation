@@ -250,16 +250,19 @@ def evaluate_method(name: str, method: dict, problems: list[dict]) -> tuple[dict
         raise ValueError(f"{name}: unsupported representation {representation!r}")
 
     n = max(len(problems), 1)
+    joint_log_det = finite_mean(joint_log_dets, default=-LARGE_VOLUME)
+    joint_log_volume_nats = finite_mean([-0.5 * v for v in joint_log_dets], default=LARGE_VOLUME)
     metrics = {
         "coverage": float(sum(coverage_flags) / n),
         "translation_volume": finite_mean(trans_vols, default=LARGE_VOLUME),
         "rotation_volume": finite_mean(rot_vols, default=LARGE_VOLUME),
         "solve_time_ms": finite_mean([1000.0 * t for t in solve_times], default=0.0),
         "success_rate": float(successes / n),
+        "joint_log_volume_nats": joint_log_volume_nats,
     }
     diagnostics = {
-        "joint_log_det": finite_mean(joint_log_dets, default=-LARGE_VOLUME),
-        "joint_log_volume_nats": finite_mean([-0.5 * v for v in joint_log_dets], default=LARGE_VOLUME),
+        "joint_log_det": joint_log_det,
+        "joint_log_volume_nats": joint_log_volume_nats,
     }
     return metrics, diagnostics
 

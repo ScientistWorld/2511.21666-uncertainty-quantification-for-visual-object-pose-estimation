@@ -9,7 +9,7 @@ Check off items as you complete them. Order doesn't matter — work however make
 - [x] `briefing/overview.md`
 
 ## Scoring
-- [x] `scoring/reference.json` — paper's reported numbers (2 experiments: synthetic_pose_uncertainty + relaxation_hierarchy)
+- [x] `scoring/reference.json` — reduced synthetic targets plus anchored paper coverage/runtime notes
 - [x] Workspace validated via `python validate.py --reference-only`
 - [x] `scoring/scores.json` — SOS2 hierarchy results included (joint vol 5.55 vs 11.93 nats)
 - [x] `scoring/TARGETS.md` — updated for relaxation hierarchy
@@ -38,13 +38,13 @@ Check off items as you complete them. Order doesn't matter — work however make
 
 ## Data
 - [x] Synthetic pose keypoints as data substitute
-- [ ] Real datasets (LM-O, YCB-V, CAST) — not available, using synthetic data instead
+- [ ] Real datasets (LM-O, YCB-V, CAST) and detector outputs
 
 ## Milestones
 - [x] `method_runs` — SLUE executes end-to-end (SDP solves, returns H matrix)
 - [x] `core_claim` — reduced synthetic joint ellipsoid has calibrated coverage and tighter full 12D volume than the fixed-shape sanity baseline
-- [x] `core_claim_plus` — larger run scored the split-bound ablation and improved translation volume
-- [x] `secondary_claims` — SOS2 hierarchy tightening validated (joint log-vol 5.55 vs 11.93 nats)
-- [x] `majority`
+- [ ] `core_claim_plus` — needs an additional paper-like setting or stronger synthetic axis beyond the minimum
+- [ ] `secondary_claims` — SOS2 runs and improves joint log-volume, but marginal hierarchy is not yet reproduced
+- [ ] `majority`
 - [ ] `near_complete`
 - [ ] `full`

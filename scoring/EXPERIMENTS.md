@@ -2,10 +2,14 @@
 
 ## synthetic_pose_uncertainty
 
-Tests whether bounded 2D keypoint uncertainty can be propagated into a useful 6D pose uncertainty set on a controlled synthetic fixed-object pose benchmark. The experiment measures whether the true pose is covered at the requested confidence level, how large the resulting translation and rotation uncertainty bounds are, and how long each optimization takes.
+Tests whether calibrated keypoint errors can be converted into pose uncertainty sets that contain the true pose at the requested confidence level. The experiment records coverage, compactness, runtime, and solver success on a controlled synthetic fixed-object benchmark.
 
-The experiment includes a fixed-shape spherical sanity baseline and records a non-scored joint-shape diagnostic. The scored quantities remain method-agnostic pose-uncertainty outcomes: coverage, marginal translation/rotation volume, runtime, and solver success.
+The fixed-shape sanity baseline is included to make sure the evaluation can distinguish methods that cover the pose but use unnecessarily large full-dimensional uncertainty sets. The split-bound variant is reported separately because it produces independent marginal bounds.
 
-The experiment may also include the split-bound proposed variant. That variant reports independent rotation and translation uncertainty sets, so its coverage means both independent marginal bounds contain the true pose components.
+This experiment supports the current conservative `core_claim` on the reduced benchmark. It is not a substitute for the paper's full LM-O, YCB-V, and CAST evaluation.
 
-The 24-problem packaged run demonstrates two claims: the joint ellipsoid has lower full-dimensional log-volume than a fixed-shape sphere, and the split-bound ablation gives tighter independent translation bounds than both the projected joint ellipsoid and the spherical sanity baseline.
+## relaxation_hierarchy
+
+Compares a fast lower-order uncertainty computation with a higher-order variant on the same generated problems. The main question is whether the higher-order run improves the direct compactness objective and what runtime cost it pays.
+
+The current result is diagnostic only for paper-level hierarchy claims: the direct objective improves, but the projected marginal volumes do not yet reproduce the paper's reported trend.

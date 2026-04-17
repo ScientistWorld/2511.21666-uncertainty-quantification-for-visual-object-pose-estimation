@@ -32,6 +32,7 @@ python3 method/run_synthetic.py \
   --calibration-seed "1000" \
   --eval-seed "2000" \
   --tbound "${TBOUND}" \
+  --sos2-only \
   --run-sos2
 
 bash scripts/baseline.sh

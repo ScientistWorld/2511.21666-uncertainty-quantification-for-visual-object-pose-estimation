@@ -7,28 +7,32 @@
           "translation_volume": 366.8835235642102,
           "rotation_volume": 3053628.059289278,
           "solve_time_ms": 3973.1823389932592,
-          "success_rate": 1.0
+          "success_rate": 1.0,
+          "joint_log_volume_nats": 11.928739146892221
         },
         "slue_rm_order1_split": {
           "coverage": 1.0,
           "translation_volume": 47.93160652884587,
           "rotation_volume": 3053628.059289278,
           "solve_time_ms": 97.71064949867043,
-          "success_rate": 1.0
+          "success_rate": 1.0,
+          "joint_log_volume_nats": 8.835817361787603
         },
         "spherical_baseline": {
           "coverage": 1.0,
           "translation_volume": 154.42652545183338,
           "rotation_volume": 3053628.059289278,
           "solve_time_ms": 68.47854283599493,
-          "success_rate": 1.0
+          "success_rate": 1.0,
+          "joint_log_volume_nats": 14.427914083272164
         },
         "slue_quat_order2": {
           "coverage": 1.0,
           "translation_volume": 625.0987795967964,
           "rotation_volume": 3053628.059289278,
           "solve_time_ms": 22955.92566733103,
-          "success_rate": 1.0
+          "success_rate": 1.0,
+          "joint_log_volume_nats": 5.547351915225119
         }
       },
       "_diagnostics": {

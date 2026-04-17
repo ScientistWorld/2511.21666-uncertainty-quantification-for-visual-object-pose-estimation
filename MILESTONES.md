@@ -4,5 +4,20 @@
 
 ## Progress Log
 
+### [2026-04-17 00:55] - none
+- Read the paper and identified SLUE as a semialgebraic pose-uncertainty method using conformal keypoint bounds, generalized S-lemma SDPs, and SOS relaxations.
+- Identified the full paper benchmark as LM-O, YCB-V, and CAST, with RANSAG and GRCC baselines.
+
+### [2026-04-17 01:50] - method_runs
+- Implemented the actual first-order SLUE computation: chirality constraints, infinity-norm backprojection constraints, SO(3) constraints, translation bounds, and log-det ellipsoid optimization.
+- Added a synthetic calibrated pose benchmark so the method can run without the paper's detector outputs and real benchmark assets.
+- Verified the first-order solver returns pose ellipsoids end-to-end on generated problems.
+
+### [2026-04-17 02:35] - core_claim
+- Ran first-order SLUE, split-bound SLUE, and a fixed-shape spherical sanity baseline through the same method-agnostic evaluator.
+- Achieved calibrated synthetic coverage of 1.0 for the SLUE methods at alpha=0.1.
+- The joint SLUE ellipsoid has lower full-dimensional log-volume than the spherical sanity baseline, while the split-bound ablation gives tighter translation bounds than the baseline.
+- Added a second-order quaternion SOS implementation. It runs end-to-end and improves the direct joint log-volume objective, but its projected marginal volumes are numerically noisy, so it is not counted as a higher milestone yet.
+
 ## Stop Justification
-- Completed at milestone `core_claim`.
+- Not stopping. The next job is a CPU validation run to regenerate scores with the corrected scoring surface and confirm the packaged scripts still execute.
