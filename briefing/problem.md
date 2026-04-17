@@ -1,7 +1,7 @@
 # Problem: 6D Pose Uncertainty Estimation from Noisy Keypoints
 
 ## Task
-Given an RGB image of an object, extract 2D pixel locations of object keypoints (e.g., using a learned detector), each with an uncertainty bound (e.g., from conformal prediction). From this information, estimate an **ellipsoidal uncertainty bound** on the object's 6D pose (rotation + translation) that is guaranteed to contain the true pose with high probability.
+Given 2D pixel locations of object keypoints, per-keypoint error bounds, known 3D keypoint locations on the object, and camera intrinsics, estimate a compact uncertainty set around a 6D pose center. The uncertainty set should contain the true object pose with high empirical coverage while remaining as tight and fast to compute as possible.
 
 ## Input
 - **2D keypoint detections**: pixel locations y_i ∈ ℝ² (in homogeneous form y_i ∈ ℝ³) for N keypoints
@@ -10,15 +10,15 @@ Given an RGB image of an object, extract 2D pixel locations of object keypoints 
 - **Camera intrinsics**: K ∈ ℝ³ˣ³
 
 ## Output
-An ellipsoid E = { (R, t) : (vec(R)-vec(R̄))^T H_R (vec(R)-vec(R̄)) + (t-t̄)^T H_t (t-t̄) ≤ 1 } that contains the true pose with probability ≥ β, where (R̄, t̄) is a pose estimate.
+A prediction file containing, for each test problem, a pose-uncertainty bound centered at the provided pose estimate `(R_bar, t_bar)`. The packaged evaluator accepts joint or separated ellipsoidal bounds and checks whether the ground-truth pose lies inside the returned bound.
 
 ## Success Metric
-- **Coverage**: percentage of test cases where ground truth pose is inside the ellipsoid
-- **Volume**: smaller ellipsoid volume = tighter uncertainty bound (better)
-- **Runtime**: algorithm should be fast enough for real-time use
+- **Coverage**: fraction of test cases where the ground-truth pose lies inside the returned uncertainty bound.
+- **Compactness**: smaller translation, rotation, and joint volumes indicate tighter uncertainty.
+- **Runtime and success rate**: methods should solve reliably and quickly.
 
 ## Evaluation Protocol
 1. Generate synthetic pose estimation problems with known ground truth
-2. Apply the method to compute ellipsoid bounds
+2. Apply a candidate method to compute pose-uncertainty bounds
 3. Measure coverage and volume metrics
 4. Compare against baselines (e.g., spherical bounds)

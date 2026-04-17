@@ -4,7 +4,7 @@
 
 Tests whether calibrated keypoint errors can be converted into pose uncertainty sets that contain the true pose at the requested alpha=0.1 confidence level. The experiment records paper-comparable coverage/runtime when available and also records reduced-benchmark compactness diagnostics.
 
-The fixed-shape sanity baseline is included to make sure the reduced evaluation can distinguish methods that cover the pose but use unnecessarily large full-dimensional uncertainty sets. The split-bound variant is reported separately because it produces independent marginal bounds.
+The included comparison methods make sure the reduced evaluation can distinguish approaches that cover the pose but return unnecessarily large uncertainty sets. Separate joint and marginal compactness diagnostics are reported because a method can improve one without improving the other.
 
 ## synthetic_pose_uncertainty_alpha04
 
