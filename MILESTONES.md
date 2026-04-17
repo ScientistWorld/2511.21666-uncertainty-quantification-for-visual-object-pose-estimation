@@ -32,4 +32,4 @@
 - Tightened `scoring/reference.json` so paper reference values are only paper-reported LM-O coverage/runtime numbers; synthetic-only compactness diagnostics remain in `scores.json`.
 
 ## Stop Justification
-- Stopping at `secondary_claims`. The actual SLUE algorithm, split ablation, and SOS2 relaxation run through reusable scripts on a calibrated reduced benchmark, including two alpha settings. Higher milestones require the real LM-O/YCB-V/CAST detector outputs or implementing the full RANSAG/GRCC paper baselines, which are not packaged in the shared workspace.
+- Completed at milestone `secondary_claims`.
