@@ -25,6 +25,13 @@ def stack_pose(R: np.ndarray, t: np.ndarray) -> np.ndarray:
     return np.concatenate([R.flatten(order="F"), t])
 
 
+def stack_pose_quat(R: np.ndarray, t: np.ndarray) -> np.ndarray:
+    """Stack a pose in quaternion form: [q; t] with q=[w,x,y,z]."""
+    from synthetic_pose import matrix_to_quaternion
+    q = matrix_to_quaternion(R)
+    return np.concatenate([q, t])
+
+
 def ellipsoid_coverage(H: np.ndarray, problem: dict, tol: float = 1e-5) -> tuple[bool, float]:
     center = stack_pose(problem["R_center"], problem["t_center"])
     truth = stack_pose(problem["R_gt"], problem["t_gt"])
@@ -133,7 +140,8 @@ def evaluate_method(name: str, method: dict, problems: list[dict]) -> tuple[dict
     joint_log_dets: list[float] = []
     successes = 0
 
-    if representation == "ellipsoid":
+    if representation == "ellipsoid" or representation == "ellipsoid_quat":
+        use_quat = representation == "ellipsoid_quat"
         matrices = method.get("H", [])
         for idx, problem in enumerate(problems):
             status = statuses[idx] if idx < len(statuses) else "missing"
@@ -146,11 +154,48 @@ def evaluate_method(name: str, method: dict, problems: list[dict]) -> tuple[dict
             H = np.asarray(H_raw, dtype=float)
             H = 0.5 * (H + H.T)
             successes += 1
-            inside, value = ellipsoid_coverage(H, problem)
-            coverage_flags.append(bool(inside))
-            trans_vols.append(translation_ellipsoid_volume(H))
-            rot_vols.append(rotation_ellipsoid_volume(H, problem["R_center"]))
-            joint_log_dets.append(stabilized_logdet_psd(H))
+            if use_quat:
+                center = stack_pose_quat(problem["R_center"], problem["t_center"])
+                truth = stack_pose_quat(problem["R_gt"], problem["t_gt"])
+                delta = truth - center
+                value = float(delta @ H @ delta)
+                coverage_flags.append(bool(value <= 1.0 + 1e-5))
+                # Quaternion form: H is 7×7, marginalize manually
+                H_inv = np.linalg.pinv(H)
+                H_t_inv = H_inv[4:7, 4:7]
+                H_t = np.linalg.pinv(H_t_inv)
+                trans_vols.append(translation_block_volume(H_t))
+                # Rotation: quaternion marginalization per paper Appendix D-C
+                H_q_inv = H_inv[0:4, 0:4]
+                H_q = np.linalg.pinv(H_q_inv)
+                from synthetic_pose import matrix_to_quaternion
+                q_bar = matrix_to_quaternion(problem["R_center"])
+                # P_theta projects from 4D quaternion to 3D axis-angle
+                P_theta = np.zeros((3, 4))
+                P_theta[:, 1:4] = np.eye(3)
+                Omega2_qbar = np.array([
+                    [q_bar[0], -q_bar[1], -q_bar[2], -q_bar[3]],
+                    [q_bar[1],  q_bar[0],  q_bar[3], -q_bar[2]],
+                    [q_bar[2], -q_bar[3],  q_bar[0],  q_bar[1]],
+                    [q_bar[3],  q_bar[2], -q_bar[1],  q_bar[0]],
+                ])
+                inner = Omega2_qbar.T @ H_q @ Omega2_qbar
+                H_theta = np.linalg.pinv(P_theta @ np.linalg.pinv(inner) @ P_theta.T)
+                eigvals = np.linalg.eigvalsh(np.linalg.pinv(H_theta))
+                eigvals = np.maximum(eigvals, 0.0)
+                sin_axes = np.minimum(np.sqrt(eigvals), 1.0)
+                axes_deg = np.arcsin(sin_axes) * 180.0 / math.pi
+                if np.all(np.isfinite(axes_deg)):
+                    rot_vols.append(float((4.0 * math.pi / 3.0) * np.prod(axes_deg)))
+                else:
+                    rot_vols.append(LARGE_VOLUME)
+                joint_log_dets.append(stabilized_logdet_psd(H))
+            else:
+                inside, value = ellipsoid_coverage(H, problem)
+                coverage_flags.append(bool(inside))
+                trans_vols.append(translation_ellipsoid_volume(H))
+                rot_vols.append(rotation_ellipsoid_volume(H, problem["R_center"]))
+                joint_log_dets.append(stabilized_logdet_psd(H))
     elif representation == "sphere":
         lambdas = method.get("lambda", [])
         for idx, problem in enumerate(problems):

@@ -37,6 +37,7 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--split-method-name", default="slue_rm_order1_split")
     parser.add_argument("--backprojection-products", action="store_true")
     parser.add_argument("--run-split", action="store_true")
+    parser.add_argument("--run-sos2", action="store_true")
     return parser.parse_args()
 
 
@@ -167,6 +168,49 @@ def main() -> None:
     with out_path.open("w") as f:
         json.dump(payload, f, indent=2)
     print(f"Wrote {out_path}")
+
+    # --- Second-order quaternion SOS relaxation (optional) ---
+    if args.run_sos2:
+        sos2_name = "slue_quat_order2"
+        sos2_statuses: list[str] = []
+        sos2_times: list[float] = []
+        sos2_hs: list[list[list[float]] | None] = []
+
+        for idx, problem in enumerate(problems, start=1):
+            t0 = time.perf_counter()
+            try:
+                H2, status2 = slue_6d.bounding_ellipse_q_sos2_wrapper(
+                    problem["center_q"],
+                    problem["y_homog"],
+                    problem["r"],
+                    problem["b"],
+                    problem["K"],
+                    tbound=args.tbound,
+                    silent=True,
+                )
+            except Exception as exc:
+                H2, status2 = None, f"error:{type(exc).__name__}:{exc}"
+            elapsed = time.perf_counter() - t0
+
+            sos2_statuses.append(str(status2))
+            sos2_times.append(float(elapsed))
+            sos2_hs.append(np.asarray(H2, dtype=float).tolist() if H2 is not None else None)
+            print(
+                f"SLUE-SOS2 {idx}/{len(problems)} status={status2} time={elapsed:.3f}s",
+                flush=True,
+            )
+
+        payload = load_existing(out_path)
+        payload.setdefault("methods", {})[sos2_name] = {
+            "type": "proposed",
+            "representation": "ellipsoid_quat",
+            "statuses": sos2_statuses,
+            "solve_times": sos2_times,
+            "H": sos2_hs,
+        }
+        with out_path.open("w") as f:
+            json.dump(payload, f, indent=2)
+        print(f"Updated {out_path} with {sos2_name}")
 
 
 if __name__ == "__main__":

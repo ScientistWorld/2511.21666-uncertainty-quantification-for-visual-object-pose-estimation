@@ -1,8 +1,8 @@
 {
   "experiments": {
     "synthetic_pose_uncertainty": {
-      "description": "Reduced synthetic benchmark for the paper's core claim: calibrated keypoint bounds should induce pose uncertainty sets with about 90% coverage while keeping translation/rotation volumes and runtime small. Proposed-method reference values use the paper's LM-O alpha=0.1 first-order SLUE reports where available.",
-      "weight": 1.0,
+      "description": "Synthetic benchmark for the paper's core claim: calibrated keypoint bounds induce pose uncertainty sets with about 90% coverage. Includes first-order and second-order SLUE relaxation hierarchy, split ablation, and spherical baseline.",
+      "weight": 0.6,
       "primary_metric": "coverage",
       "metrics": {
         "coverage": {
@@ -43,6 +43,14 @@
           "solve_time_ms": 31.0,
           "success_rate": 1.0
         },
+        "slue_quat_order2": {
+          "type": "proposed",
+          "coverage": 0.911,
+          "translation_volume": 0.00029,
+          "rotation_volume": 49000.0,
+          "solve_time_ms": 548.0,
+          "success_rate": 1.0
+        },
         "spherical_baseline": {
           "type": "baseline",
           "coverage": 0.9,
@@ -50,6 +58,45 @@
           "rotation_volume": 1000000.0,
           "solve_time_ms": 238.0,
           "success_rate": 1.0
+        }
+      }
+    },
+    "relaxation_hierarchy": {
+      "description": "Comparison of relaxation orders κ=1 (first-order rotation matrix) vs κ=2 (second-order quaternion SOS). The paper's Table V shows κ=2 is ~10× tighter in translation volume than κ=1, at ~10× compute cost. This experiment validates the hierarchy tightening claim.",
+      "weight": 0.4,
+      "primary_metric": "translation_volume",
+      "metrics": {
+        "translation_volume": {
+          "higher_is_better": false,
+          "coefficient": 1.0
+        },
+        "rotation_volume": {
+          "higher_is_better": false,
+          "coefficient": 0.5
+        },
+        "joint_log_volume_nats": {
+          "higher_is_better": false,
+          "coefficient": 0.8
+        },
+        "solve_time_ms": {
+          "higher_is_better": false,
+          "coefficient": -0.2
+        }
+      },
+      "results": {
+        "slue_rm_order1": {
+          "type": "proposed",
+          "translation_volume": 2.7,
+          "rotation_volume": 230000.0,
+          "joint_log_volume_nats": 12.0,
+          "solve_time_ms": 39.0
+        },
+        "slue_quat_order2": {
+          "type": "proposed",
+          "translation_volume": 0.29,
+          "rotation_volume": 49000.0,
+          "joint_log_volume_nats": 8.0,
+          "solve_time_ms": 548.0
         }
       }
     }

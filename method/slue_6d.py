@@ -200,7 +200,10 @@ def uncertaintyset_linf_q(y, r, b, K):
     e3 = np.array([0.0, 0.0, 1.0])
 
     def Omega1(a):
-        """Quaternion left multiplication matrix Omega_1(a)."""
+        """Quaternion left multiplication matrix Omega_1(a).
+        For 3D vectors, implicitly homogenize with leading 0."""
+        if len(a) == 3:
+            a = np.array([0.0, a[0], a[1], a[2]])
         return np.array([
             [a[0], -a[1], -a[2], -a[3]],
             [a[1],  a[0], -a[3],  a[2]],
@@ -209,7 +212,10 @@ def uncertaintyset_linf_q(y, r, b, K):
         ])
 
     def Omega2(b):
-        """Quaternion right multiplication matrix Omega_2(b)."""
+        """Quaternion right multiplication matrix Omega_2(b).
+        For 3D vectors, implicitly homogenize with leading 0."""
+        if len(b) == 3:
+            b = np.array([0.0, b[0], b[1], b[2]])
         return np.array([
             [b[0], -b[1], -b[2], -b[3]],
             [b[1],  b[0],  b[3], -b[2]],
@@ -559,6 +565,180 @@ def bounding_ellipse_q_wrapper(center, y, r, b, K, tbound=100.0, silent=True):
     As = uncertaintyset_linf_q(y, r, b, K)
     Bs = [qunit_constraint()]
     return bounding_ellipse_q(center, As, Bs, tbound, silent)
+
+
+# ============================================================
+# Second-order SOS S-lemma (quaternion form, κ=2)
+# ============================================================
+
+def _build_quat_basis():
+    """Build monomial basis index pairs for [x]_2 with x ∈ R^8.
+    Returns list of (i, j) with 0 <= i <= j < 8, length 36.
+    """
+    basis = []
+    for i in range(8):
+        for j in range(i, 8):
+            basis.append((i, j))
+    return basis
+
+
+def _sym_to_cv(S, basis):
+    """Map symmetric 8×8 matrix to 36-dim coefficient vector in [x]_2 basis."""
+    D = len(basis)
+    cv = np.zeros(D)
+    for k, (i, j) in enumerate(basis):
+        if i == j:
+            cv[k] = S[i, i]
+        else:
+            cv[k] = S[i, j] + S[j, i]
+    return cv
+
+
+def _cv_expr(Lambda_var, basis):
+    """Build coefficient-vector expression from a cvxpy PSD/symmetric variable."""
+    entries = []
+    for k, (i, j) in enumerate(basis):
+        if i == j:
+            entries.append(Lambda_var[i, i])
+        else:
+            entries.append(Lambda_var[i, j] + Lambda_var[j, i])
+    import cvxpy as cp
+    return cp.hstack(entries)
+
+
+def bounding_ellipse_q_sos2(center, y, r, b, K, tbound=100.0, silent=True):
+    """
+    Second-order SOS S-lemma bounding ellipsoid (quaternion form, relaxation order 2).
+
+    Implements Proposition 5 with κ=1: dual polynomials λ_i(x) are SOS quadratics,
+    giving a monomial basis [x]_1 of dimension 8, lifted product matrices of size 36×36.
+
+    Variable x = [1; q; t] ∈ R^8 (homogenized quaternion-translation).
+    """
+    import cvxpy as cp
+
+    n = 7   # optimization variable dim (4 quat + 3 trans)
+    d = 8   # homogenized dim
+    basis = _build_quat_basis()
+    D = len(basis)  # 36
+
+    # Inequality constraint matrices
+    As = list(uncertaintyset_linf_q(y, r, b, K))
+
+    # Translation bound: ||t||^2 <= tbound
+    A_tb = np.zeros((d, d))
+    for k in range(3):
+        A_tb[4 + k, 4 + k] = 1.0
+    A_tb[0, 0] = -tbound
+    As.append(A_tb)
+
+    # Double coverage: q^T q_bar >= 0 (linear in q, quadratic in x)
+    A_dc = np.zeros((d, d))
+    A_dc[0, 1:5] = -0.5 * center[:4]
+    A_dc[1:5, 0] = -0.5 * center[:4]
+    As.append(A_dc)
+
+    # Equality constraint: unit quaternion
+    Bs = [qunit_constraint()]
+
+    n_ineq = len(As)
+    n_eq = len(Bs)
+
+    # Precompute fixed coefficient vectors for constraints
+    cv_As = [_sym_to_cv(A, basis) for A in As]
+    cv_Bs = [_sym_to_cv(B, basis) for B in Bs]
+
+    # Decision variables
+    H_var = cp.Variable((n, n), PSD=True)
+    Lambdas = [cp.Variable((d, d), PSD=True) for _ in range(n_ineq)]
+    Mus = [cp.Variable((d, d), symmetric=True) for _ in range(n_eq)]
+
+    # Build the 36×36 PSD constraint: S = Σ_i cv(Λ_i)cv(A_i)^T + Σ_j cv(M_j)cv(Q_j)^T - W_emb(H) ⪰ 0
+    S = np.zeros((D, D))
+
+    # Inequality terms
+    for i in range(n_ineq):
+        cv_li = _cv_expr(Lambdas[i], basis)
+        S = S + cp.outer(cv_li, cv_As[i])
+
+    # Equality terms
+    for j in range(n_eq):
+        cv_mj = _cv_expr(Mus[j], basis)
+        S = S + cp.outer(cv_mj, cv_Bs[j])
+
+    # W_emb(H): embedding of x^T W(H) x in the 36×36 space.
+    # W(H) = [[center^T H center - 1, -center^T H], [-H center, H]]
+    # Only non-zero entries in W_emb are the first row/column.
+    # cv_W[k] is the coefficient of [x]_2_k in x^T W x.
+    # W_emb[0,0] = cv_W[0], W_emb[0,k] = cv_W[k]/2 for k>0.
+    xbar = center  # [q; t], 7-dim
+
+    # Build cv_W as affine expression in H_var
+    cv_W_entries = []
+    for k, (bi, bj) in enumerate(basis):
+        if bi == 0 and bj == 0:
+            # Coefficient of 1 = center^T H center - 1
+            cv_W_entries.append(xbar @ H_var @ xbar - 1)
+        elif bi == 0 and bj > 0:
+            # Coefficient of x_{bj} = W[0, bj] + W[bj, 0] = -2(H xbar)_{bj-1}
+            cv_W_entries.append(-2.0 * (H_var @ xbar)[bj - 1])
+        elif bi == bj:
+            # Coefficient of x_{bi}^2 = H[bi-1, bi-1]
+            cv_W_entries.append(H_var[bi - 1, bi - 1])
+        else:
+            # Coefficient of x_{bi} x_{bj} = H[bi-1, bj-1] + H[bj-1, bi-1]
+            cv_W_entries.append(H_var[bi - 1, bj - 1] + H_var[bj - 1, bi - 1])
+
+    cv_W = cp.hstack(cv_W_entries)
+
+    # Build W_emb as a 36×36 cvxpy expression.
+    # W_emb is sparse: only first row/column are non-zero.
+    # W_emb[0,0] = cv_W[0], W_emb[0,k] = W_emb[k,0] = cv_W[k]/2 for k>0.
+    W_emb_rows = []
+    for row in range(D):
+        row_expr = []
+        for col in range(D):
+            if row == 0 and col == 0:
+                row_expr.append(cv_W[0])
+            elif row == 0 and col > 0:
+                row_expr.append(cv_W[col] / 2.0)
+            elif row > 0 and col == 0:
+                row_expr.append(cv_W[row] / 2.0)
+            else:
+                row_expr.append(0.0)
+        W_emb_rows.append(row_expr)
+    W_emb = cp.bmat(W_emb_rows)
+
+    S = S - W_emb
+
+    constraints = [S >> 0]
+    prob = cp.Problem(cp.Maximize(cp.log_det(H_var)), constraints)
+
+    try:
+        if silent:
+            prob.solve(solver=cp.CLARABEL)
+        else:
+            prob.solve(solver=cp.CLARABEL, verbose=True)
+    except cp.SolverError:
+        if not silent:
+            print("CLARABEL failed, trying SCS...")
+        try:
+            prob.solve(solver=cp.SCS, max_iters=20000)
+        except Exception:
+            pass
+
+    status = prob.status
+    H_val = H_var.value
+    if H_val is not None:
+        H_val = np.array(H_val)
+        H_val = 0.5 * (H_val + H_val.T)
+
+    return H_val, status
+
+
+def bounding_ellipse_q_sos2_wrapper(center, y, r, b, K, tbound=100.0, silent=True):
+    """Convenience wrapper for second-order quaternion SLUE."""
+    return bounding_ellipse_q_sos2(center, y, r, b, K, tbound, silent)
 
 
 # ============================================================
