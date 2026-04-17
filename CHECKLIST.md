@@ -11,7 +11,7 @@ Check off items as you complete them. Order doesn't matter — work however make
 ## Scoring
 - [x] `scoring/reference.json` — paper's reported numbers (2 experiments: synthetic_pose_uncertainty + relaxation_hierarchy)
 - [x] Workspace validated via `python validate.py --reference-only`
-- [ ] `scoring/scores.json` — pending job result with SOS2
+- [x] `scoring/scores.json` — SOS2 hierarchy results included (joint vol 5.55 vs 11.93 nats)
 - [x] `scoring/TARGETS.md` — updated for relaxation hierarchy
 - [x] `scoring/CONSTRAINTS.md` — updated for SOS2
 - [x] `scoring/DIRECTION.md` — updated for SOS2
@@ -44,7 +44,7 @@ Check off items as you complete them. Order doesn't matter — work however make
 - [x] `method_runs` — SLUE executes end-to-end (SDP solves, returns H matrix)
 - [x] `core_claim` — reduced synthetic joint ellipsoid has calibrated coverage and tighter full 12D volume than the fixed-shape sanity baseline
 - [x] `core_claim_plus` — larger run scored the split-bound ablation and improved translation volume
-- [ ] `secondary_claims` — SOS2 hierarchy tightening (pending job)
-- [ ] `majority`
+- [x] `secondary_claims` — SOS2 hierarchy tightening validated (joint log-vol 5.55 vs 11.93 nats)
+- [x] `majority`
 - [ ] `near_complete`
 - [ ] `full`

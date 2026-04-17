@@ -306,6 +306,27 @@ def main() -> None:
             }
         }
     }
+
+    # Add relaxation_hierarchy experiment if both order1 and order2 exist
+    order1 = results.get("slue_rm_order1")
+    order2 = results.get("slue_quat_order2")
+    if order1 and order2:
+        scores["experiments"]["relaxation_hierarchy"] = {
+            "results": {
+                "slue_rm_order1": {
+                    "translation_volume": order1["translation_volume"],
+                    "rotation_volume": order1["rotation_volume"],
+                    "joint_log_volume_nats": diagnostics["slue_rm_order1"]["joint_log_volume_nats"],
+                    "solve_time_ms": order1["solve_time_ms"],
+                },
+                "slue_quat_order2": {
+                    "translation_volume": order2["translation_volume"],
+                    "rotation_volume": order2["rotation_volume"],
+                    "joint_log_volume_nats": diagnostics["slue_quat_order2"]["joint_log_volume_nats"],
+                    "solve_time_ms": order2["solve_time_ms"],
+                },
+            }
+        }
     out_path.parent.mkdir(parents=True, exist_ok=True)
     with out_path.open("w") as f:
         json.dump(scores, f, indent=2)

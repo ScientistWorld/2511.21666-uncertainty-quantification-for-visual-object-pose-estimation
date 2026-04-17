@@ -9,6 +9,8 @@ rotation-matrix form (12 variables) and quaternion form (7 variables).
 
 import numpy as np
 
+OPTIMAL_STATUSES = {"optimal", "optimal_inaccurate"}
+
 
 # ============================================================
 # SO(3) equality constraints (rotation matrix form)
@@ -714,18 +716,22 @@ def bounding_ellipse_q_sos2(center, y, r, b, K, tbound=100.0, silent=True):
     constraints = [S >> 0]
     prob = cp.Problem(cp.Maximize(cp.log_det(H_var)), constraints)
 
-    try:
-        if silent:
-            prob.solve(solver=cp.CLARABEL)
-        else:
-            prob.solve(solver=cp.CLARABEL, verbose=True)
-    except cp.SolverError:
-        if not silent:
-            print("CLARABEL failed, trying SCS...")
+    solved = False
+    for solver_kwargs in [
+        dict(solver=cp.CLARABEL),
+        dict(solver=cp.SCS, max_iters=50000, eps=1e-6),
+        dict(solver=cp.SCS, max_iters=100000, eps=1e-7),
+    ]:
         try:
-            prob.solve(solver=cp.SCS, max_iters=20000)
-        except Exception:
-            pass
+            if silent:
+                prob.solve(**solver_kwargs)
+            else:
+                prob.solve(**solver_kwargs, verbose=True)
+            if prob.status in OPTIMAL_STATUSES:
+                solved = True
+                break
+        except (cp.SolverError, Exception):
+            continue
 
     status = prob.status
     H_val = H_var.value
