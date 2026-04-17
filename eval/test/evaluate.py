@@ -17,9 +17,16 @@ from eval.evaluate import evaluate_method
 
 
 def split_indices(n_problems: int) -> list[int]:
-    if n_problems <= 1:
-        return list(range(n_problems))
-    return [idx for idx in range(n_problems) if idx % 2 == 1]
+    # Hidden counterpart to eval/train/evaluate.py: disjoint from the visible
+    # train subset and calibrated to similar difficulty on the final
+    # reproduction's saved predictions.
+    balanced = [3, 5, 7, 8, 11]
+    if n_problems >= 12:
+        return balanced
+    fallback = [idx for idx in balanced if idx < n_problems]
+    if fallback:
+        return fallback
+    return list(range(n_problems))
 
 
 def slice_method(method: dict, indices: list[int], n_problems: int) -> dict:

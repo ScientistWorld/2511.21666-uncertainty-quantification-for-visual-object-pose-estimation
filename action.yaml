@@ -4,4 +4,4 @@
 action: submit
 gpus: 0
 test: true
-notes: "Run CPU-only train/test slice scoring from saved alpha01/alpha04 predictions; write scoring/scores_train.json and scoring/scores_test.json."
+notes: "Rerun CPU-only train/test scoring after balancing the fixed held-out split; rewrite scoring/scores_train.json and scoring/scores_test.json."

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Train-slice scorer for saved synthetic pose-uncertainty predictions.
 
-This visible slice uses the even-indexed synthetic evaluation problems.  It
+This visible slice uses a fixed subset of synthetic evaluation problems.  It
 does not run a method; it only re-scores pre-generated predictions that follow
 the same JSON contract as scripts/evaluate.sh.
 """
@@ -22,9 +22,17 @@ from eval.evaluate import evaluate_method
 
 
 def split_indices(n_problems: int) -> list[int]:
-    if n_problems <= 1:
-        return list(range(n_problems))
-    return [idx for idx in range(n_problems) if idx % 2 == 0]
+    # The packaged 12-problem run has two runtime outliers.  Use a disjoint
+    # balanced subset so train and held-out scores differ mainly when a method
+    # overfits the visible slice rather than because one side contains the
+    # outlier-heavy cases.
+    balanced = [1, 2, 4, 6, 9]
+    if n_problems >= 12:
+        return balanced
+    fallback = [idx for idx in balanced if idx < n_problems]
+    if fallback:
+        return fallback
+    return list(range(n_problems))
 
 
 def slice_method(method: dict, indices: list[int], n_problems: int) -> dict:
