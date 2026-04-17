@@ -39,7 +39,7 @@ Existing pose estimators give a single point estimate with no uncertainty quanti
 # Problem: 6D Pose Uncertainty Estimation from Noisy Keypoints
 
 ## Task
-Given an RGB image of an object, extract 2D pixel locations of object keypoints (e.g., using a learned detector), each with an uncertainty bound (e.g., from conformal prediction). From this information, estimate an **ellipsoidal uncertainty bound** on the object's 6D pose (rotation + translation) that is guaranteed to contain the true pose with high probability.
+Given 2D pixel locations of object keypoints, per-keypoint error bounds, known 3D keypoint locations on the object, and camera intrinsics, estimate a compact uncertainty set around a 6D pose center. The uncertainty set should contain the true object pose with high empirical coverage while remaining as tight and fast to compute as possible.
 
 ## Input
 - **2D keypoint detections**: pixel locations y_i ∈ ℝ² (in homogeneous form y_i ∈ ℝ³) for N keypoints
@@ -48,16 +48,16 @@ Given an RGB image of an object, extract 2D pixel locations of object keypoints 
 - **Camera intrinsics**: K ∈ ℝ³ˣ³
 
 ## Output
-An ellipsoid E = { (R, t) : (vec(R)-vec(R̄))^T H_R (vec(R)-vec(R̄)) + (t-t̄)^T H_t (t-t̄) ≤ 1 } that contains the true pose with probability ≥ β, where (R̄, t̄) is a pose estimate.
+A prediction file containing, for each test problem, a pose-uncertainty bound centered at the provided pose estimate `(R_bar, t_bar)`. The packaged evaluator accepts joint or separated ellipsoidal bounds and checks whether the ground-truth pose lies inside the returned bound.
 
 ## Success Metric
-- **Coverage**: percentage of test cases where ground truth pose is inside the ellipsoid
-- **Volume**: smaller ellipsoid volume = tighter uncertainty bound (better)
-- **Runtime**: algorithm should be fast enough for real-time use
+- **Coverage**: fraction of test cases where the ground-truth pose lies inside the returned uncertainty bound.
+- **Compactness**: smaller translation, rotation, and joint volumes indicate tighter uncertainty.
+- **Runtime and success rate**: methods should solve reliably and quickly.
 
 ## Evaluation Protocol
 1. Generate synthetic pose estimation problems with known ground truth
-2. Apply the method to compute ellipsoid bounds
+2. Apply a candidate method to compute pose-uncertainty bounds
 3. Measure coverage and volume metrics
 4. Compare against baselines (e.g., spherical bounds)
 
@@ -105,10 +105,10 @@ Shaikewitz, Georgiou, Carlone. "Uncertainty Quantification for Visual Object Pos
 # Evaluation Protocol
 
 ## Primary Metric: Pose Coverage
-The percentage of test poses where the ground truth (R_gt, t_gt) is inside the computed ellipsoid:
+The percentage of test poses where the ground truth `(R_gt, t_gt)` is inside the computed uncertainty bound:
 - Generate N test problems with known ground truth
-- Run SLUE to compute ellipsoid H for each
-- Check if (x_gt - x_center)^T H (x_gt - x_center) ≤ 1
+- Run a candidate method to produce a bound for each problem
+- Check the bound's containment predicate on the ground-truth pose
 - Coverage = count / N
 
 A valid uncertainty bound should achieve coverage ≥ the conformal confidence level (e.g., 90% for α=0.1).
@@ -120,9 +120,7 @@ A valid uncertainty bound should achieve coverage ≥ the conformal confidence l
 - **Joint ellipsoid compactness**: negative half log det(H), written as `joint_log_volume_nats` in `scores.json`. It is useful for reduced-benchmark comparisons but is not normalized against paper values because the paper does not report it directly.
 
 ## Baseline Comparison
-Compare SLUE against:
-- **Spherical bounds**: Fix the 12D pose ellipsoid shape as identity and optimize only radius with the same constraints
-- The spherical bound is a reusable reduced-benchmark sanity baseline, not an exact reimplementation of the paper's RANSAG/GRCC baselines, which solve rotation and translation bounds separately
+Compare candidate methods against the saved reference methods in `scores.json`. The included reduced-benchmark baseline is a simple fixed-shape uncertainty bound; it is intended as a sanity check that the evaluator rewards compact bounds, not as a complete reproduction of every baseline in the paper.
 
 ## Test Data
 Use synthetic pose estimation problems:
@@ -134,7 +132,7 @@ Use synthetic pose estimation problems:
 - Center pose: lightweight PnP least-squares estimate from noisy keypoints
 
 ## Success Criteria
-1. Coverage ≥ 85% (SLUE guarantees outer bounds, so coverage should be conservative)
+1. Coverage ≥ 85% on the alpha=0.1 synthetic benchmark
 2. Finite translation and rotation volumes from successful solver outputs
 3. Method runs without errors on synthetic test cases
 4. Volume comparisons and joint-shape diagnostics indicate whether the reduced benchmark also supports the paper's tightness claim
@@ -405,6 +403,48 @@ Use synthetic pose estimation problems:
 - Regenerated alpha=0.4 scores for first-order SLUE, demonstrating the core method on a second confidence setting.
 - The second-order SOS relaxation improved the direct joint log-volume objective on the alpha=0.1 reduced benchmark, and the split-bound ablation reduced the translation marginal, reproducing secondary claims on the synthetic substitute.
 - Tightened `scoring/reference.json` so paper reference values are only paper-reported LM-O coverage/runtime numbers; synthetic-only compactness diagnostics remain in `scores.json`.
+
+</details>
+
+### Iteration 6: gpt-5.4 (verifier)
+- **Milestone**: `secondary_claims` | **Status**: done
+- **Working time**: 6m | **GPU**: 0.0h
+- **Jobs**: 11 total (8 completed, 3 failed)
+
+<details>
+<summary>Progress Log</summary>
+
+### [2026-04-17 00:55] - none
+- Read the paper and identified SLUE as a semialgebraic pose-uncertainty method using conformal keypoint bounds, generalized S-lemma SDPs, and SOS relaxations.
+- Identified the full paper benchmark as LM-O, YCB-V, and CAST, with RANSAG and GRCC baselines.
+
+### [2026-04-17 01:50] - method_runs
+- Implemented the actual first-order SLUE computation: chirality constraints, infinity-norm backprojection constraints, SO(3) constraints, translation bounds, and log-det ellipsoid optimization.
+- Added a synthetic calibrated pose benchmark so the method can run without the paper's detector outputs and real benchmark assets.
+- Verified the first-order solver returns pose ellipsoids end-to-end on generated problems.
+
+### [2026-04-17 02:35] - core_claim
+- Ran first-order SLUE, split-bound SLUE, and a fixed-shape spherical sanity baseline through the same method-agnostic evaluator.
+- Achieved calibrated synthetic coverage of 1.0 for the SLUE methods at alpha=0.1.
+- The joint SLUE ellipsoid has lower full-dimensional log-volume than the spherical sanity baseline, while the split-bound ablation gives tighter translation bounds than the baseline.
+- Added a second-order quaternion SOS implementation. It runs end-to-end and improves the direct joint log-volume objective, but its projected marginal volumes are numerically noisy, so it is not counted as a higher milestone yet.
+
+### [2026-04-17 03:20] - core_claim
+- Audited the workspace and confirmed the method code implements SLUE's S-lemma/SOS computation rather than a surrogate.
+- Found and fixed a scoring issue where reduced synthetic targets were not clearly separated from paper-comparable reference values.
+- Extended the packaged run to include an alpha=0.4 reduced benchmark in addition to alpha=0.1; this is being submitted for validation before claiming `core_claim_plus`.
+
+### [2026-04-17 04:05] - secondary_claims
+- Job `ae23e507-e6d` completed the packaged alpha sweep in 300.6 seconds on a CPU test node.
+- Regenerated alpha=0.1 scores with first-order SLUE, split-bound SLUE, second-order quaternion SOS SLUE, and the spherical sanity baseline.
+- Regenerated alpha=0.4 scores for first-order SLUE, demonstrating the core method on a second confidence setting.
+- The second-order SOS relaxation improved the direct joint log-volume objective on the alpha=0.1 reduced benchmark, and the split-bound ablation reduced the translation marginal, reproducing secondary claims on the synthetic substitute.
+- Tightened `scoring/reference.json` so paper reference values are only paper-reported LM-O coverage/runtime numbers; synthetic-only compactness diagnostics remain in `scores.json`.
+
+### [2026-04-17 05:00] - secondary_claims
+- Updated the packaged run path to regenerate ignored prediction artifacts before scoring.
+- Added `RUN_SOS2`, `METHOD_NAME`, and `SPLIT_METHOD_NAME` controls to `scripts/method.sh` so the second-order SLUE path is runnable through the standard script interface.
+- Preparing a CPU test submission to verify the full reduced reproduction starts from no checkpoint JSON files and writes full, train, and held-out score files.
 
 </details>
 
