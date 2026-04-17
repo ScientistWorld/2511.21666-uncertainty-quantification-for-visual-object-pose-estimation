@@ -1,7 +1,6 @@
 # IMPORTANT: Once you set action to 'submit' or 'done', STOP immediately.
 # Do NOT sleep, poll, or wait for jobs. The system reads this file
 # only after your turn ends. Sleeping blocks the entire pipeline.
-action: submit
+action: done
 gpus: 0
-test: true
-notes: "Rerun CPU-only train/test scoring after balancing the fixed held-out split; rewrite scoring/scores_train.json and scoring/scores_test.json."
+notes: "Balanced disjoint synthetic-index split; 5 train metrics plus diagnostics per method, mirrored on held-out test. Current reproduction has matched coverage/success and small compactness/runtime gaps."
