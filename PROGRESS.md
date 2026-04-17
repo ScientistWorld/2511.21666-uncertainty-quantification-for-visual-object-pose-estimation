@@ -11,6 +11,7 @@
 
 - The earlier 2D demo in `method/slue.py` solved successfully with CLARABEL.
 - The 6D method implementation has been corrected against the Julia reference for column-major rotation vectorization, chirality sign, backprojection radius signs, and SO(3) cross-product scaling.
+- Continuing-agent audit on 2026-04-17 found no fresh generated `scoring/scores.json` or `checkpoints/synthetic_predictions.json` in this snapshot. The implementation and evaluation separation pass static checks, but `core_claim` still requires a completed scored run.
 - A CPU test job is being submitted to run the 6D method and baseline end-to-end and produce fresh scores.
 
 ## What Remains

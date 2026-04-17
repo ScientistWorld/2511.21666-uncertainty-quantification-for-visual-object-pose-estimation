@@ -2,4 +2,4 @@ action: submit
 gpus: 0
 test: true
 milestone: method_runs
-notes: "CPU smoke/reproduction job: build the fixed Python environment, run first-order SLUE and the spherical S-lemma baseline on 12 conformal synthetic pose problems, evaluate, and validate scores."
+notes: "Continuation audit passed static checks but found no fresh scores; run the CPU SLUE synthetic reproduction, spherical baseline, evaluation, and score validation."
