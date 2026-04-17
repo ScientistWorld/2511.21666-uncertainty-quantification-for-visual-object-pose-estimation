@@ -50,20 +50,22 @@ def SO3_constraints():
     Qs.append(make_Q([(2,8,1),(3,9,1),(4,10,1)]))
     Qs.append(make_Q([(5,8,1),(6,9,1),(7,10,1)]))
 
-    # Q7-Q9: r1 × r2 = r3
-    Qs.append(make_Q([(2,7,0.5),(3,6,-0.5)], c_dict={8: -1.0}))
-    Qs.append(make_Q([(3,5,0.5),(4,7,-0.5)], c_dict={9: -1.0}))
-    Qs.append(make_Q([(2,6,-0.5),(4,5,0.5)], c_dict={10: -1.0}))
+    # Q7-Q9: r1 × r2 = r3.
+    # The quadratic terms are scaled like the Julia reference: x'Qx has
+    # coefficient 2 on cross terms and coefficient -2 on the linear term.
+    Qs.append(make_Q([(2,7,1.0),(3,6,-1.0)], c_dict={8: -1.0}))
+    Qs.append(make_Q([(3,5,1.0),(4,7,-1.0)], c_dict={9: -1.0}))
+    Qs.append(make_Q([(2,6,-1.0),(4,5,1.0)], c_dict={10: -1.0}))
 
     # Q10-Q12: r2 × r3 = r1
-    Qs.append(make_Q([(6,10,0.5),(7,9,-0.5)], c_dict={2: -1.0}))
-    Qs.append(make_Q([(7,8,0.5),(5,10,-0.5)], c_dict={3: -1.0}))
-    Qs.append(make_Q([(5,9,0.5),(6,8,-0.5)], c_dict={4: -1.0}))
+    Qs.append(make_Q([(6,10,1.0),(7,9,-1.0)], c_dict={2: -1.0}))
+    Qs.append(make_Q([(7,8,1.0),(5,10,-1.0)], c_dict={3: -1.0}))
+    Qs.append(make_Q([(5,9,1.0),(6,8,-1.0)], c_dict={4: -1.0}))
 
     # Q13-Q15: r3 × r1 = r2
-    Qs.append(make_Q([(9,4,0.5),(10,3,-0.5)], c_dict={5: -1.0}))
-    Qs.append(make_Q([(10,2,0.5),(8,4,-0.5)], c_dict={6: -1.0}))
-    Qs.append(make_Q([(8,3,0.5),(9,2,-0.5)], c_dict={7: -1.0}))
+    Qs.append(make_Q([(9,4,1.0),(10,3,-1.0)], c_dict={5: -1.0}))
+    Qs.append(make_Q([(10,2,1.0),(8,4,-1.0)], c_dict={6: -1.0}))
+    Qs.append(make_Q([(8,3,1.0),(9,2,-1.0)], c_dict={7: -1.0}))
 
     return Qs
 
@@ -120,8 +122,8 @@ def uncertaintyset_linf_R(y, r, b, K):
         # c[9:] = e3^T @ K (1x3 row vector)
         kr_bK = np.kron(bi.reshape(1, 3), K)  # (3, 9)
         c_vec = np.zeros(n)
-        c_vec[:9] = e3 @ kr_bK  # (1, 9) -> (9,) via dot product
-        c_vec[9:] = e3 @ K  # (1, 3) -> (3,)
+        c_vec[:9] = -(e3 @ kr_bK)  # (1, 9) -> (9,) via dot product
+        c_vec[9:] = -(e3 @ K)  # (1, 3) -> (3,)
 
         A = np.zeros((m, m))
         A[0, 1:10] = 0.5 * c_vec[:9]
@@ -137,16 +139,19 @@ def uncertaintyset_linf_R(y, r, b, K):
             ej = np.zeros(3)
             ej[j] = 1.0
 
-            # From Julia: c[1:9] = ej'*iy3*kr_bK - r_i*e3'*kr_bK
-            # c[10:12] = ej'*iy3*K - r_i*e3'*K
-            # ej'*iy3*kr_bK: (1,3) @ (3,3) @ (3,9) = (1,9) -> (9,)
-            c_rot = ej @ iy3 @ kr_bK - ri * (e3 @ kr_bK)  # (9,)
-            c_trans = ej @ iy3 @ K - ri * (e3 @ K)  # (3,)
+            # From Julia:
+            #   + term:  ej'*iy3*kr_bK - r_i*e3'*kr_bK
+            #   - term: -ej'*iy3*kr_bK - r_i*e3'*kr_bK
+            # The radius term stays negative for both halves of |.| <= r.
+            c_pos_rot = ej @ iy3 @ kr_bK - ri * (e3 @ kr_bK)
+            c_pos_trans = ej @ iy3 @ K - ri * (e3 @ K)
+            c_neg_rot = -ej @ iy3 @ kr_bK - ri * (e3 @ kr_bK)
+            c_neg_trans = -ej @ iy3 @ K - ri * (e3 @ K)
 
-            for sign in [+1, -1]:
+            for c_rot, c_trans in [(c_pos_rot, c_pos_trans), (c_neg_rot, c_neg_trans)]:
                 c_vec = np.zeros(n)
-                c_vec[:9] = sign * c_rot
-                c_vec[9:] = sign * c_trans
+                c_vec[:9] = c_rot
+                c_vec[9:] = c_trans
 
                 A = np.zeros((m, m))
                 A[0, 1:10] = 0.5 * c_vec[:9]
@@ -265,11 +270,10 @@ def bounding_ellipse_R(center, As, Bs=None, tbound=100.0, silent=True):
 
     import cvxpy as cp
 
-    # Add translation bound: ||t||^2 <= tbound
-    # => x^T A_tbound x <= 0 where A_tbound[10:13, 10:13] = 0.5*I_3, d=-tbound
+    # Add translation bound: ||t||^2 <= tbound, as in the reference code.
     A_tbound = np.zeros((m, m))
     for k in range(3):
-        A_tbound[10+k, 10+k] = 0.5
+        A_tbound[10+k, 10+k] = 1.0
     A_tbound[0, 0] = -tbound
     As = list(As) + [A_tbound]
 
@@ -354,10 +358,10 @@ def bounding_ellipse_q(center, As, Bs=None, tbound=100.0, silent=True):
 
     import cvxpy as cp
 
-    # Add translation bound
+    # Add translation bound: ||t||^2 <= tbound.
     A_tbound = np.zeros((m, m))
     for k in range(3):
-        A_tbound[4+k, 4+k] = 0.5
+        A_tbound[4+k, 4+k] = 1.0
     A_tbound[0, 0] = -tbound
     As = list(As) + [A_tbound]
 

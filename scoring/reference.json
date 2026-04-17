@@ -1,26 +1,47 @@
 {
   "experiments": {
     "synthetic_pose_uncertainty": {
-      "description": "SLUE on synthetic pose estimation (8 keypoints, 5px noise, alpha=0.1). Core claim: first-order S-lemma ellipsoid contains true pose with ~90% coverage. Comparing ellipsoidal (SLUE) vs spherical bounds.",
+      "description": "Reduced synthetic benchmark for the paper's core claim: calibrated keypoint bounds should induce pose uncertainty sets with about 90% coverage while keeping translation/rotation volumes and runtime small. Proposed-method reference values use the paper's LM-O alpha=0.1 first-order SLUE reports where available.",
       "weight": 1.0,
       "primary_metric": "coverage",
       "metrics": {
-        "coverage": {"higher_is_better": true, "coefficient": 1.0, "description": "Fraction of ground truth poses inside ellipsoid (%), target ~90% at alpha=0.1"},
-        "translation_volume": {"higher_is_better": false, "coefficient": -0.3, "description": "(4pi/3)*log(det(H_t)) — smaller = tighter bound"},
-        "solve_time_ms": {"higher_is_better": false, "coefficient": -0.1, "description": "Average SDP solver time per problem in ms"}
+        "coverage": {
+          "higher_is_better": true,
+          "coefficient": 1.0
+        },
+        "translation_volume": {
+          "higher_is_better": false,
+          "coefficient": -0.35
+        },
+        "rotation_volume": {
+          "higher_is_better": false,
+          "coefficient": -0.25
+        },
+        "solve_time_ms": {
+          "higher_is_better": false,
+          "coefficient": -0.1
+        },
+        "success_rate": {
+          "higher_is_better": true,
+          "coefficient": 0.2
+        }
       },
       "results": {
         "slue_rm_order1": {
           "type": "proposed",
-          "coverage": 0.90,
-          "translation_volume": 0.0,
-          "solve_time_ms": 39.0
+          "coverage": 0.911,
+          "translation_volume": 0.0027,
+          "rotation_volume": 230000.0,
+          "solve_time_ms": 39.0,
+          "success_rate": 1.0
         },
         "spherical_baseline": {
           "type": "baseline",
-          "coverage": 0.90,
-          "translation_volume": 0.0,
-          "solve_time_ms": 0.0
+          "coverage": 0.9,
+          "translation_volume": 1.0,
+          "rotation_volume": 1000000.0,
+          "solve_time_ms": 238.0,
+          "success_rate": 1.0
         }
       }
     }

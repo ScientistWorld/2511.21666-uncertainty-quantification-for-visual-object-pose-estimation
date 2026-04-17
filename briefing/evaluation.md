@@ -23,8 +23,9 @@ Compare SLUE against:
 Use synthetic pose estimation problems:
 - 8 keypoints on a random object shape
 - Standard camera intrinsics (K = [[600, 0, 320], [0, 600, 240], [0, 0, 1]])
-- Noise level: 5 pixels std dev, with 2.5× coverage bound
-- Pose perturbation: 0.05 rad/m from ground truth for center
+- Noise level: 5 pixels std dev
+- Keypoint radii: split-conformal calibration on held-out synthetic examples
+- Center pose: lightweight PnP least-squares estimate from noisy keypoints
 
 ## Success Criteria
 1. Coverage ≥ 85% (SLUE guarantees outer bounds, so coverage should be conservative)

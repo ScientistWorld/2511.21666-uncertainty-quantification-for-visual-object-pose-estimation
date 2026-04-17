@@ -1,8 +1,19 @@
 #!/bin/bash
-# SLUE is CPU-only. All required packages are pre-installed in the overlay.
-# Reinstall packages that were lost during the environment rebuild.
-set -e
-export DEBIAN_FRONTEND=noninteractive
-export TZ=UTC
-export UV_TIMEOUT=600
-uv pip install --system numpy scipy cvxpy clarabel scs ecos
+# Python dependencies only. Data and generated results are created by scripts/.
+set -euo pipefail
+
+uv pip install --system \
+  "numpy<2.3" \
+  scipy \
+  "cvxpy>=1.6" \
+  clarabel \
+  scs \
+  ecos
+
+python3 - <<'PY'
+import numpy, scipy, cvxpy, clarabel
+print("setup numpy", numpy.__version__)
+print("setup scipy", scipy.__version__)
+print("setup cvxpy", cvxpy.__version__)
+print("setup clarabel", clarabel.__version__)
+PY

@@ -1,43 +1,18 @@
 #!/bin/bash
-# Run the SLUE method on synthetic data
-set -e
+# Run the paper's first-order SLUE method on the synthetic pose benchmark.
+set -euo pipefail
 cd /home/user
 
-export PYTHONPATH="/home/user/pypackages:/home/user/method:/home/user:${PYTHONPATH:-}"
+export PYTHONPATH="/home/user:/home/user/data:/home/user/method:${PYTHONPATH:-}"
 
-python3 -c "
-import sys
-sys.path.insert(0, '/home/user/method')
-sys.path.insert(0, '/home/user')
-
-import numpy as np
-from slue import SLUE
-from synthetic_data import create_dataset, generate_cube_keypoints, generate_standard_camera
-
-np.random.seed(42)
-
-K = generate_standard_camera()
-keypoints_3d = generate_cube_keypoints(size=0.15)
-problems = create_dataset(n_problems=5, noise_std=2.0, alpha=0.1)
-
-solver = SLUE(kappa=0, solver='SCS')
-
-print('Running SLUE on 5 test problems...')
-for i, problem in enumerate(problems):
-    result = solver.solve(
-        problem['keypoints_3d'],
-        problem['keypoints_2d_det'],
-        problem['keypoint_radii'],
-        problem['K'],
-        problem['R_bar'],
-        problem['t_bar'],
-    )
-    if result.get('H') is not None:
-        print(f'  Problem {i}: trans_vol={result[\"translation_volume\"]:.2f}, '
-              f'rot_vol={result[\"rotation_volume\"]:.2f}, '
-              f'time={result[\"solve_time\"]:.2f}s')
-    else:
-        print(f'  Problem {i}: FAILED ({result.get(\"status\", \"unknown\")})')
-" 2>&1
-
-echo "Method run complete."
+python3 method/run_synthetic.py \
+  --output "${PREDICTIONS:-checkpoints/synthetic_predictions.json}" \
+  --n-problems "${N_PROBLEMS:-12}" \
+  --num-keypoints "${NUM_KEYPOINTS:-8}" \
+  --noise-std "${NOISE_STD:-5.0}" \
+  --center-noise-std "${CENTER_NOISE_STD:-0.05}" \
+  --alpha "${ALPHA:-0.1}" \
+  --n-calibration "${N_CALIBRATION:-200}" \
+  --calibration-seed "${CALIBRATION_SEED:-1000}" \
+  --eval-seed "${EVAL_SEED:-2000}" \
+  --tbound "${TBOUND:-4.0}"

@@ -32,4 +32,4 @@ Existing pose estimators give a single point estimate with no uncertainty quanti
 - Implemented 6D pose SLUE in rotation-matrix form (κ=1)
 - Using synthetic data instead of paper datasets (LM-O, YCB-V, CAST)
 - Using CLARABEL solver instead of MOSEK (open-source alternative)
-- Solver verification: 10/10 problems solved, 100% coverage, ~31s avg time
+- Current status: submitting a fresh synthetic 6D benchmark job after fixing the environment and constraint port

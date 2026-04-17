@@ -1,0 +1,118 @@
+#!/usr/bin/env python3
+"""Run first-order SLUE on the synthetic pose benchmark and save predictions."""
+
+from __future__ import annotations
+
+import argparse
+import json
+import sys
+import time
+from pathlib import Path
+
+import numpy as np
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT))
+sys.path.insert(0, str(ROOT / "data"))
+sys.path.insert(0, str(ROOT / "method"))
+
+import slue_6d
+import synthetic_pose
+
+
+def parse_args() -> argparse.Namespace:
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--output", default="checkpoints/synthetic_predictions.json")
+    parser.add_argument("--n-problems", type=int, default=12)
+    parser.add_argument("--num-keypoints", type=int, default=8)
+    parser.add_argument("--noise-std", type=float, default=5.0)
+    parser.add_argument("--center-noise-std", type=float, default=0.05)
+    parser.add_argument("--alpha", type=float, default=0.1)
+    parser.add_argument("--n-calibration", type=int, default=200)
+    parser.add_argument("--calibration-seed", type=int, default=1000)
+    parser.add_argument("--eval-seed", type=int, default=2000)
+    parser.add_argument("--tbound", type=float, default=4.0)
+    parser.add_argument("--method-name", default="slue_rm_order1")
+    return parser.parse_args()
+
+
+def metadata(args: argparse.Namespace) -> dict:
+    return {
+        "n_problems": args.n_problems,
+        "num_keypoints": args.num_keypoints,
+        "noise_std": args.noise_std,
+        "center_noise_std": args.center_noise_std,
+        "alpha": args.alpha,
+        "n_calibration": args.n_calibration,
+        "calibration_seed": args.calibration_seed,
+        "eval_seed": args.eval_seed,
+        "tbound": args.tbound,
+    }
+
+
+def load_existing(path: Path) -> dict:
+    if path.exists():
+        with path.open() as f:
+            return json.load(f)
+    return {"metadata": {}, "methods": {}}
+
+
+def main() -> None:
+    args = parse_args()
+    out_path = ROOT / args.output
+    out_path.parent.mkdir(parents=True, exist_ok=True)
+
+    print(f"Generating {args.n_problems} conformal synthetic problems...")
+    problems, radii = synthetic_pose.create_conformal_dataset(
+        n_problems=args.n_problems,
+        num_keypoints=args.num_keypoints,
+        noise_std=args.noise_std,
+        center_noise_std=args.center_noise_std,
+        alpha=args.alpha,
+        n_calibration=args.n_calibration,
+        calibration_seed=args.calibration_seed,
+        eval_seed=args.eval_seed,
+    )
+    print("Calibrated radii:", np.array2string(radii, precision=3))
+
+    statuses: list[str] = []
+    solve_times: list[float] = []
+    hs: list[list[list[float]] | None] = []
+
+    for idx, problem in enumerate(problems, start=1):
+        t0 = time.perf_counter()
+        try:
+            H, status = slue_6d.bounding_ellipse_R_wrapper(
+                problem["center_rm"],
+                problem["y_homog"],
+                problem["r"],
+                problem["b"],
+                problem["K"],
+                tbound=args.tbound,
+                silent=True,
+            )
+        except Exception as exc:
+            H, status = None, f"error:{type(exc).__name__}:{exc}"
+        elapsed = time.perf_counter() - t0
+
+        statuses.append(str(status))
+        solve_times.append(float(elapsed))
+        hs.append(np.asarray(H, dtype=float).tolist() if H is not None else None)
+        print(f"SLUE {idx}/{len(problems)} status={status} time={elapsed:.3f}s", flush=True)
+
+    payload = load_existing(out_path)
+    payload["metadata"] = metadata(args)
+    payload.setdefault("methods", {})[args.method_name] = {
+        "type": "proposed",
+        "representation": "ellipsoid",
+        "statuses": statuses,
+        "solve_times": solve_times,
+        "H": hs,
+    }
+    with out_path.open("w") as f:
+        json.dump(payload, f, indent=2)
+    print(f"Wrote {out_path}")
+
+
+if __name__ == "__main__":
+    main()

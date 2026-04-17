@@ -1,51 +1,18 @@
 #!/bin/bash
-# Run the spherical baseline from the paper.
-#
-# The spherical baseline is a naive uncertainty bound that fixes the
-# ellipsoid shape to H = lambda*I (a sphere) instead of optimizing
-# for the ellipsoid shape like SLUE does. This demonstrates that
-# SLUE's key contribution (optimizing for ellipsoid shape) produces
-# tighter bounds.
-
-set -e
+# Run the fixed-shape spherical S-lemma baseline on the same benchmark.
+set -euo pipefail
 cd /home/user
 
-export PYTHONPATH="/home/user/pypackages:/home/user/pylibs:/home/user/method:/home/user:${PYTHONPATH:-}"
+export PYTHONPATH="/home/user:/home/user/data:/home/user/baseline:${PYTHONPATH:-}"
 
-python3 -c "
-import sys
-sys.path.insert(0, '/home/user/method')
-sys.path.insert(0, '/home/user')
-
-import numpy as np
-from spherical_baseline import SphericalBaseline
-from synthetic_data import create_dataset, generate_cube_keypoints, generate_standard_camera
-
-np.random.seed(42)
-
-K = generate_standard_camera()
-keypoints_3d = generate_cube_keypoints(size=0.15)
-problems = create_dataset(n_problems=5, noise_std=2.0, alpha=0.1)
-
-solver = SphericalBaseline(solver='SCS')
-
-print('Running Spherical Baseline on 5 test problems...')
-for i, problem in enumerate(problems):
-    result = solver.solve(
-        problem['keypoints_3d'],
-        problem['keypoints_2d_det'],
-        problem['keypoint_radii'],
-        problem['K'],
-        problem['R_bar'],
-        problem['t_bar'],
-    )
-    if result.get('lambda') is not None:
-        print(f'  Problem {i}: lambda={result[\"lambda\"]:.6f}, '
-              f'trans_vol={result[\"translation_volume\"]:.2f}, '
-              f'rot_vol={result[\"rotation_volume\"]:.2f}, '
-              f'time={result[\"solve_time\"]:.2f}s')
-    else:
-        print(f'  Problem {i}: FAILED ({result.get(\"status\", \"unknown\")})')
-" 2>&1
-
-echo "Baseline run complete."
+python3 baseline/run_spherical_synthetic.py \
+  --output "${PREDICTIONS:-checkpoints/synthetic_predictions.json}" \
+  --n-problems "${N_PROBLEMS:-12}" \
+  --num-keypoints "${NUM_KEYPOINTS:-8}" \
+  --noise-std "${NOISE_STD:-5.0}" \
+  --center-noise-std "${CENTER_NOISE_STD:-0.05}" \
+  --alpha "${ALPHA:-0.1}" \
+  --n-calibration "${N_CALIBRATION:-200}" \
+  --calibration-seed "${CALIBRATION_SEED:-1000}" \
+  --eval-seed "${EVAL_SEED:-2000}" \
+  --tbound "${TBOUND:-4.0}"

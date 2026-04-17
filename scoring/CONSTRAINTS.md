@@ -15,7 +15,7 @@ The scientist must use the provided keypoint uncertainty radii (r_i values) comp
 The keypoint radii define the input noise bounds. SLUE's contribution is in propagating these bounds to pose uncertainty, not in estimating the bounds themselves.
 
 ## Data
-The scientist must use the provided synthetic dataset (8 cube corners as keypoints, standard camera model, 2.0 pixel noise std). The scientist may NOT:
+The scientist must use the provided synthetic dataset generator with 8 canonical object keypoints, the standard camera model, 5.0 pixel noise standard deviation, alpha=0.1, and the fixed calibration/evaluation seeds used by `scripts/run.sh`. The scientist may NOT:
 - Use real datasets (LM-O, YCB-V, CAST) that the paper evaluated on
 - Generate different synthetic data
 Using real datasets would require a keypoint detector neural network not available in this environment.
@@ -35,5 +35,5 @@ The paper's contribution is specifically the S-Lemma formulation for minimum-vol
 ## Compliance Checklist
 - [ ] Pose estimator is PnP-based, not a learned model
 - [ ] Keypoint radii are from split conformal prediction
-- [ ] Dataset is the provided synthetic cube data (8 corners)
+- [ ] Dataset is the provided synthetic pose data with the standard seeds
 - [ ] Uncertainty computation uses S-Lemma / SOS relaxation (not sampling-based)

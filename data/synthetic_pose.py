@@ -63,7 +63,76 @@ def quaternion_to_matrix(q):
     ])
 
 
-def generate_problem(num_keypoints=8, noise_std=5.0, center_noise_std=0.05, seed=None):
+def project_points(K, R, t, b):
+    """Project 3D keypoints b with pose (R, t) into pixel coordinates."""
+    proj = K @ (R @ b + t[:, np.newaxis])
+    return proj[:2] / proj[2:3]
+
+
+def estimate_pose_from_keypoints(y_pixels, b, K, radii=None):
+    """Estimate the center pose from noisy keypoints with a lightweight PnP fit.
+
+    The paper centers its pose uncertainty set at a point estimate from PnP.
+    This synthetic benchmark uses SciPy least-squares to provide the same role
+    without depending on OpenCV. If SciPy is unavailable, callers can fall back
+    to the known-pose perturbation path in generate_problem().
+    """
+    from scipy.optimize import least_squares
+
+    y_pixels = np.asarray(y_pixels, dtype=float)
+    if radii is None:
+        weights = np.ones(y_pixels.shape[1])
+    else:
+        weights = 1.0 / np.maximum(np.asarray(radii, dtype=float), 1e-6)
+
+    def residual(params):
+        R = rotvec_to_matrix(params[:3])
+        t = params[3:6]
+        y_hat = project_points(K, R, t, b)
+        return ((y_hat - y_pixels) * weights[np.newaxis, :]).ravel()
+
+    best = None
+    starts = [
+        np.array([0.0, 0.0, 0.0, 0.0, 0.0, 1.0]),
+        np.array([0.2, -0.1, 0.1, 0.0, 0.0, 1.0]),
+        np.array([-0.2, 0.1, -0.1, 0.0, 0.0, 1.0]),
+    ]
+    for x0 in starts:
+        fit = least_squares(residual, x0, max_nfev=250, xtol=1e-10, ftol=1e-10, gtol=1e-10)
+        if best is None or fit.cost < best.cost:
+            best = fit
+
+    R_est = rotvec_to_matrix(best.x[:3])
+    t_est = best.x[3:6]
+    if t_est[2] <= 0:
+        t_est[2] = abs(t_est[2]) + 0.3
+    return R_est, t_est
+
+
+def adjusted_conformal_quantile(scores, alpha):
+    """
+    Split-conformal adjusted quantile from the paper.
+
+    For n calibration scores, use ceil((n + 1) * (1 - alpha)) with the usual
+    conservative clipping at the largest calibration score.
+    """
+    scores = np.sort(np.asarray(scores, dtype=float))
+    n = len(scores)
+    if n == 0:
+        raise ValueError("need at least one calibration score")
+    rank = int(np.ceil((n + 1) * (1.0 - alpha)))
+    rank = min(max(rank, 1), n)
+    return float(scores[rank - 1])
+
+
+def generate_problem(
+    num_keypoints=8,
+    noise_std=5.0,
+    center_noise_std=0.05,
+    seed=None,
+    radii=None,
+    use_pnp=True,
+):
     """
     Generate a synthetic 6D pose estimation problem.
     """
@@ -100,16 +169,30 @@ def generate_problem(num_keypoints=8, noise_std=5.0, center_noise_std=0.05, seed
     # Homogeneous form
     y_homog = np.vstack([y, np.ones(num_keypoints)])
     
-    # Radii: conservative bound on noise
-    r = np.ones(num_keypoints) * noise_std * 2.5
+    # Radii are supplied by split conformal calibration for evaluation.
+    # When absent, keep a conservative fallback for quick smoke tests.
+    if radii is None:
+        r = np.ones(num_keypoints) * noise_std * 2.5
+    else:
+        r = np.asarray(radii, dtype=float).copy()
     
-    # Center pose: perturb from ground truth
-    rotvec_perturb = np.random.randn(3) * center_noise_std
-    R_center = rotvec_to_matrix(rotvec_perturb) @ R_gt
-    t_center = t_gt + np.random.randn(3) * center_noise_std
+    # Center pose: paper protocol uses an estimated pose. Use a small PnP
+    # least-squares fit on the noisy keypoints; retain the perturbation path
+    # for calibration-only calls where the center is not used.
+    if use_pnp:
+        try:
+            R_center, t_center = estimate_pose_from_keypoints(y, b, K, radii=r)
+        except Exception:
+            rotvec_perturb = np.random.randn(3) * center_noise_std
+            R_center = rotvec_to_matrix(rotvec_perturb) @ R_gt
+            t_center = t_gt + np.random.randn(3) * center_noise_std
+    else:
+        rotvec_perturb = np.random.randn(3) * center_noise_std
+        R_center = rotvec_to_matrix(rotvec_perturb) @ R_gt
+        t_center = t_gt + np.random.randn(3) * center_noise_std
     
     # Center in rotation matrix form
-    center_rm = np.concatenate([R_center.flatten(), t_center])
+    center_rm = np.concatenate([R_center.flatten(order='F'), t_center])
     
     # Center in quaternion form
     q_center = matrix_to_quaternion(R_center)
@@ -117,6 +200,9 @@ def generate_problem(num_keypoints=8, noise_std=5.0, center_noise_std=0.05, seed
     
     return {
         'y': y_homog,
+        'y_homog': y_homog,
+        'y_gt': np.vstack([y_gt, np.ones(num_keypoints)]),
+        'keypoint_errors_linf': np.max(np.abs(noise), axis=0),
         'r': r,
         'b': b,
         'K': K,
@@ -129,6 +215,59 @@ def generate_problem(num_keypoints=8, noise_std=5.0, center_noise_std=0.05, seed
         'num_keypoints': num_keypoints,
         'noise_std': noise_std,
     }
+
+
+def calibrate_radii(num_keypoints=8, noise_std=5.0, alpha=0.1, n_calibration=200, seed=1000):
+    """Estimate per-keypoint infinity-norm radii by split conformal calibration."""
+    errors = [[] for _ in range(num_keypoints)]
+    for i in range(n_calibration):
+        prob = generate_problem(
+            num_keypoints=num_keypoints,
+            noise_std=noise_std,
+            center_noise_std=0.0,
+            seed=seed + i,
+            radii=None,
+            use_pnp=False,
+        )
+        for k, err in enumerate(prob['keypoint_errors_linf']):
+            errors[k].append(float(err))
+    return np.array([adjusted_conformal_quantile(e, alpha) for e in errors])
+
+
+def create_conformal_dataset(
+    n_problems=20,
+    num_keypoints=8,
+    noise_std=5.0,
+    center_noise_std=0.05,
+    alpha=0.1,
+    n_calibration=200,
+    calibration_seed=1000,
+    eval_seed=2000,
+):
+    """
+    Create an exchangeable synthetic benchmark matching the paper's protocol:
+    calibrate keypoint radii on held-out examples, then evaluate pose coverage
+    on separate examples drawn from the same generator.
+    """
+    radii = calibrate_radii(
+        num_keypoints=num_keypoints,
+        noise_std=noise_std,
+        alpha=alpha,
+        n_calibration=n_calibration,
+        seed=calibration_seed,
+    )
+    problems = [
+        generate_problem(
+            num_keypoints=num_keypoints,
+            noise_std=noise_std,
+            center_noise_std=center_noise_std,
+            seed=eval_seed + i,
+            radii=radii,
+            use_pnp=True,
+        )
+        for i in range(n_problems)
+    ]
+    return problems, radii
 
 
 def ellipsoid_volume(H, mode='translation'):
@@ -176,7 +315,7 @@ def marginalize_joint_ellipsoid(H, mode='translation'):
 def check_pose_in_ellipsoid(R, t, center, H, form='rm'):
     """Check if pose (R, t) is inside the ellipsoid."""
     if form == 'rm':
-        x = np.concatenate([R.flatten(), t])
+        x = np.concatenate([R.flatten(order='F'), t])
     else:
         q = matrix_to_quaternion(R)
         x = np.concatenate([q, t])
