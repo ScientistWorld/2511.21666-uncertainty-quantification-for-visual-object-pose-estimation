@@ -1,6 +1,6 @@
 # Reproduction Milestones
 
-**Current: core_claim**
+**Current: core_claim_plus**
 
 ## Progress Log
 
@@ -36,3 +36,8 @@
 - SLUE achieved coverage 1.0 and success rate 1.0 on the fixed-cuboid synthetic benchmark.
 - The full 12D ellipsoid objective supports the reduced core claim: SLUE's joint log-volume diagnostic was 11.93 nats versus 14.43 for the fixed-shape spherical baseline, while the projected marginal-volume limitation remains documented.
 - Added the paper's Appendix E-C split-bound ablation and am submitting a larger benchmark to test both joint and split first-order SLUE.
+
+### [2026-04-17 02:15] - core_claim_plus
+- Job `a6b20ec5-1a1` completed successfully on 24 fixed-cuboid synthetic problems, and validation passed.
+- Joint first-order SLUE kept coverage 1.0 and success rate 1.0, with joint log-volume 11.93 nats versus 14.41 for the spherical sanity baseline.
+- The Appendix E-C split-bound ablation also solved all instances, kept coverage 1.0, and reduced translation volume to 47.50 versus 153.79 for the spherical baseline and 364.34 for the projected joint ellipsoid.

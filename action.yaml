@@ -1,5 +1,3 @@
-action: submit
-gpus: 0
-test: true
-milestone: core_claim
-notes: "Run a larger 24-problem fixed-cuboid benchmark with both joint first-order SLUE and the Appendix E-C split-bound ablation enabled."
+action: done
+milestone: core_claim_plus
+notes: "Validated joint first-order SLUE and the Appendix E-C split-bound ablation on a 24-problem synthetic benchmark. Core claim plus split-bound extension reproduced in the packaged environment."

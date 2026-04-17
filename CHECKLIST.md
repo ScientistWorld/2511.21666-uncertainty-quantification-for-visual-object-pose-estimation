@@ -42,7 +42,7 @@ Check off items as you complete them. Order doesn't matter — work however make
 ## Milestones
 - [x] `method_runs` — SLUE executes end-to-end (SDP solves, returns H matrix)
 - [x] `core_claim` — reduced synthetic joint ellipsoid has calibrated coverage and tighter full 12D volume than the fixed-shape sanity baseline
-- [ ] `core_claim_plus` — submitted larger run will score the split-bound ablation
+- [x] `core_claim_plus` — larger run scored the split-bound ablation and improved translation volume
 - [ ] `secondary_claims`
 - [ ] `majority`
 - [ ] `near_complete`

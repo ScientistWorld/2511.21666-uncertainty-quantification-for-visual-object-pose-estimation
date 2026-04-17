@@ -21,12 +21,12 @@
 - The latest result confirms `method_runs` but does not yet justify a tightness-based `core_claim`. Evaluation now records the full joint ellipsoid log determinant as a non-scored diagnostic so the next run can distinguish the optimized 12D ellipsoid objective from projected marginal behavior.
 - CPU job `f12a62f2-c5a` regenerated the benchmark with diagnostics enabled. SLUE again achieved coverage 1.0 and success rate 1.0; its full 12D joint log-volume diagnostic was 11.93 nats, tighter than the spherical sanity baseline's 14.43 nats. This supports `core_claim` for the reduced synthetic joint-uncertainty setting.
 - The Python method now includes the paper's Appendix E-C split-bound ablation: it solves the same first-order S-lemma constraints separately for rotation-only and translation-only log-det objectives, and evaluation treats the result as independent marginal uncertainty sets.
+- CPU job `a6b20ec5-1a1` ran a larger 24-problem benchmark with both joint and split first-order SLUE. Joint SLUE retained coverage 1.0 and success rate 1.0 with joint log-volume 11.93 nats versus 14.41 for the spherical baseline. Split SLUE retained coverage 1.0 and reduced translation volume to 47.50, tighter than both the projected joint ellipsoid (364.34) and spherical baseline (153.79), while solving faster than the joint SDP.
 
 ## What Remains
 
-- Run a larger CPU-only synthetic benchmark to check that the joint-shape result is not an artifact of the 12-problem sample and to score the new split-bound variant.
-- If time allows after the larger run, compare the split-bound projected marginals against the joint projection and spherical sanity baseline.
-- Quaternion and second-order variants remain potential extensions, but the current packaged environment already reaches the reduced `core_claim`.
+- The reusable environment is packaged and validated through `scripts/run.sh`, `scripts/reproduce.sh`, and `scripts/evaluate.sh`.
+- Higher milestones would require implementing quaternion or second-order SOS variants, or reproducing real LM-O/YCB-V/CAST data with learned keypoint detectors. Those are beyond this reduced open-source CLARABEL reproduction.
 
 ## Issues Encountered
 
@@ -37,6 +37,7 @@
 - Job `f1a48f18-e73` showed that the stable first-order joint ellipsoid can be conservative after projecting to translation and rotation marginals on the reduced synthetic benchmark. This is now documented as a limitation rather than hidden by changing the scored numbers.
 - Job `f12a62f2-c5a` showed that the same joint ellipsoid is nevertheless tighter in the full 12D objective that SLUE optimizes directly; this distinction is recorded in `_diagnostics` rather than folded into the reference-normalized scores.
 - The split-bound ablation has different semantics from the joint ellipsoid: it produces independent marginal bounds rather than one correlated 6D pose ellipsoid, so its coverage check requires both independent marginal tests to pass.
+- Job `a6b20ec5-1a1` confirmed the split-bound ablation fixes the reduced benchmark's translation-marginal weakness, but rotation volumes still saturate because the first-order rotation-matrix relaxation and 90-degree angular clipping remain conservative.
 - The paper's original experiments use Julia, MOSEK, learned keypoint detectors, and real object-pose datasets. This environment uses Python, CLARABEL, and a controlled synthetic benchmark because the full data/model stack is not available here.
 
 ## Deviations from Paper
