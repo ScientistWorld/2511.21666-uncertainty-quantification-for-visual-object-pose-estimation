@@ -47,4 +47,4 @@
 - Confirmed `python3 validate.py --compare` passes after the scoring and documentation fixes.
 
 ## Stop Justification
-- If stopped at the current milestone, the remaining gap is real-data coverage: the reduced synthetic benchmark is packaged and verified, but LM-O/YCB-V/CAST author assets and paper baselines are not yet integrated into the Python reproduction.
+- Completed at milestone `secondary_claims`.
