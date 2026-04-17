@@ -1,6 +1,8 @@
 # IMPORTANT: Once you set action to 'submit' or 'done', STOP immediately.
 # Do NOT sleep, poll, or wait for jobs. The system reads this file
 # only after your turn ends. Sleeping blocks the entire pipeline.
-action: done
+action: submit
+gpus: 0
+test: true
 milestone: secondary_claims
-notes: "Final verification complete; gym is usable with documented synthetic-data limitations."
+notes: "CPU test clean run to verify scripts/run.sh regenerates predictions and all score files from scratch inside the packaged container."

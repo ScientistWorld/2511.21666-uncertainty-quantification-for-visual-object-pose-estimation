@@ -38,6 +38,8 @@ The second-order SOS projected translation marginal is worse than first order on
 - The evaluation remains separated from `method/` and validates successfully with `python3 validate.py --reference-only`.
 - The previous reference file mixed paper values with reduced synthetic anchors too loosely. It now keeps only paper-reported LM-O coverage/runtime values as reference numbers; synthetic-only compactness diagnostics are scored without paper reference values.
 - Job `ae23e507-e6d` regenerated `scores.json` with both alpha settings and passed `python3 validate.py --compare`.
+- The upstream author repository and paper-specific `data.zip` bundle were located. A header check on 2026-04-17 returned HTTP 200 for the Googleusercontent download URL with filename `data.zip` and a 3.45 GB content length, but the current reduced Python reproduction does not consume those Julia-format assets.
+- The login-node Python environment does not include NumPy, so script-level execution must be verified through the packaged container/job path rather than by running the benchmark locally.
 - The next submitted CPU test job is intended to validate that a clean `scripts/run.sh` call can regenerate alpha=0.1/0.4 predictions and all full/train/test score files from scratch.
 
 ## What Remains
@@ -65,3 +67,4 @@ The second-order SOS projected translation marginal is worse than first order on
 | Pose center | PnP estimate from detector keypoints | SciPy least-squares PnP-style estimate |
 | Relaxation orders | First, second, and third order | First order and second-order SOS |
 | Implementation language | Julia | Python with cvxpy |
+| Released data bundle | Author `data.zip` is publicly reachable but Julia-oriented | Not downloaded for the current reduced Python benchmark |

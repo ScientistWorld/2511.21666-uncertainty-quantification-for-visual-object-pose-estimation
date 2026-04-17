@@ -5,6 +5,7 @@ cd "$ROOT"
 
 echo "=== Fresh reduced SLUE reproduction ==="
 python3 --version
+echo "Benchmark defaults: N_PROBLEMS=${N_PROBLEMS:-12}, NUM_KEYPOINTS=${NUM_KEYPOINTS:-8}, NOISE_STD=${NOISE_STD:-5.0}"
 
 rm -f \
   checkpoints/alpha01_predictions.json \

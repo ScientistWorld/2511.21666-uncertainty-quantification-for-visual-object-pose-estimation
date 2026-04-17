@@ -36,5 +36,10 @@
 - Added `RUN_SOS2`, `METHOD_NAME`, and `SPLIT_METHOD_NAME` controls to `scripts/method.sh` so the second-order SLUE path is runnable through the standard script interface.
 - Preparing a CPU test submission to verify the full reduced reproduction starts from no checkpoint JSON files and writes full, train, and held-out score files.
 
+### [2026-04-17 05:20] - secondary_claims
+- Rechecked the available upstream resources and verified that the author `data.zip` bundle is publicly reachable, while keeping the active reduced benchmark synthetic because the current Python reproduction does not consume the Julia-format release artifacts.
+- Added explicit benchmark defaults to the packaged run output.
+- Submitting a CPU test clean run to validate the current end-to-end script path inside the container.
+
 ## Stop Justification
-- Completed at milestone `secondary_claims`.
+- If stopped at the current milestone, the remaining gap is real-data coverage: the reduced synthetic benchmark is packaged and verified, but LM-O/YCB-V/CAST author assets and paper baselines are not yet integrated into the Python reproduction.
