@@ -1,8 +1,8 @@
 # IMPORTANT: Once you set action to 'submit' or 'done', STOP immediately.
 # Do NOT sleep, poll, or wait for jobs. The system reads this file
 # only after your turn ends. Sleeping blocks the entire pipeline.
-action: done
-gpus: 0
+action: pending
+gpus: 1
 test: false
-milestone: core_claim_plus
-notes: "Full reproduction complete. Core claim + split-bound ablation + SOS2 hierarchy. Joint log-vol: SOS2 5.55 vs order1 11.93 vs baseline 14.43 nats. Coverage 1.0 all methods. Split translation vol 47.9 vs baseline 154.4."
+milestone: core_claim
+notes: ""
