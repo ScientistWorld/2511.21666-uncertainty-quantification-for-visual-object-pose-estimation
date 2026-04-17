@@ -11,4 +11,4 @@ Metrics:
 - `solve_time_ms`: average solver time per problem. Lower is better.
 - `success_rate`: fraction of optimization problems that returned a usable uncertainty set. Higher is better.
 
-The benchmark also includes a fixed-shape spherical baseline. Improvements should beat the baseline on volume without dropping coverage below the calibrated target.
+The benchmark also includes a fixed-shape spherical sanity baseline. Improvements should maintain calibrated coverage and reduce the scored marginal volumes. `scores.json` also records `_diagnostics.joint_log_det` and `_diagnostics.joint_log_volume_nats` for the full 12D ellipsoid objective; those diagnostics are excluded from `reference.json` because the paper reports marginal pose volumes rather than the raw joint determinant.

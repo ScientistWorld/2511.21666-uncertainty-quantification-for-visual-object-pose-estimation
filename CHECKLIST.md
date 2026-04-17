@@ -11,7 +11,7 @@ Check off items as you complete them. Order doesn't matter — work however make
 ## Scoring
 - [x] `scoring/reference.json` — paper's reported numbers
 - [x] Workspace validated via `python validate.py --reference-only`
-- [ ] `scoring/scores.json` — corrected reproduced numbers (next job regenerates after product-lift stability fix)
+- [x] `scoring/scores.json` — reproduced method and baseline numbers from the stable fixed-object benchmark
 - [x] `scoring/TARGETS.md` — primary, constraint, and ablation targets (do not edit until wrap up)
 - [x] `scoring/CONSTRAINTS.md` — what a scientist must hold fixed (do not edit until wrap up)
 - [x] `scoring/DIRECTION.md` — research direction scope for scientist (do not edit until wrap up)
@@ -40,7 +40,7 @@ Check off items as you complete them. Order doesn't matter — work however make
 
 ## Milestones
 - [x] `method_runs` — SLUE executes end-to-end (SDP solves, returns H matrix)
-- [ ] `core_claim` — submitted job must demonstrate calibrated coverage and useful volumes
+- [ ] `core_claim` — current scored run has coverage, but tightness versus the sanity baseline is not yet demonstrated
 - [ ] `core_claim_plus` — additional settings
 - [ ] `secondary_claims`
 - [ ] `majority`

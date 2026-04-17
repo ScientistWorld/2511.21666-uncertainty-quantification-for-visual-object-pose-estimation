@@ -2,7 +2,7 @@
 set -euo pipefail
 cd /home/user
 
-echo "=== SLUE first-order synthetic reproduction job ==="
+echo "=== SLUE first-order synthetic reproduction job with joint-shape diagnostics ==="
 python3 --version
 python3 - <<'PY'
 import numpy, scipy, cvxpy, clarabel

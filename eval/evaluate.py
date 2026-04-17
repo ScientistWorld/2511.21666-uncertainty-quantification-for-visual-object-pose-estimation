@@ -94,6 +94,16 @@ def sphere_rotation_volume(lam: float, R_center: np.ndarray) -> float:
     return rotation_ellipsoid_volume(lam * np.eye(12), R_center)
 
 
+def stabilized_logdet_psd(H: np.ndarray) -> float:
+    """Log det for a numerically PSD shape matrix, used only as a diagnostic."""
+    H = 0.5 * (H + H.T)
+    eigvals = np.linalg.eigvalsh(H)
+    if np.min(eigvals) < -1e-7:
+        return float("nan")
+    eigvals = np.maximum(eigvals, 1e-15)
+    return float(np.sum(np.log(eigvals)))
+
+
 def finite_mean(values: list[float], default: float = 0.0) -> float:
     arr = np.asarray([v for v in values if np.isfinite(v)], dtype=float)
     if arr.size == 0:
@@ -101,7 +111,7 @@ def finite_mean(values: list[float], default: float = 0.0) -> float:
     return float(arr.mean())
 
 
-def evaluate_method(name: str, method: dict, problems: list[dict]) -> dict:
+def evaluate_method(name: str, method: dict, problems: list[dict]) -> tuple[dict, dict]:
     statuses = [str(s) for s in method.get("statuses", [])]
     solve_times = [float(s) for s in method.get("solve_times", [])]
     representation = method.get("representation")
@@ -109,6 +119,7 @@ def evaluate_method(name: str, method: dict, problems: list[dict]) -> dict:
     coverage_flags: list[bool] = []
     trans_vols: list[float] = []
     rot_vols: list[float] = []
+    joint_log_dets: list[float] = []
     successes = 0
 
     if representation == "ellipsoid":
@@ -128,6 +139,7 @@ def evaluate_method(name: str, method: dict, problems: list[dict]) -> dict:
             coverage_flags.append(bool(inside))
             trans_vols.append(translation_ellipsoid_volume(H))
             rot_vols.append(rotation_ellipsoid_volume(H, problem["R_center"]))
+            joint_log_dets.append(stabilized_logdet_psd(H))
     elif representation == "sphere":
         lambdas = method.get("lambda", [])
         for idx, problem in enumerate(problems):
@@ -144,17 +156,23 @@ def evaluate_method(name: str, method: dict, problems: list[dict]) -> dict:
             coverage_flags.append(bool(inside))
             trans_vols.append(sphere_translation_volume(lam))
             rot_vols.append(sphere_rotation_volume(lam, problem["R_center"]))
+            joint_log_dets.append(12.0 * math.log(lam))
     else:
         raise ValueError(f"{name}: unsupported representation {representation!r}")
 
     n = max(len(problems), 1)
-    return {
+    metrics = {
         "coverage": float(sum(coverage_flags) / n),
         "translation_volume": finite_mean(trans_vols, default=LARGE_VOLUME),
         "rotation_volume": finite_mean(rot_vols, default=LARGE_VOLUME),
         "solve_time_ms": finite_mean([1000.0 * t for t in solve_times], default=0.0),
         "success_rate": float(successes / n),
     }
+    diagnostics = {
+        "joint_log_det": finite_mean(joint_log_dets, default=-LARGE_VOLUME),
+        "joint_log_volume_nats": finite_mean([-0.5 * v for v in joint_log_dets], default=LARGE_VOLUME),
+    }
+    return metrics, diagnostics
 
 
 def parse_args() -> argparse.Namespace:
@@ -185,14 +203,17 @@ def main() -> None:
     )
 
     results = {}
+    diagnostics = {}
     for name, method in predictions.get("methods", {}).items():
-        results[name] = evaluate_method(name, method, problems)
+        results[name], diagnostics[name] = evaluate_method(name, method, problems)
         print(f"{name}: {results[name]}")
+        print(f"{name} diagnostics: {diagnostics[name]}")
 
     scores = {
         "experiments": {
             "synthetic_pose_uncertainty": {
                 "results": results,
+                "_diagnostics": diagnostics,
             }
         }
     }

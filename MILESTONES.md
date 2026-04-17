@@ -25,3 +25,8 @@
 - Job `ff43d442-869` completed but did not improve the milestone: CLARABEL failed or returned unbounded on most full product-lifted p=Inf instances.
 - Kept the product-lifted constraint path as an opt-in implementation detail and disabled it by default for the reusable CLARABEL benchmark.
 - Submitting the fixed-object benchmark again with the stable base first-order S-lemma constraints.
+
+### [2026-04-17 01:46] - method_runs
+- Job `f1a48f18-e73` completed successfully, and validation passed.
+- SLUE achieved coverage 1.0 and success rate 1.0, but the translation marginal was looser than the fixed-shape spherical sanity baseline (366.88 vs. 154.43) and both rotation marginals saturated.
+- Added a full joint ellipsoid log-det diagnostic to the evaluation output and am submitting a CPU job to regenerate scores with this diagnostic before deciding the next implementation step.

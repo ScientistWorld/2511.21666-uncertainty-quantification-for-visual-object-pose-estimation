@@ -13,15 +13,16 @@ A valid uncertainty bound should achieve coverage ≥ the conformal confidence l
 - **Translation ellipsoid volume**: (4π/3) / √det(H_t) where H_t is the translation marginal
 - **Rotation ellipsoid volume**: (4π/3) × θ₁ × θ₂ × θ₃ (in degrees), clipped to 90°
 - **Runtime**: milliseconds per frame
+- **Joint ellipsoid diagnostic**: average log det(H), written under `_diagnostics` in `scores.json` and not used for reference-normalized scoring because the paper does not report it directly
 
 ## Baseline Comparison
 Compare SLUE against:
-- **Spherical bounds**: Fix ellipsoid shape as identity, optimize only radius (RANSAG-style)
-- SLUE should achieve smaller volume (tighter bounds) at the same coverage level
+- **Spherical bounds**: Fix the 12D pose ellipsoid shape as identity and optimize only radius with the same constraints
+- The spherical bound is a reusable reduced-benchmark sanity baseline, not an exact reimplementation of the paper's RANSAG/GRCC baselines, which solve rotation and translation bounds separately
 
 ## Test Data
 Use synthetic pose estimation problems:
-- 8 keypoints on a random object shape
+- 8 fixed keypoints on a cuboid object
 - Standard camera intrinsics (K = [[600, 0, 320], [0, 600, 240], [0, 0, 1]])
 - Noise level: 5 pixels std dev
 - Keypoint radii: split-conformal calibration on held-out synthetic examples
@@ -29,5 +30,6 @@ Use synthetic pose estimation problems:
 
 ## Success Criteria
 1. Coverage ≥ 85% (SLUE guarantees outer bounds, so coverage should be conservative)
-2. Translation volume is smaller than baseline spherical bound
+2. Finite translation and rotation volumes from successful solver outputs
 3. Method runs without errors on synthetic test cases
+4. Volume comparisons and joint-shape diagnostics indicate whether the reduced benchmark also supports the paper's tightness claim

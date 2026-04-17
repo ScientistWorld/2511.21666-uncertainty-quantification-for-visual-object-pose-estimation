@@ -2,4 +2,4 @@ action: submit
 gpus: 0
 test: true
 milestone: method_runs
-notes: "Run fixed-object synthetic benchmark with stable base first-order p=Inf SLUE constraints, product lift disabled by default, and compare against spherical baseline for core_claim."
+notes: "Regenerate fixed-object synthetic SLUE and spherical-baseline scores with evaluator joint-shape diagnostics; use the output to decide whether to implement a separated-bound baseline or claim core coverage only."

@@ -17,12 +17,13 @@
 - The Python method now includes the paper's p=Inf redundant backprojection-product constraints, and the synthetic benchmark now uses fixed cuboid object keypoints with `object_scale=0.12` rather than a tiny random object per problem.
 - CPU job `ff43d442-869` ran the full p=Inf product-lifted constraint set, but CLARABEL failed or returned unbounded on most instances: SLUE success rate 0.25, spherical baseline success rate 0.0, and coverage 0.0 for both. This is not a valid `core_claim` result.
 - The p=Inf product lift is now optional (`BACKPROJECTION_PRODUCTS=1`) and disabled by default for the packaged CLARABEL benchmark; the stable first-order S-lemma constraints remain the default method path.
-- A follow-up CPU job is being submitted to run the fixed-object benchmark with the stable default constraints and generate updated scores.
+- CPU job `f1a48f18-e73` ran the fixed-object benchmark with the stable default constraints and passed validation. SLUE and the spherical baseline both achieved coverage 1.0 and success rate 1.0, but SLUE's translation marginal remained looser than the sanity baseline (366.88 vs. 154.43) and both rotation marginals saturated at 3.05e6 degree^3.
+- The latest result confirms `method_runs` but does not yet justify a tightness-based `core_claim`. Evaluation now records the full joint ellipsoid log determinant as a non-scored diagnostic so the next run can distinguish the optimized 12D ellipsoid objective from projected marginal behavior.
 
 ## What Remains
 
-- Inspect the next job's `scoring/scores.json` and compare SLUE against the spherical baseline on coverage, translation volume, rotation volume, and solve time.
-- If coverage is below the calibrated target or solve failures occur, adjust solver settings or numerical regularization while preserving the SLUE algorithm.
+- Inspect the next job's `scoring/scores.json` diagnostics to see whether the full 12D SLUE ellipsoid is tighter than the fixed-shape sphere even though the projected translation marginal is currently looser.
+- If diagnostics still do not support the core tightness claim, implement a paper-faithful separated-bound baseline or a first-order split-ellipsoid SLUE variant rather than relying on the current joint spherical sanity baseline.
 - If the core claim is confirmed, expand to more evaluation problems or add quaternion/second-order variants if budget allows.
 
 ## Issues Encountered
@@ -31,6 +32,7 @@
 - Job `07a31dc0-d54` exposed a method gap: the Python p=Inf path omitted the redundant backprojection-product constraints present in the Julia reference, weakening the first-order S-lemma relaxation.
 - The first synthetic benchmark used a newly randomized 3D object for each problem and an unrealistically small point cloud, which made the pose-volume comparison poorly conditioned.
 - Job `ff43d442-869` showed that the full redundant product-lifted p=Inf constraint set is numerically unstable with CLARABEL in this Python reproduction. The code keeps it available as an opt-in path, but the reusable benchmark defaults to the stable first-order S-lemma constraints.
+- Job `f1a48f18-e73` showed that the stable first-order joint ellipsoid can be conservative after projecting to translation and rotation marginals on the reduced synthetic benchmark. This is now documented as a limitation rather than hidden by changing the scored numbers.
 - The paper's original experiments use Julia, MOSEK, learned keypoint detectors, and real object-pose datasets. This environment uses Python, CLARABEL, and a controlled synthetic benchmark because the full data/model stack is not available here.
 
 ## Deviations from Paper
