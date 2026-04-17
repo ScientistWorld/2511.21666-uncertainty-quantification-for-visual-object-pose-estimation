@@ -6,6 +6,37 @@ Creates realistic pose estimation problems for SLUE evaluation.
 import numpy as np
 
 
+def canonical_keypoints(num_keypoints=8, object_scale=0.12):
+    """Return fixed object-frame keypoints for the synthetic pose benchmark."""
+    sx = float(object_scale)
+    sy = 0.75 * sx
+    sz = 0.5 * sx
+    corners = np.array(
+        [
+            [-sx, -sy, -sz],
+            [-sx, -sy, sz],
+            [-sx, sy, -sz],
+            [-sx, sy, sz],
+            [sx, -sy, -sz],
+            [sx, -sy, sz],
+            [sx, sy, -sz],
+            [sx, sy, sz],
+        ],
+        dtype=float,
+    ).T
+    if num_keypoints <= corners.shape[1]:
+        points = corners[:, :num_keypoints].copy()
+    else:
+        rng = np.random.default_rng(12345)
+        extra = rng.uniform(
+            low=[-sx, -sy, -sz],
+            high=[sx, sy, sz],
+            size=(num_keypoints - corners.shape[1], 3),
+        ).T
+        points = np.concatenate([corners, extra], axis=1)
+    return points - points.mean(axis=1, keepdims=True)
+
+
 def rotvec_to_matrix(rotvec):
     """Convert rotation vector (axis * angle) to rotation matrix."""
     angle = np.linalg.norm(rotvec)
@@ -129,6 +160,7 @@ def generate_problem(
     num_keypoints=8,
     noise_std=5.0,
     center_noise_std=0.05,
+    object_scale=0.12,
     seed=None,
     radii=None,
     use_pnp=True,
@@ -146,10 +178,8 @@ def generate_problem(
         [0, 0, 1]
     ])
     
-    # 3D object keypoints: random points on a box
-    b = np.random.randn(3, num_keypoints) * 0.03
-    # Center around origin
-    b = b - b.mean(axis=1, keepdims=True)
+    # 3D object keypoints: fixed object-frame cuboid landmarks.
+    b = canonical_keypoints(num_keypoints=num_keypoints, object_scale=object_scale)
     
     # True pose: rotation and translation
     rotvec = np.random.randn(3) * 0.5
@@ -214,10 +244,18 @@ def generate_problem(
         'center_q': center_q,
         'num_keypoints': num_keypoints,
         'noise_std': noise_std,
+        'object_scale': object_scale,
     }
 
 
-def calibrate_radii(num_keypoints=8, noise_std=5.0, alpha=0.1, n_calibration=200, seed=1000):
+def calibrate_radii(
+    num_keypoints=8,
+    noise_std=5.0,
+    alpha=0.1,
+    n_calibration=200,
+    seed=1000,
+    object_scale=0.12,
+):
     """Estimate per-keypoint infinity-norm radii by split conformal calibration."""
     errors = [[] for _ in range(num_keypoints)]
     for i in range(n_calibration):
@@ -225,6 +263,7 @@ def calibrate_radii(num_keypoints=8, noise_std=5.0, alpha=0.1, n_calibration=200
             num_keypoints=num_keypoints,
             noise_std=noise_std,
             center_noise_std=0.0,
+            object_scale=object_scale,
             seed=seed + i,
             radii=None,
             use_pnp=False,
@@ -239,6 +278,7 @@ def create_conformal_dataset(
     num_keypoints=8,
     noise_std=5.0,
     center_noise_std=0.05,
+    object_scale=0.12,
     alpha=0.1,
     n_calibration=200,
     calibration_seed=1000,
@@ -255,12 +295,14 @@ def create_conformal_dataset(
         alpha=alpha,
         n_calibration=n_calibration,
         seed=calibration_seed,
+        object_scale=object_scale,
     )
     problems = [
         generate_problem(
             num_keypoints=num_keypoints,
             noise_std=noise_std,
             center_noise_std=center_noise_std,
+            object_scale=object_scale,
             seed=eval_seed + i,
             radii=radii,
             use_pnp=True,

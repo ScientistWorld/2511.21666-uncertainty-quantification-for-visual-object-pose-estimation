@@ -88,7 +88,7 @@ def qunit_constraint():
 # Pose uncertainty constraints (chirality + backprojection)
 # ============================================================
 
-def uncertaintyset_linf_R(y, r, b, K):
+def uncertaintyset_linf_R(y, r, b, K, include_backprojection_products=True):
     """
     Generate pose uncertainty set constraints in rotation-matrix form.
 
@@ -97,11 +97,14 @@ def uncertaintyset_linf_R(y, r, b, K):
         r: infinity-norm radii [N]
         b: 3D canonical keypoints [3 x N]
         K: camera calibration matrix [3 x 3]
+        include_backprojection_products: mirror the Julia p=Inf path by
+            adding redundant pairwise products of backprojection half-spaces.
+            These tighten the first-order S-lemma relaxation while preserving
+            the same feasible pose set.
 
     Returns:
         As: list of (13,13) matrices for inequality constraints
             x^T A_i x <= 0 for x = [1; r; t]
-        Bs: list of (13,13) matrices for equality constraints (SO3)
     """
     N = y.shape[1]
     n = 12
@@ -110,6 +113,7 @@ def uncertaintyset_linf_R(y, r, b, K):
     e3 = np.array([0.0, 0.0, 1.0])
 
     As = []
+    backproj_coeffs = []
 
     for i in range(N):
         yi = y[:, i]
@@ -158,6 +162,15 @@ def uncertaintyset_linf_R(y, r, b, K):
                 A[1:10, 0] = 0.5 * c_vec[:9]
                 A[0, 10:13] = 0.5 * c_vec[9:]
                 A[10:13, 0] = 0.5 * c_vec[9:]
+                As.append(A)
+                backproj_coeffs.append(c_vec.copy())
+
+    if include_backprojection_products:
+        for c1 in backproj_coeffs:
+            for c2 in backproj_coeffs:
+                A = np.zeros((m, m))
+                prod = -np.outer(c1, c2)
+                A[1:, 1:] = prod + prod.T
                 As.append(A)
 
     return As

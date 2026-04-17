@@ -1,5 +1,5 @@
 action: submit
 gpus: 0
-test: true
+test: false
 milestone: method_runs
-notes: "Continuation audit passed static checks but found no fresh scores; run the CPU SLUE synthetic reproduction, spherical baseline, evaluation, and score validation."
+notes: "Run corrected first-order SLUE with p=Inf backprojection-product constraints and fixed cuboid synthetic benchmark; compare against spherical baseline for core_claim."

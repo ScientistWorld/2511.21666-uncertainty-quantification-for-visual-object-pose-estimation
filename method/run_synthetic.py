@@ -27,6 +27,7 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--num-keypoints", type=int, default=8)
     parser.add_argument("--noise-std", type=float, default=5.0)
     parser.add_argument("--center-noise-std", type=float, default=0.05)
+    parser.add_argument("--object-scale", type=float, default=0.12)
     parser.add_argument("--alpha", type=float, default=0.1)
     parser.add_argument("--n-calibration", type=int, default=200)
     parser.add_argument("--calibration-seed", type=int, default=1000)
@@ -42,6 +43,7 @@ def metadata(args: argparse.Namespace) -> dict:
         "num_keypoints": args.num_keypoints,
         "noise_std": args.noise_std,
         "center_noise_std": args.center_noise_std,
+        "object_scale": args.object_scale,
         "alpha": args.alpha,
         "n_calibration": args.n_calibration,
         "calibration_seed": args.calibration_seed,
@@ -68,6 +70,7 @@ def main() -> None:
         num_keypoints=args.num_keypoints,
         noise_std=args.noise_std,
         center_noise_std=args.center_noise_std,
+        object_scale=args.object_scale,
         alpha=args.alpha,
         n_calibration=args.n_calibration,
         calibration_seed=args.calibration_seed,

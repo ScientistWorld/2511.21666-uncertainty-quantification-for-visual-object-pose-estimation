@@ -177,6 +177,7 @@ def main() -> None:
         num_keypoints=int(meta["num_keypoints"]),
         noise_std=float(meta["noise_std"]),
         center_noise_std=float(meta["center_noise_std"]),
+        object_scale=float(meta.get("object_scale", 0.12)),
         alpha=float(meta["alpha"]),
         n_calibration=int(meta["n_calibration"]),
         calibration_seed=int(meta["calibration_seed"]),

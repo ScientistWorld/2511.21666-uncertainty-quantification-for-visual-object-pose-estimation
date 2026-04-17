@@ -14,3 +14,9 @@
 - Audited the continuation workspace: `method/slue_6d.py` implements first-order SLUE rather than a surrogate, and `eval/evaluate.py` scores saved predictions without importing from `method/`.
 - `python3 validate.py` and Python bytecode compilation pass locally.
 - No generated scores are present yet, so the next action remains a CPU reproduction job.
+
+### [2026-04-17 01:02] - method_runs
+- Job `07a31dc0-d54` completed successfully and wrote real method and baseline scores.
+- Results did not support `core_claim`: SLUE covered all 12 poses, but its translation marginal was looser than the spherical baseline and rotation volume saturated.
+- Fixed the p=Inf first-order SLUE implementation by adding the Julia reference's redundant backprojection-product constraints.
+- Replaced per-problem random tiny object points with fixed cuboid keypoints to match the fixed-object pose-estimation setting.

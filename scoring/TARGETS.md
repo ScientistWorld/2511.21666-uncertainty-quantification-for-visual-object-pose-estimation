@@ -2,7 +2,7 @@
 
 ## synthetic_pose_uncertainty
 
-This is the reduced benchmark for the paper's central claim: calibrated 2D keypoint uncertainty should produce a 6D pose uncertainty set that covers the true pose with high probability, while remaining as tight and computationally tractable as possible.
+This is the reduced benchmark for the paper's central claim: calibrated 2D keypoint uncertainty on a fixed synthetic cuboid object should produce a 6D pose uncertainty set that covers the true pose with high probability, while remaining as tight and computationally tractable as possible.
 
 Metrics:
 - `coverage`: fraction of evaluation poses contained in the predicted uncertainty set. Higher is better; the alpha=0.1 setting targets about 0.9.

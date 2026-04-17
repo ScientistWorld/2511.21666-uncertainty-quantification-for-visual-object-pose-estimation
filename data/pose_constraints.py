@@ -47,16 +47,26 @@ def so3_constraints() -> list[np.ndarray]:
     return qs
 
 
-def uncertaintyset_linf_R(y: np.ndarray, radii: np.ndarray, b: np.ndarray, K: np.ndarray) -> list[np.ndarray]:
+def uncertaintyset_linf_R(
+    y: np.ndarray,
+    radii: np.ndarray,
+    b: np.ndarray,
+    K: np.ndarray,
+    include_backprojection_products: bool = True,
+) -> list[np.ndarray]:
     """Build chirality and infinity-norm backprojection inequalities.
 
     Each returned matrix A represents [1; vec_F(R); t]' A [1; vec_F(R); t] <= 0.
-    This mirrors the paper's rotation-matrix constraint construction.
+    This mirrors the paper's rotation-matrix constraint construction. For
+    infinity-norm bounds, the reference implementation also appends pairwise
+    products of the backprojection half-space constraints before applying the
+    first-order S-lemma; those products are redundant but tighten the relaxation.
     """
     n = 12
     m = n + 1
     e3 = np.array([0.0, 0.0, 1.0])
     constraints: list[np.ndarray] = []
+    backproj_coeffs: list[np.ndarray] = []
 
     for i in range(y.shape[1]):
         yi = y[:, i]
@@ -82,6 +92,15 @@ def uncertaintyset_linf_R(y: np.ndarray, radii: np.ndarray, b: np.ndarray, K: np
                 c_vec[:9] = c_rot
                 c_vec[9:] = c_trans
                 constraints.append(_linear_constraint_matrix(c_vec))
+                backproj_coeffs.append(c_vec.copy())
+
+    if include_backprojection_products:
+        for c1 in backproj_coeffs:
+            for c2 in backproj_coeffs:
+                a = np.zeros((m, m))
+                prod = -np.outer(c1, c2)
+                a[1:, 1:] = prod + prod.T
+                constraints.append(a)
 
     return constraints
 

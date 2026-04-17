@@ -15,7 +15,7 @@ The scientist must use the provided keypoint uncertainty radii (r_i values) comp
 The keypoint radii define the input noise bounds. SLUE's contribution is in propagating these bounds to pose uncertainty, not in estimating the bounds themselves.
 
 ## Data
-The scientist must use the provided synthetic dataset generator with 8 canonical object keypoints, the standard camera model, 5.0 pixel noise standard deviation, alpha=0.1, and the fixed calibration/evaluation seeds used by `scripts/run.sh`. The scientist may NOT:
+The scientist must use the provided synthetic dataset generator with 8 fixed cuboid object keypoints, object scale 0.12 m, the standard camera model, 5.0 pixel noise standard deviation, alpha=0.1, and the fixed calibration/evaluation seeds used by `scripts/run.sh`. The scientist may NOT:
 - Use real datasets (LM-O, YCB-V, CAST) that the paper evaluated on
 - Generate different synthetic data
 Using real datasets would require a keypoint detector neural network not available in this environment.

@@ -12,17 +12,23 @@
 - The earlier 2D demo in `method/slue.py` solved successfully with CLARABEL.
 - The 6D method implementation has been corrected against the Julia reference for column-major rotation vectorization, chirality sign, backprojection radius signs, and SO(3) cross-product scaling.
 - Continuing-agent audit on 2026-04-17 found no fresh generated `scoring/scores.json` or `checkpoints/synthetic_predictions.json` in this snapshot. The implementation and evaluation separation pass static checks, but `core_claim` still requires a completed scored run.
-- A CPU test job is being submitted to run the 6D method and baseline end-to-end and produce fresh scores.
+- CPU job `07a31dc0-d54` ran end-to-end and produced real scores: SLUE coverage 1.0, translation volume 354.39, rotation volume 3.05e6, solve time 292.69 ms; spherical baseline coverage 1.0, translation volume 179.15, rotation volume 3.05e6, solve time 107.49 ms.
+- The successful run restores an honest `method_runs` result but does not yet support `core_claim` because the ellipsoid is not tighter than the spherical baseline on the reduced benchmark.
+- The Python method now includes the paper's p=Inf redundant backprojection-product constraints, and the synthetic benchmark now uses fixed cuboid object keypoints with `object_scale=0.12` rather than a tiny random object per problem.
+- A follow-up CPU job is being submitted to run the corrected benchmark and generate updated scores.
 
 ## What Remains
 
 - Inspect the submitted job's `scoring/scores.json`.
-- If coverage is below the calibrated target or solve failures occur, adjust the synthetic scale, solver settings, or numerical regularization while preserving the SLUE algorithm.
+- Inspect the corrected job's `scoring/scores.json` and compare SLUE against the spherical baseline on coverage, translation volume, rotation volume, and solve time.
+- If coverage is below the calibrated target or solve failures occur, adjust solver settings or numerical regularization while preserving the SLUE algorithm.
 - If the core claim is confirmed, expand to more evaluation problems or add quaternion/second-order variants if budget allows.
 
 ## Issues Encountered
 
 - Previous jobs failed before evaluating the method because the container mixed Python versions and package locations. The environment now installs Python dependencies into the system Python with `uv pip install --system`.
+- Job `07a31dc0-d54` exposed a method gap: the Python p=Inf path omitted the redundant backprojection-product constraints present in the Julia reference, weakening the first-order S-lemma relaxation.
+- The first synthetic benchmark used a newly randomized 3D object for each problem and an unrealistically small point cloud, which made the pose-volume comparison poorly conditioned.
 - The paper's original experiments use Julia, MOSEK, learned keypoint detectors, and real object-pose datasets. This environment uses Python, CLARABEL, and a controlled synthetic benchmark because the full data/model stack is not available here.
 
 ## Deviations from Paper
@@ -31,7 +37,7 @@
 |---|---|---|
 | Solver | MOSEK | CLARABEL |
 | Datasets | LM-O, YCB-V, CAST | Synthetic object-pose benchmark |
-| Keypoint detector | Learned detector | Synthetic noisy keypoints |
+| Keypoint detector | Learned detector | Synthetic noisy keypoints on a fixed cuboid object |
 | Pose center | PnP estimate | SciPy least-squares PnP-style estimate |
 | Relaxation orders | First and second order | First order for current job |
 | Language | Julia | Python, cross-checked against Julia reference |

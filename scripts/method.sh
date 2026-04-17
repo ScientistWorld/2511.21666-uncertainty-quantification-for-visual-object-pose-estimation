@@ -11,6 +11,7 @@ python3 method/run_synthetic.py \
   --num-keypoints "${NUM_KEYPOINTS:-8}" \
   --noise-std "${NOISE_STD:-5.0}" \
   --center-noise-std "${CENTER_NOISE_STD:-0.05}" \
+  --object-scale "${OBJECT_SCALE:-0.12}" \
   --alpha "${ALPHA:-0.1}" \
   --n-calibration "${N_CALIBRATION:-200}" \
   --calibration-seed "${CALIBRATION_SEED:-1000}" \
