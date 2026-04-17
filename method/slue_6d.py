@@ -88,7 +88,7 @@ def qunit_constraint():
 # Pose uncertainty constraints (chirality + backprojection)
 # ============================================================
 
-def uncertaintyset_linf_R(y, r, b, K, include_backprojection_products=True):
+def uncertaintyset_linf_R(y, r, b, K, include_backprojection_products=False):
     """
     Generate pose uncertainty set constraints in rotation-matrix form.
 
@@ -97,10 +97,12 @@ def uncertaintyset_linf_R(y, r, b, K, include_backprojection_products=True):
         r: infinity-norm radii [N]
         b: 3D canonical keypoints [3 x N]
         K: camera calibration matrix [3 x 3]
-        include_backprojection_products: mirror the Julia p=Inf path by
+        include_backprojection_products: optionally mirror the Julia p=Inf path by
             adding redundant pairwise products of backprojection half-spaces.
             These tighten the first-order S-lemma relaxation while preserving
-            the same feasible pose set.
+            the same feasible pose set. The default is off because CLARABEL can
+            become numerically unbounded on this enlarged constraint set; the
+            base first-order S-lemma is the stable default in this environment.
 
     Returns:
         As: list of (13,13) matrices for inequality constraints
@@ -339,9 +341,24 @@ def bounding_ellipse_R(center, As, Bs=None, tbound=100.0, silent=True):
     return H_val, status
 
 
-def bounding_ellipse_R_wrapper(center, y, r, b, K, tbound=100.0, silent=True):
+def bounding_ellipse_R_wrapper(
+    center,
+    y,
+    r,
+    b,
+    K,
+    tbound=100.0,
+    silent=True,
+    include_backprojection_products=False,
+):
     """Convenience wrapper: build constraints from problem data and solve."""
-    As = uncertaintyset_linf_R(y, r, b, K)
+    As = uncertaintyset_linf_R(
+        y,
+        r,
+        b,
+        K,
+        include_backprojection_products=include_backprojection_products,
+    )
     Bs = SO3_constraints()
     return bounding_ellipse_R(center, As, Bs, tbound, silent)
 

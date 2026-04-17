@@ -31,6 +31,7 @@ The paper's contribution is specifically the S-Lemma formulation for minimum-vol
 - The solver (MOSEK vs SCS vs CLARABEL): numerical stability may affect solution quality
 - The ellipsoid representation (rotation matrix vs quaternion): same mathematics, different parameterization
 - Post-processing: projecting joint ellipsoid to translation/rotation marginals
+- The optional p=Inf backprojection-product lift: it is part of the reference implementation but disabled by default here because CLARABEL failed on the enlarged SDP.
 
 ## Compliance Checklist
 - [ ] Pose estimator is PnP-based, not a learned model

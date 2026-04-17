@@ -34,6 +34,7 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--eval-seed", type=int, default=2000)
     parser.add_argument("--tbound", type=float, default=4.0)
     parser.add_argument("--method-name", default="slue_rm_order1")
+    parser.add_argument("--backprojection-products", action="store_true")
     return parser.parse_args()
 
 
@@ -49,6 +50,7 @@ def metadata(args: argparse.Namespace) -> dict:
         "calibration_seed": args.calibration_seed,
         "eval_seed": args.eval_seed,
         "tbound": args.tbound,
+        "backprojection_products": bool(args.backprojection_products),
     }
 
 
@@ -93,6 +95,7 @@ def main() -> None:
                 problem["K"],
                 tbound=args.tbound,
                 silent=True,
+                include_backprojection_products=args.backprojection_products,
             )
         except Exception as exc:
             H, status = None, f"error:{type(exc).__name__}:{exc}"

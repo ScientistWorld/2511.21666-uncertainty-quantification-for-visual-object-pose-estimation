@@ -33,6 +33,7 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--eval-seed", type=int, default=2000)
     parser.add_argument("--tbound", type=float, default=4.0)
     parser.add_argument("--method-name", default="spherical_baseline")
+    parser.add_argument("--backprojection-products", action="store_true")
     return parser.parse_args()
 
 
@@ -40,12 +41,21 @@ def stack_pose(R: np.ndarray, t: np.ndarray) -> np.ndarray:
     return np.concatenate([R.flatten(order="F"), t])
 
 
-def solve_spherical(problem: dict, tbound: float, silent: bool = True) -> tuple[float | None, str]:
+def solve_spherical(
+    problem: dict,
+    tbound: float,
+    silent: bool = True,
+    include_backprojection_products: bool = False,
+) -> tuple[float | None, str]:
     """Optimize H = lambda I under the same first-order S-lemma constraints."""
     import cvxpy as cp
 
     As = pose_constraints.uncertaintyset_linf_R(
-        problem["y_homog"], problem["r"], problem["b"], problem["K"]
+        problem["y_homog"],
+        problem["r"],
+        problem["b"],
+        problem["K"],
+        include_backprojection_products=include_backprojection_products,
     )
     As = list(As) + [pose_constraints.translation_bound(tbound)]
     Bs = pose_constraints.so3_constraints()
@@ -89,6 +99,7 @@ def metadata(args: argparse.Namespace) -> dict:
         "calibration_seed": args.calibration_seed,
         "eval_seed": args.eval_seed,
         "tbound": args.tbound,
+        "backprojection_products": bool(args.backprojection_products),
     }
 
 
@@ -125,7 +136,12 @@ def main() -> None:
     for idx, problem in enumerate(problems, start=1):
         t0 = time.perf_counter()
         try:
-            lam, status = solve_spherical(problem, args.tbound, silent=True)
+            lam, status = solve_spherical(
+                problem,
+                args.tbound,
+                silent=True,
+                include_backprojection_products=args.backprojection_products,
+            )
         except Exception as exc:
             lam, status = None, f"error:{type(exc).__name__}:{exc}"
         elapsed = time.perf_counter() - t0

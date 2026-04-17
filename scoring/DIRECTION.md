@@ -16,6 +16,7 @@ The scientist must work within this S-Lemma / SOS relaxation framework.
 The scientist may work on improving:
 - **Relaxation tightness**: Higher-order SOS relaxations (kappa > 0), different constraint formulations, or tighter S-Lemma relaxations
 - **Numerical stability**: Better solvers, preprocessing, or regularizations that improve SDP solution quality
+- **p=Inf product lift**: Making the redundant backprojection-product constraints stable with an open-source solver
 - **Ellipsoid representation**: Quaternion vs. rotation matrix parameterization, alternative marginalization schemes
 - **Runtime**: Faster SDP formulations, chordal decomposition, sparse SOS hierarchies
 - **Coverage guarantees**: Improving the empirical coverage rate closer to the theoretical 1-alpha bound

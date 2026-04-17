@@ -20,3 +20,8 @@
 - Results did not support `core_claim`: SLUE covered all 12 poses, but its translation marginal was looser than the spherical baseline and rotation volume saturated.
 - Fixed the p=Inf first-order SLUE implementation by adding the Julia reference's redundant backprojection-product constraints.
 - Replaced per-problem random tiny object points with fixed cuboid keypoints to match the fixed-object pose-estimation setting.
+
+### [2026-04-17 01:24] - method_runs
+- Job `ff43d442-869` completed but did not improve the milestone: CLARABEL failed or returned unbounded on most full product-lifted p=Inf instances.
+- Kept the product-lifted constraint path as an opt-in implementation detail and disabled it by default for the reusable CLARABEL benchmark.
+- Submitting the fixed-object benchmark again with the stable base first-order S-lemma constraints.

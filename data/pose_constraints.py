@@ -52,7 +52,7 @@ def uncertaintyset_linf_R(
     radii: np.ndarray,
     b: np.ndarray,
     K: np.ndarray,
-    include_backprojection_products: bool = True,
+    include_backprojection_products: bool = False,
 ) -> list[np.ndarray]:
     """Build chirality and infinity-norm backprojection inequalities.
 
@@ -61,6 +61,8 @@ def uncertaintyset_linf_R(
     infinity-norm bounds, the reference implementation also appends pairwise
     products of the backprojection half-space constraints before applying the
     first-order S-lemma; those products are redundant but tighten the relaxation.
+    They are optional here because the open-source CLARABEL solver can become
+    numerically unbounded on the enlarged constraint set.
     """
     n = 12
     m = n + 1

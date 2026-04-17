@@ -1,5 +1,5 @@
 action: submit
 gpus: 0
-test: false
+test: true
 milestone: method_runs
-notes: "Run corrected first-order SLUE with p=Inf backprojection-product constraints and fixed cuboid synthetic benchmark; compare against spherical baseline for core_claim."
+notes: "Run fixed-object synthetic benchmark with stable base first-order p=Inf SLUE constraints, product lift disabled by default, and compare against spherical baseline for core_claim."

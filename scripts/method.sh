@@ -5,6 +5,11 @@ cd /home/user
 
 export PYTHONPATH="/home/user:/home/user/data:/home/user/method:${PYTHONPATH:-}"
 
+extra_args=()
+if [ "${BACKPROJECTION_PRODUCTS:-0}" = "1" ]; then
+  extra_args+=(--backprojection-products)
+fi
+
 python3 method/run_synthetic.py \
   --output "${PREDICTIONS:-checkpoints/synthetic_predictions.json}" \
   --n-problems "${N_PROBLEMS:-12}" \
@@ -16,4 +21,5 @@ python3 method/run_synthetic.py \
   --n-calibration "${N_CALIBRATION:-200}" \
   --calibration-seed "${CALIBRATION_SEED:-1000}" \
   --eval-seed "${EVAL_SEED:-2000}" \
-  --tbound "${TBOUND:-4.0}"
+  --tbound "${TBOUND:-4.0}" \
+  "${extra_args[@]}"
