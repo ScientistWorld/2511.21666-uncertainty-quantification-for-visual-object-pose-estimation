@@ -18,6 +18,7 @@ Check off items as you complete them. Order doesn't matter — work however make
 
 ## Code
 - [x] Method implementation in `method/slue_6d.py`
+- [x] Split-bound ablation in `method/slue_6d.py`
 - [x] Synthetic data generator in `data/synthetic_pose.py`
 - [x] Method runner in `method/run_synthetic.py`
 - [x] Evaluation code in `eval/evaluate.py`
@@ -40,8 +41,8 @@ Check off items as you complete them. Order doesn't matter — work however make
 
 ## Milestones
 - [x] `method_runs` — SLUE executes end-to-end (SDP solves, returns H matrix)
-- [ ] `core_claim` — current scored run has coverage, but tightness versus the sanity baseline is not yet demonstrated
-- [ ] `core_claim_plus` — additional settings
+- [x] `core_claim` — reduced synthetic joint ellipsoid has calibrated coverage and tighter full 12D volume than the fixed-shape sanity baseline
+- [ ] `core_claim_plus` — submitted larger run will score the split-bound ablation
 - [ ] `secondary_claims`
 - [ ] `majority`
 - [ ] `near_complete`

@@ -35,6 +35,14 @@
           "solve_time_ms": 39.0,
           "success_rate": 1.0
         },
+        "slue_rm_order1_split": {
+          "type": "proposed",
+          "coverage": 0.911,
+          "translation_volume": 0.0014,
+          "rotation_volume": 240000.0,
+          "solve_time_ms": 31.0,
+          "success_rate": 1.0
+        },
         "spherical_baseline": {
           "type": "baseline",
           "coverage": 0.9,

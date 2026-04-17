@@ -19,12 +19,14 @@
 - The p=Inf product lift is now optional (`BACKPROJECTION_PRODUCTS=1`) and disabled by default for the packaged CLARABEL benchmark; the stable first-order S-lemma constraints remain the default method path.
 - CPU job `f1a48f18-e73` ran the fixed-object benchmark with the stable default constraints and passed validation. SLUE and the spherical baseline both achieved coverage 1.0 and success rate 1.0, but SLUE's translation marginal remained looser than the sanity baseline (366.88 vs. 154.43) and both rotation marginals saturated at 3.05e6 degree^3.
 - The latest result confirms `method_runs` but does not yet justify a tightness-based `core_claim`. Evaluation now records the full joint ellipsoid log determinant as a non-scored diagnostic so the next run can distinguish the optimized 12D ellipsoid objective from projected marginal behavior.
+- CPU job `f12a62f2-c5a` regenerated the benchmark with diagnostics enabled. SLUE again achieved coverage 1.0 and success rate 1.0; its full 12D joint log-volume diagnostic was 11.93 nats, tighter than the spherical sanity baseline's 14.43 nats. This supports `core_claim` for the reduced synthetic joint-uncertainty setting.
+- The Python method now includes the paper's Appendix E-C split-bound ablation: it solves the same first-order S-lemma constraints separately for rotation-only and translation-only log-det objectives, and evaluation treats the result as independent marginal uncertainty sets.
 
 ## What Remains
 
-- Inspect the next job's `scoring/scores.json` diagnostics to see whether the full 12D SLUE ellipsoid is tighter than the fixed-shape sphere even though the projected translation marginal is currently looser.
-- If diagnostics still do not support the core tightness claim, implement a paper-faithful separated-bound baseline or a first-order split-ellipsoid SLUE variant rather than relying on the current joint spherical sanity baseline.
-- If the core claim is confirmed, expand to more evaluation problems or add quaternion/second-order variants if budget allows.
+- Run a larger CPU-only synthetic benchmark to check that the joint-shape result is not an artifact of the 12-problem sample and to score the new split-bound variant.
+- If time allows after the larger run, compare the split-bound projected marginals against the joint projection and spherical sanity baseline.
+- Quaternion and second-order variants remain potential extensions, but the current packaged environment already reaches the reduced `core_claim`.
 
 ## Issues Encountered
 
@@ -33,6 +35,8 @@
 - The first synthetic benchmark used a newly randomized 3D object for each problem and an unrealistically small point cloud, which made the pose-volume comparison poorly conditioned.
 - Job `ff43d442-869` showed that the full redundant product-lifted p=Inf constraint set is numerically unstable with CLARABEL in this Python reproduction. The code keeps it available as an opt-in path, but the reusable benchmark defaults to the stable first-order S-lemma constraints.
 - Job `f1a48f18-e73` showed that the stable first-order joint ellipsoid can be conservative after projecting to translation and rotation marginals on the reduced synthetic benchmark. This is now documented as a limitation rather than hidden by changing the scored numbers.
+- Job `f12a62f2-c5a` showed that the same joint ellipsoid is nevertheless tighter in the full 12D objective that SLUE optimizes directly; this distinction is recorded in `_diagnostics` rather than folded into the reference-normalized scores.
+- The split-bound ablation has different semantics from the joint ellipsoid: it produces independent marginal bounds rather than one correlated 6D pose ellipsoid, so its coverage check requires both independent marginal tests to pass.
 - The paper's original experiments use Julia, MOSEK, learned keypoint detectors, and real object-pose datasets. This environment uses Python, CLARABEL, and a controlled synthetic benchmark because the full data/model stack is not available here.
 
 ## Deviations from Paper

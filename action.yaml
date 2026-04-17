@@ -1,5 +1,5 @@
 action: submit
 gpus: 0
 test: true
-milestone: method_runs
-notes: "Regenerate fixed-object synthetic SLUE and spherical-baseline scores with evaluator joint-shape diagnostics; use the output to decide whether to implement a separated-bound baseline or claim core coverage only."
+milestone: core_claim
+notes: "Run a larger 24-problem fixed-cuboid benchmark with both joint first-order SLUE and the Appendix E-C split-bound ablation enabled."

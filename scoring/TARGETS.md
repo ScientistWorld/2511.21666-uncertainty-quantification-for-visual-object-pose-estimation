@@ -12,3 +12,5 @@ Metrics:
 - `success_rate`: fraction of optimization problems that returned a usable uncertainty set. Higher is better.
 
 The benchmark also includes a fixed-shape spherical sanity baseline. Improvements should maintain calibrated coverage and reduce the scored marginal volumes. `scores.json` also records `_diagnostics.joint_log_det` and `_diagnostics.joint_log_volume_nats` for the full 12D ellipsoid objective; those diagnostics are excluded from `reference.json` because the paper reports marginal pose volumes rather than the raw joint determinant.
+
+`slue_rm_order1_split` is the paper's Appendix E-C split-bound ablation. It solves independent rotation and translation objectives with the same constraints. It is useful for agents that only need marginal pose bounds and for diagnosing whether poor projected marginals come from the joint objective or from the reduced synthetic setup.

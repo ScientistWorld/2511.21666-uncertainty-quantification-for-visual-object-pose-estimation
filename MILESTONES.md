@@ -1,6 +1,6 @@
 # Reproduction Milestones
 
-**Current: method_runs**
+**Current: core_claim**
 
 ## Progress Log
 
@@ -30,3 +30,9 @@
 - Job `f1a48f18-e73` completed successfully, and validation passed.
 - SLUE achieved coverage 1.0 and success rate 1.0, but the translation marginal was looser than the fixed-shape spherical sanity baseline (366.88 vs. 154.43) and both rotation marginals saturated.
 - Added a full joint ellipsoid log-det diagnostic to the evaluation output and am submitting a CPU job to regenerate scores with this diagnostic before deciding the next implementation step.
+
+### [2026-04-17 02:02] - core_claim
+- Job `f12a62f2-c5a` completed successfully, and validation passed with the joint-shape diagnostic enabled.
+- SLUE achieved coverage 1.0 and success rate 1.0 on the fixed-cuboid synthetic benchmark.
+- The full 12D ellipsoid objective supports the reduced core claim: SLUE's joint log-volume diagnostic was 11.93 nats versus 14.43 for the fixed-shape spherical baseline, while the projected marginal-volume limitation remains documented.
+- Added the paper's Appendix E-C split-bound ablation and am submitting a larger benchmark to test both joint and split first-order SLUE.

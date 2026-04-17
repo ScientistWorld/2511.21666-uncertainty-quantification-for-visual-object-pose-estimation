@@ -341,6 +341,94 @@ def bounding_ellipse_R(center, As, Bs=None, tbound=100.0, silent=True):
     return H_val, status
 
 
+def _bounding_ellipse_R_block(center, As, Bs=None, tbound=100.0, silent=True, block_indices=None):
+    """Solve the first-order S-lemma objective for one pose block only."""
+    if Bs is None:
+        Bs = []
+    if block_indices is None:
+        block_indices = list(range(12))
+    n = 12
+    m = n + 1
+
+    import cvxpy as cp
+
+    A_tbound = np.zeros((m, m))
+    for k in range(3):
+        A_tbound[10 + k, 10 + k] = 1.0
+    A_tbound[0, 0] = -tbound
+    As = list(As) + [A_tbound]
+
+    W0 = np.zeros((m, m))
+    W0[0, 0] = -1.0
+
+    W_coeffs = {}
+    for i in range(n):
+        for j in range(n):
+            Wij = np.zeros((m, m))
+            Wij[0, 0] = center[i] * center[j]
+            Wij[0, j + 1] = -center[i]
+            Wij[i + 1, 0] = -center[j]
+            Wij[i + 1, j + 1] = 1.0
+            W_coeffs[(i, j)] = Wij
+
+    d = len(block_indices)
+    H_block = cp.Variable((d, d), PSD=True)
+    lambdas = cp.Variable(len(As), nonneg=True)
+    etas = cp.Variable(len(Bs)) if Bs else None
+
+    W = W0.copy()
+    for local_i, global_i in enumerate(block_indices):
+        for local_j, global_j in enumerate(block_indices):
+            W = W + H_block[local_i, local_j] * W_coeffs[(global_i, global_j)]
+
+    M = -W
+    for k, A in enumerate(As):
+        M = M + lambdas[k] * np.array(A)
+    for k, B in enumerate(Bs):
+        M = M + etas[k] * np.array(B)
+
+    prob = cp.Problem(cp.Maximize(cp.log_det(H_block)), [M >> 0])
+    if silent:
+        prob.solve(solver="CLARABEL")
+    else:
+        prob.solve(solver="CLARABEL", verbose=True)
+
+    H_val = H_block.value
+    if H_val is not None:
+        H_val = np.array(H_val)
+    return H_val, prob.status
+
+
+def bounding_ellipse_R_separated(center, As, Bs=None, tbound=100.0, silent=True):
+    """
+    First-order split SLUE ablation from Appendix E-C.
+
+    It solves the same S-lemma relaxation twice: once with a rotation-only
+    objective log det(H_r), and once with a translation-only objective
+    log det(H_t). The result is not a joint pose ellipsoid; it is a pair of
+    independent marginal ellipsoids.
+    """
+    if Bs is None:
+        Bs = []
+    H_r, status_r = _bounding_ellipse_R_block(
+        center,
+        As,
+        Bs,
+        tbound=tbound,
+        silent=silent,
+        block_indices=list(range(9)),
+    )
+    H_t, status_t = _bounding_ellipse_R_block(
+        center,
+        As,
+        Bs,
+        tbound=tbound,
+        silent=silent,
+        block_indices=list(range(9, 12)),
+    )
+    return H_r, H_t, status_r, status_t
+
+
 def bounding_ellipse_R_wrapper(
     center,
     y,
@@ -361,6 +449,28 @@ def bounding_ellipse_R_wrapper(
     )
     Bs = SO3_constraints()
     return bounding_ellipse_R(center, As, Bs, tbound, silent)
+
+
+def bounding_ellipse_R_separated_wrapper(
+    center,
+    y,
+    r,
+    b,
+    K,
+    tbound=100.0,
+    silent=True,
+    include_backprojection_products=False,
+):
+    """Convenience wrapper for the split first-order SLUE ablation."""
+    As = uncertaintyset_linf_R(
+        y,
+        r,
+        b,
+        K,
+        include_backprojection_products=include_backprojection_products,
+    )
+    Bs = SO3_constraints()
+    return bounding_ellipse_R_separated(center, As, Bs, tbound, silent)
 
 
 def bounding_ellipse_q(center, As, Bs=None, tbound=100.0, silent=True):

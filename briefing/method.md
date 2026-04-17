@@ -28,6 +28,7 @@ This becomes a **semidefinite program (SDP)** with:
 5. **Marginalize**: Project the joint ellipsoid to translation and rotation marginals
 
 ## Extensions
+- **Split first-order bounds**: Solve the same S-lemma relaxation twice, once for a rotation-only log det(H_r) objective and once for a translation-only log det(H_t) objective, matching the paper's Appendix E-C ablation.
 - **Second-order (κ=2)**: Use sum-of-squares (SOS) hierarchy with polynomial multipliers for tighter bounds
 - **Quaternion form**: Reduce variables from 12 to 7 by representing rotation as a unit quaternion
 

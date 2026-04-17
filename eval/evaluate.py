@@ -53,13 +53,15 @@ def translation_ellipsoid_volume(H: np.ndarray) -> float:
     return float((4.0 * math.pi / 3.0) / math.sqrt(det))
 
 
-def rotation_ellipsoid_volume(H: np.ndarray, R_center: np.ndarray) -> float:
-    """Rotation marginal volume following the paper's Eq. 17-18 mapping."""
-    P_r = np.zeros((9, 12))
-    P_r[:, :9] = np.eye(9)
-    H_inv = np.linalg.pinv(H)
-    H_r = np.linalg.pinv(P_r @ H_inv @ P_r.T)
+def translation_block_volume(H_t: np.ndarray) -> float:
+    det = float(np.linalg.det(0.5 * (H_t + H_t.T)))
+    if not np.isfinite(det) or det <= 0:
+        return LARGE_VOLUME
+    return float((4.0 * math.pi / 3.0) / math.sqrt(det))
 
+
+def rotation_block_volume(H_r: np.ndarray, R_center: np.ndarray) -> float:
+    """Rotation block volume following the paper's Eq. 17-18 mapping."""
     transform = np.kron(R_center.T, np.eye(3))
     H_centered = transform.T @ H_r @ transform
     H_centered_inv = np.linalg.pinv(H_centered)
@@ -80,6 +82,15 @@ def rotation_ellipsoid_volume(H: np.ndarray, R_center: np.ndarray) -> float:
     if not np.all(np.isfinite(axes_deg)):
         return LARGE_VOLUME
     return float((4.0 * math.pi / 3.0) * np.prod(axes_deg))
+
+
+def rotation_ellipsoid_volume(H: np.ndarray, R_center: np.ndarray) -> float:
+    """Rotation marginal volume following the paper's Eq. 17-18 mapping."""
+    P_r = np.zeros((9, 12))
+    P_r[:, :9] = np.eye(9)
+    H_inv = np.linalg.pinv(H)
+    H_r = np.linalg.pinv(P_r @ H_inv @ P_r.T)
+    return rotation_block_volume(H_r, R_center)
 
 
 def sphere_translation_volume(lam: float) -> float:
@@ -157,6 +168,39 @@ def evaluate_method(name: str, method: dict, problems: list[dict]) -> tuple[dict
             trans_vols.append(sphere_translation_volume(lam))
             rot_vols.append(sphere_rotation_volume(lam, problem["R_center"]))
             joint_log_dets.append(12.0 * math.log(lam))
+    elif representation == "separated_ellipsoid":
+        rot_statuses = [str(s) for s in method.get("rotation_statuses", [])]
+        trans_statuses = [str(s) for s in method.get("translation_statuses", [])]
+        h_rots = method.get("H_rotation", [])
+        h_trans = method.get("H_translation", [])
+        for idx, problem in enumerate(problems):
+            status_r = rot_statuses[idx] if idx < len(rot_statuses) else "missing"
+            status_t = trans_statuses[idx] if idx < len(trans_statuses) else "missing"
+            H_r_raw = h_rots[idx] if idx < len(h_rots) else None
+            H_t_raw = h_trans[idx] if idx < len(h_trans) else None
+            if (
+                status_r not in OPTIMAL_STATUSES
+                or status_t not in OPTIMAL_STATUSES
+                or H_r_raw is None
+                or H_t_raw is None
+            ):
+                coverage_flags.append(False)
+                trans_vols.append(LARGE_VOLUME)
+                rot_vols.append(LARGE_VOLUME)
+                continue
+
+            H_r = 0.5 * (np.asarray(H_r_raw, dtype=float) + np.asarray(H_r_raw, dtype=float).T)
+            H_t = 0.5 * (np.asarray(H_t_raw, dtype=float) + np.asarray(H_t_raw, dtype=float).T)
+            center = stack_pose(problem["R_center"], problem["t_center"])
+            truth = stack_pose(problem["R_gt"], problem["t_gt"])
+            delta = truth - center
+            rot_value = float(delta[:9] @ H_r @ delta[:9])
+            trans_value = float(delta[9:] @ H_t @ delta[9:])
+            successes += 1
+            coverage_flags.append(rot_value <= 1.0 + 1e-5 and trans_value <= 1.0 + 1e-5)
+            trans_vols.append(translation_block_volume(H_t))
+            rot_vols.append(rotation_block_volume(H_r, problem["R_center"]))
+            joint_log_dets.append(stabilized_logdet_psd(H_r) + stabilized_logdet_psd(H_t))
     else:
         raise ValueError(f"{name}: unsupported representation {representation!r}")
 

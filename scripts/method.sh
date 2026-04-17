@@ -9,6 +9,9 @@ extra_args=()
 if [ "${BACKPROJECTION_PRODUCTS:-0}" = "1" ]; then
   extra_args+=(--backprojection-products)
 fi
+if [ "${RUN_SPLIT:-0}" = "1" ]; then
+  extra_args+=(--run-split)
+fi
 
 python3 method/run_synthetic.py \
   --output "${PREDICTIONS:-checkpoints/synthetic_predictions.json}" \
