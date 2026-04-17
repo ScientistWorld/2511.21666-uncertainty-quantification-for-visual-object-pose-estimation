@@ -9,6 +9,7 @@
 - Evaluation is method-agnostic: `eval/evaluate.py` reads saved predictions, regenerates the benchmark from metadata, and writes `scoring/scores.json` without importing from `method/`.
 - The active fixed-shape sanity baseline is `baseline/run_spherical_synthetic.py`, which evaluates a spherical pose bound through the same scoring pipeline.
 - `scripts/run.sh` now runs two confidence settings, alpha=0.1 and alpha=0.4, so the reduced benchmark is not a single-setting smoke test.
+- `scripts/run.sh` regenerates the prediction JSON files before scoring, so the packaged job path no longer depends on pre-existing ignored checkpoint artifacts.
 
 ## Results Achieved
 
@@ -37,6 +38,7 @@ The second-order SOS projected translation marginal is worse than first order on
 - The evaluation remains separated from `method/` and validates successfully with `python3 validate.py --reference-only`.
 - The previous reference file mixed paper values with reduced synthetic anchors too loosely. It now keeps only paper-reported LM-O coverage/runtime values as reference numbers; synthetic-only compactness diagnostics are scored without paper reference values.
 - Job `ae23e507-e6d` regenerated `scores.json` with both alpha settings and passed `python3 validate.py --compare`.
+- The next submitted CPU test job is intended to validate that a clean `scripts/run.sh` call can regenerate alpha=0.1/0.4 predictions and all full/train/test score files from scratch.
 
 ## What Remains
 

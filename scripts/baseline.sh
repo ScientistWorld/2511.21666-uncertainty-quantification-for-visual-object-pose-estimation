@@ -23,4 +23,5 @@ python3 baseline/run_spherical_synthetic.py \
   --calibration-seed "${CALIBRATION_SEED:-1000}" \
   --eval-seed "${EVAL_SEED:-2000}" \
   --tbound "${TBOUND:-4.0}" \
+  --method-name "${METHOD_NAME:-spherical_baseline}" \
   "${extra_args[@]}"

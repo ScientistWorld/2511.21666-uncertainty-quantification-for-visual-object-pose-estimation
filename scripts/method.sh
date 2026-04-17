@@ -13,6 +13,9 @@ fi
 if [ "${RUN_SPLIT:-0}" = "1" ]; then
   extra_args+=(--run-split)
 fi
+if [ "${RUN_SOS2:-0}" = "1" ]; then
+  extra_args+=(--run-sos2)
+fi
 
 python3 method/run_synthetic.py \
   --output "${PREDICTIONS:-checkpoints/synthetic_predictions.json}" \
@@ -26,4 +29,6 @@ python3 method/run_synthetic.py \
   --calibration-seed "${CALIBRATION_SEED:-1000}" \
   --eval-seed "${EVAL_SEED:-2000}" \
   --tbound "${TBOUND:-4.0}" \
+  --method-name "${METHOD_NAME:-slue_rm_order1}" \
+  --split-method-name "${SPLIT_METHOD_NAME:-slue_rm_order1_split}" \
   "${extra_args[@]}"

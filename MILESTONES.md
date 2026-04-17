@@ -31,5 +31,10 @@
 - The second-order SOS relaxation improved the direct joint log-volume objective on the alpha=0.1 reduced benchmark, and the split-bound ablation reduced the translation marginal, reproducing secondary claims on the synthetic substitute.
 - Tightened `scoring/reference.json` so paper reference values are only paper-reported LM-O coverage/runtime numbers; synthetic-only compactness diagnostics remain in `scores.json`.
 
+### [2026-04-17 05:00] - secondary_claims
+- Updated the packaged run path to regenerate ignored prediction artifacts before scoring.
+- Added `RUN_SOS2`, `METHOD_NAME`, and `SPLIT_METHOD_NAME` controls to `scripts/method.sh` so the second-order SLUE path is runnable through the standard script interface.
+- Preparing a CPU test submission to verify the full reduced reproduction starts from no checkpoint JSON files and writes full, train, and held-out score files.
+
 ## Stop Justification
 - Completed at milestone `secondary_claims`.
