@@ -10,11 +10,12 @@ Check off items as you complete them. Order doesn't matter — work however make
 
 ## Scoring
 - [x] `scoring/reference.json` — alpha-specific reduced benchmark entries with paper-reported LM-O coverage/runtime values only
-- [x] Workspace validated via `python validate.py --reference-only`
+- [x] Workspace validated via `python validate.py --compare`
 - [x] `scoring/scores.json` — SOS2 hierarchy results included (joint vol 5.55 vs 11.93 nats)
 - [x] `scoring/TARGETS.md` — updated for alpha sweep and relaxation hierarchy
 - [x] `scoring/CONSTRAINTS.md` — updated for SOS2
 - [x] `scoring/DIRECTION.md` — updated for SOS2
+- [x] `VERIFICATION.md` — final quality-check report
 
 ## Code
 - [x] Method implementation in `method/slue_6d.py` (first-order rotation matrix)

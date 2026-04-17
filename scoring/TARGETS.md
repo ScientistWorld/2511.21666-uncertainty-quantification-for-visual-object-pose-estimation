@@ -14,6 +14,8 @@ Additional reduced-benchmark diagnostics in `scores.json`:
 - `rotation_volume`: volume of the rotation marginal in degree-cubed units. Lower is better, though the current reduced setup often saturates at the 90-degree cap.
 - `success_rate`: fraction of optimization problems that returned a usable uncertainty set. Higher is better.
 
+Scoring priority: coverage and success rate are validity requirements and receive the largest coefficients. Compactness and runtime are rewarded only after those requirements are maintained, which prevents trivial tiny bounds or failed solves from scoring well.
+
 ## synthetic_pose_uncertainty_alpha04
 
 This second reduced benchmark checks the same pipeline at alpha=0.4. It is included to test whether the implemented method and evaluation behave consistently across a different confidence level.
@@ -21,4 +23,4 @@ This second reduced benchmark checks the same pipeline at alpha=0.4. It is inclu
 Paper-reported reference metric:
 - `coverage`: the paper reports 0.458 for first-order SLUE on LM-O at alpha=0.4.
 
-The reduced benchmark writes only the first-order SLUE alpha=0.4 score into `scores.json` because that is the paper-comparable method for this setting. The generated prediction file also contains split and baseline outputs for inspection, but they are not part of the formal alpha=0.4 score because the paper does not report corresponding alpha=0.4 split or fixed-shape baseline values.
+The reduced benchmark writes only the main alpha=0.4 candidate output into `scores.json` because that is the paper-comparable result for this setting. The generated prediction file may contain additional outputs for inspection, but they are not part of the formal alpha=0.4 score because the paper does not report corresponding alpha=0.4 comparison values.

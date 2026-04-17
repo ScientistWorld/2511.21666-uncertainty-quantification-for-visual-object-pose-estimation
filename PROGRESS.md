@@ -40,6 +40,7 @@ The second-order SOS projected translation marginal is worse than first order on
 - Job `ae23e507-e6d` regenerated `scores.json` with both alpha settings and passed `python3 validate.py --compare`.
 - The upstream author repository and paper-specific `data.zip` bundle were located. A header check on 2026-04-17 returned HTTP 200 for the Googleusercontent download URL with filename `data.zip` and a 3.45 GB content length, but the current reduced Python reproduction does not consume those Julia-format assets.
 - The login-node Python environment does not include NumPy, so script-level execution must be verified through the packaged container/job path rather than by running the benchmark locally.
+- Final verification corrected the scoring rubric so `coverage` is the primary metric for both experiments. Coverage and success rate now dominate the coefficients, with compactness and runtime rewarded only after valid bounds are maintained.
 - The next submitted CPU test job is intended to validate that a clean `scripts/run.sh` call can regenerate alpha=0.1/0.4 predictions and all full/train/test score files from scratch.
 
 ## What Remains

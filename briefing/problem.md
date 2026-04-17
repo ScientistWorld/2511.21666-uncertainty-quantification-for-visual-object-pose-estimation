@@ -21,4 +21,4 @@ A prediction file containing, for each test problem, a pose-uncertainty bound ce
 1. Generate synthetic pose estimation problems with known ground truth
 2. Apply a candidate method to compute pose-uncertainty bounds
 3. Measure coverage and volume metrics
-4. Compare against baselines (e.g., spherical bounds)
+4. Compare against saved baseline outputs and prior reproduced scores

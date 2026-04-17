@@ -3,31 +3,37 @@
     "synthetic_pose_uncertainty_alpha01": {
       "description": "Reduced synthetic analogue of the paper's alpha=0.1 setting. Paper-reported values are included only where the original paper gives directly comparable LM-O coverage or runtime numbers; volume metrics are scored as reduced-benchmark diagnostics and therefore have no paper reference values here.",
       "weight": 0.65,
-      "primary_metric": "solve_time_ms",
+      "primary_metric": "coverage",
       "metrics": {
         "coverage": {
           "higher_is_better": true,
-          "coefficient": 0.3
+          "coefficient": 2.0,
+          "description": "Fraction of poses contained in the predicted uncertainty bound. This is the main validity metric and should not be sacrificed for compactness."
         },
         "translation_volume": {
           "higher_is_better": false,
-          "coefficient": -0.5
+          "coefficient": -0.25,
+          "description": "Volume of the translation marginal. Lower values are better once coverage remains adequate."
         },
         "rotation_volume": {
           "higher_is_better": false,
-          "coefficient": -0.02
+          "coefficient": -0.02,
+          "description": "Volume of the rotation marginal in degree-cubed units. It is lightly weighted because the current reduced benchmark often saturates this metric."
         },
         "solve_time_ms": {
           "higher_is_better": false,
-          "coefficient": -0.2
+          "coefficient": -0.10,
+          "description": "Average solve time per problem in milliseconds. Runtime matters, but not enough to justify invalid uncertainty bounds."
         },
         "success_rate": {
           "higher_is_better": true,
-          "coefficient": 0.3
+          "coefficient": 1.0,
+          "description": "Fraction of cases that return a usable finite uncertainty bound."
         },
         "joint_log_volume_nats": {
           "higher_is_better": false,
-          "coefficient": -0.6
+          "coefficient": -0.25,
+          "description": "Log-volume diagnostic for the full returned shape. Lower values indicate tighter joint bounds, subject to maintaining coverage."
         }
       },
       "results": {
@@ -37,11 +43,11 @@
           "solve_time_ms": 39.0
         },
         "slue_rm_order1_split": {
-          "type": "proposed",
+          "type": "baseline",
           "solve_time_ms": 31.0
         },
         "slue_quat_order2": {
-          "type": "proposed",
+          "type": "baseline",
           "solve_time_ms": 548.0
         },
         "spherical_baseline": {
@@ -57,27 +63,33 @@
       "metrics": {
         "coverage": {
           "higher_is_better": true,
-          "coefficient": 0.3
+          "coefficient": 2.0,
+          "description": "Fraction of poses contained in the predicted uncertainty bound. This is the main validity metric and should not be sacrificed for compactness."
         },
         "translation_volume": {
           "higher_is_better": false,
-          "coefficient": -0.5
+          "coefficient": -0.25,
+          "description": "Volume of the translation marginal. Lower values are better once coverage remains adequate."
         },
         "rotation_volume": {
           "higher_is_better": false,
-          "coefficient": -0.02
+          "coefficient": -0.02,
+          "description": "Volume of the rotation marginal in degree-cubed units. It is lightly weighted because the current reduced benchmark often saturates this metric."
         },
         "solve_time_ms": {
           "higher_is_better": false,
-          "coefficient": -0.1
+          "coefficient": -0.05,
+          "description": "Average solve time per problem in milliseconds. Runtime matters, but not enough to justify invalid uncertainty bounds."
         },
         "success_rate": {
           "higher_is_better": true,
-          "coefficient": 0.3
+          "coefficient": 1.0,
+          "description": "Fraction of cases that return a usable finite uncertainty bound."
         },
         "joint_log_volume_nats": {
           "higher_is_better": false,
-          "coefficient": -0.6
+          "coefficient": -0.25,
+          "description": "Log-volume diagnostic for the full returned shape. Lower values indicate tighter joint bounds, subject to maintaining coverage."
         }
       },
       "results": {

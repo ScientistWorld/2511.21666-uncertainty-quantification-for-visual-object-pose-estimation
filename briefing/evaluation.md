@@ -7,13 +7,13 @@ The percentage of test poses where the ground truth `(R_gt, t_gt)` is inside the
 - Check the bound's containment predicate on the ground-truth pose
 - Coverage = count / N
 
-A valid uncertainty bound should achieve coverage ≥ the conformal confidence level (e.g., 90% for α=0.1).
+A valid uncertainty bound should achieve coverage close to the requested confidence level (e.g., about 90% for alpha=0.1).
 
 ## Secondary Metrics
 - **Translation ellipsoid volume**: (4π/3) / √det(H_t) where H_t is the translation marginal
 - **Rotation ellipsoid volume**: (4π/3) × θ₁ × θ₂ × θ₃ (in degrees), clipped to 90°
 - **Runtime**: milliseconds per frame
-- **Joint ellipsoid compactness**: negative half log det(H), written as `joint_log_volume_nats` in `scores.json`. It is useful for reduced-benchmark comparisons but is not normalized against paper values because the paper does not report it directly.
+- **Joint compactness**: a log-volume diagnostic written as `joint_log_volume_nats` in `scores.json`. It is useful for reduced-benchmark comparisons but is not normalized against paper values because the paper does not report it directly.
 
 ## Baseline Comparison
 Compare candidate methods against the saved reference methods in `scores.json`. The included reduced-benchmark baseline is a simple fixed-shape uncertainty bound; it is intended as a sanity check that the evaluator rewards compact bounds, not as a complete reproduction of every baseline in the paper.
@@ -24,11 +24,11 @@ Use synthetic pose estimation problems:
 - Standard camera intrinsics (K = [[600, 0, 320], [0, 600, 240], [0, 0, 1]])
 - Noise level: 5 pixels std dev
 - Confidence levels: alpha=0.1 and alpha=0.4 in the packaged run
-- Keypoint radii: split-conformal calibration on held-out synthetic examples
+- Keypoint radii: calibrated on held-out synthetic examples
 - Center pose: lightweight PnP least-squares estimate from noisy keypoints
 
 ## Success Criteria
 1. Coverage ≥ 85% on the alpha=0.1 synthetic benchmark
 2. Finite translation and rotation volumes from successful solver outputs
 3. Method runs without errors on synthetic test cases
-4. Volume comparisons and joint-shape diagnostics indicate whether the reduced benchmark also supports the paper's tightness claim
+4. Volume comparisons and joint-shape diagnostics indicate whether the reduced benchmark rewards tight uncertainty bounds after coverage is maintained

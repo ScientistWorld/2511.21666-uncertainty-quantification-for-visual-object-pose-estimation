@@ -41,5 +41,10 @@
 - Added explicit benchmark defaults to the packaged run output.
 - Submitting a CPU test clean run to validate the current end-to-end script path inside the container.
 
+### [2026-04-17 05:45] - secondary_claims
+- Completed final verification of folder structure, method/evaluation separation, train/test artifacts, and scoring files.
+- Corrected the alpha=0.1 primary metric from runtime to coverage and rebalanced coefficients so invalid tiny bounds cannot score well.
+- Confirmed `python3 validate.py --compare` passes after the scoring and documentation fixes.
+
 ## Stop Justification
 - If stopped at the current milestone, the remaining gap is real-data coverage: the reduced synthetic benchmark is packaged and verified, but LM-O/YCB-V/CAST author assets and paper baselines are not yet integrated into the Python reproduction.
