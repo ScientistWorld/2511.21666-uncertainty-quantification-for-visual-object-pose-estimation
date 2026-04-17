@@ -1,6 +1,7 @@
 # IMPORTANT: Once you set action to 'submit' or 'done', STOP immediately.
 # Do NOT sleep, poll, or wait for jobs. The system reads this file
 # only after your turn ends. Sleeping blocks the entire pipeline.
-action: done
-milestone: secondary_claims
-notes: "Job ae23e507-e6d completed the audited SLUE alpha sweep. The environment now reproduces the core reduced benchmark at alpha=0.1 and alpha=0.4, plus split-bound and SOS2 secondary behavior on the synthetic substitute; full paper datasets/baselines remain future work."
+action: submit
+gpus: 0
+test: true
+notes: "Run CPU-only train/test slice scoring from saved alpha01/alpha04 predictions; write scoring/scores_train.json and scoring/scores_test.json."
