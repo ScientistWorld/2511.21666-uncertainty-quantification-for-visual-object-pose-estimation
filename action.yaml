@@ -5,4 +5,4 @@ action: submit
 gpus: 0
 test: true
 milestone: core_claim
-notes: "CPU smoke test for revised SLUE synthetic scoring: first-order, split ablation, SOS2 append-only path, spherical baseline, evaluation, and validation."
+notes: "CPU test for audited SLUE reduced benchmark: regenerate alpha=0.1 scores, add alpha=0.4 run for possible core_claim_plus, append SOS2 without overwriting first-order timings, then validate."

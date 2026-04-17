@@ -19,5 +19,10 @@
 - The joint SLUE ellipsoid has lower full-dimensional log-volume than the spherical sanity baseline, while the split-bound ablation gives tighter translation bounds than the baseline.
 - Added a second-order quaternion SOS implementation. It runs end-to-end and improves the direct joint log-volume objective, but its projected marginal volumes are numerically noisy, so it is not counted as a higher milestone yet.
 
+### [2026-04-17 03:20] - core_claim
+- Audited the workspace and confirmed the method code implements SLUE's S-lemma/SOS computation rather than a surrogate.
+- Found and fixed a scoring issue where reduced synthetic targets were not clearly separated from paper-comparable reference values.
+- Extended the packaged run to include an alpha=0.4 reduced benchmark in addition to alpha=0.1; this is being submitted for validation before claiming `core_claim_plus`.
+
 ## Stop Justification
-- Not stopping. The next job is a CPU validation run to regenerate scores with the corrected scoring surface and confirm the packaged scripts still execute.
+- Not stopping. The next job is a CPU validation run to regenerate scores for alpha=0.1 and alpha=0.4 and confirm the packaged scripts still execute.

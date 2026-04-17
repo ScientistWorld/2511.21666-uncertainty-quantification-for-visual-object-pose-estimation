@@ -271,6 +271,12 @@ def parse_args() -> argparse.Namespace:
     parser = argparse.ArgumentParser()
     parser.add_argument("--predictions", default="checkpoints/synthetic_predictions.json")
     parser.add_argument("--output", default="scoring/scores.json")
+    parser.add_argument("--experiment-name", default="synthetic_pose_uncertainty_alpha01")
+    parser.add_argument(
+        "--append",
+        action="store_true",
+        help="Merge this experiment into an existing scores.json instead of replacing it.",
+    )
     return parser.parse_args()
 
 
@@ -301,35 +307,18 @@ def main() -> None:
         print(f"{name}: {results[name]}")
         print(f"{name} diagnostics: {diagnostics[name]}")
 
-    scores = {
-        "experiments": {
-            "synthetic_pose_uncertainty": {
-                "results": results,
-                "_diagnostics": diagnostics,
-            }
-        }
+    if args.append and out_path.exists():
+        with out_path.open() as f:
+            scores = json.load(f)
+        scores.setdefault("experiments", {})
+    else:
+        scores = {"experiments": {}}
+
+    scores["experiments"][args.experiment_name] = {
+        "results": results,
+        "_diagnostics": diagnostics,
     }
 
-    # Add relaxation_hierarchy experiment if both order1 and order2 exist
-    order1 = results.get("slue_rm_order1")
-    order2 = results.get("slue_quat_order2")
-    if order1 and order2:
-        scores["experiments"]["relaxation_hierarchy"] = {
-            "results": {
-                "slue_rm_order1": {
-                    "translation_volume": order1["translation_volume"],
-                    "rotation_volume": order1["rotation_volume"],
-                    "joint_log_volume_nats": diagnostics["slue_rm_order1"]["joint_log_volume_nats"],
-                    "solve_time_ms": order1["solve_time_ms"],
-                },
-                "slue_quat_order2": {
-                    "translation_volume": order2["translation_volume"],
-                    "rotation_volume": order2["rotation_volume"],
-                    "joint_log_volume_nats": diagnostics["slue_quat_order2"]["joint_log_volume_nats"],
-                    "solve_time_ms": order2["solve_time_ms"],
-                },
-            }
-        }
     out_path.parent.mkdir(parents=True, exist_ok=True)
     with out_path.open("w") as f:
         json.dump(scores, f, indent=2)

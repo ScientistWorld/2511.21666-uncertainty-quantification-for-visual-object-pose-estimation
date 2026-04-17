@@ -5,6 +5,14 @@ cd /home/user
 
 export PYTHONPATH="/home/user:/home/user/data:/home/user/eval:${PYTHONPATH:-}"
 
-python3 eval/evaluate.py \
+args=(
   --predictions "${PREDICTIONS:-checkpoints/synthetic_predictions.json}" \
-  --output "${SCORES:-scoring/scores.json}"
+  --output "${SCORES:-scoring/scores.json}" \
+  --experiment-name "${EXPERIMENT_NAME:-synthetic_pose_uncertainty_alpha01}"
+)
+
+if [ "${APPEND_SCORES:-0}" = "1" ]; then
+  args+=(--append)
+fi
+
+python3 eval/evaluate.py "${args[@]}"

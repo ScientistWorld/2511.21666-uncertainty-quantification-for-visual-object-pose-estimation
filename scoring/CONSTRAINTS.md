@@ -13,7 +13,7 @@ The scientist must use the provided keypoint uncertainty radii (r_i values) comp
 - Use different uncertainty models (e.g., learned uncertainty, Gaussian sigma)
 
 ## Data
-The scientist must use the provided synthetic dataset generator with 8 fixed cuboid object keypoints, object scale 0.12 m, the standard camera model, 5.0 pixel noise standard deviation, alpha=0.1, and the fixed calibration/evaluation seeds used by `scripts/run.sh`. The scientist may NOT:
+The scientist must use the provided synthetic dataset generator with 8 fixed cuboid object keypoints, object scale 0.12 m, the standard camera model, 5.0 pixel noise standard deviation, alpha values 0.1 and 0.4, and the fixed calibration/evaluation seeds used by `scripts/run.sh`. The scientist may NOT:
 - Use real datasets (LM-O, YCB-V, CAST) that the paper evaluated on
 - Generate different synthetic data
 

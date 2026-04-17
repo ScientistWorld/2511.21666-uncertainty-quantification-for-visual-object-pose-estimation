@@ -13,7 +13,7 @@ A valid uncertainty bound should achieve coverage ≥ the conformal confidence l
 - **Translation ellipsoid volume**: (4π/3) / √det(H_t) where H_t is the translation marginal
 - **Rotation ellipsoid volume**: (4π/3) × θ₁ × θ₂ × θ₃ (in degrees), clipped to 90°
 - **Runtime**: milliseconds per frame
-- **Joint ellipsoid diagnostic**: average log det(H), written under `_diagnostics` in `scores.json` and not used for reference-normalized scoring because the paper does not report it directly
+- **Joint ellipsoid compactness**: negative half log det(H), written as `joint_log_volume_nats` in `scores.json`. It is useful for reduced-benchmark comparisons but is not normalized against paper values because the paper does not report it directly.
 
 ## Baseline Comparison
 Compare SLUE against:
@@ -25,6 +25,7 @@ Use synthetic pose estimation problems:
 - 8 fixed keypoints on a cuboid object
 - Standard camera intrinsics (K = [[600, 0, 320], [0, 600, 240], [0, 0, 1]])
 - Noise level: 5 pixels std dev
+- Confidence levels: alpha=0.1 and alpha=0.4 in the packaged run
 - Keypoint radii: split-conformal calibration on held-out synthetic examples
 - Center pose: lightweight PnP least-squares estimate from noisy keypoints
 

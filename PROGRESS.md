@@ -8,6 +8,7 @@
 - Synthetic benchmark generation is in `data/synthetic_pose.py`. It uses held-out split-conformal calibration to produce per-keypoint radii and a PnP-style least-squares pose center.
 - Evaluation is method-agnostic: `eval/evaluate.py` reads saved predictions, regenerates the benchmark from metadata, and writes `scoring/scores.json` without importing from `method/`.
 - The active fixed-shape sanity baseline is `baseline/run_spherical_synthetic.py`, which evaluates a spherical pose bound through the same scoring pipeline.
+- `scripts/run.sh` now runs two confidence settings, alpha=0.1 and alpha=0.4, so the reduced benchmark is not a single-setting smoke test.
 
 ## Results Achieved
 
@@ -24,8 +25,16 @@ The result supports a conservative `core_claim` on the reduced benchmark: the ac
 
 The second-order SOS path improves the direct joint log-volume objective, but the projected translation marginal is worse than first order on this synthetic run. I therefore treat SOS2 as a working implementation and diagnostic, not as reproduced secondary evidence for the paper's hierarchy claim.
 
+## Current Audit Notes
+
+- The implementation is a real SLUE/S-lemma/SOS implementation, not a surrogate pose regressor.
+- The evaluation remains separated from `method/` and validates successfully with `python3 validate.py --reference-only`.
+- The previous reference file mixed paper values with reduced synthetic anchors too loosely. It has been rewritten to name the reduced alpha=0.1 and alpha=0.4 experiments explicitly and to document which values are paper-comparable versus synthetic sanity anchors.
+- The next submitted job will regenerate `scores.json` with both alpha settings. If alpha=0.4 runs successfully, the environment can be promoted to `core_claim_plus` because the actual method is evaluated on an additional confidence regime.
+
 ## What Remains
 
+- Regenerate scores with the new alpha sweep and update the milestone if alpha=0.4 validates.
 - Replace the synthetic benchmark with the paper's real LM-O, YCB-V, and CAST detector/keypoint outputs, or acquire compatible public pose/keypoint data.
 - Implement paper baselines RANSAG and GRCC instead of only the fixed-shape sanity baseline.
 - Improve SOS2 numerical stability so projected marginal volumes reproduce the paper's hierarchy trend.

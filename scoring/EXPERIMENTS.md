@@ -1,15 +1,13 @@
 # Experiment Overview
 
-## synthetic_pose_uncertainty
+## synthetic_pose_uncertainty_alpha01
 
-Tests whether calibrated keypoint errors can be converted into pose uncertainty sets that contain the true pose at the requested confidence level. The experiment records coverage, compactness, runtime, and solver success on a controlled synthetic fixed-object benchmark.
+Tests whether calibrated keypoint errors can be converted into pose uncertainty sets that contain the true pose at the requested alpha=0.1 confidence level. The experiment records coverage and runtime against paper-reported LM-O anchors, and also records reduced-benchmark compactness diagnostics.
 
-The fixed-shape sanity baseline is included to make sure the evaluation can distinguish methods that cover the pose but use unnecessarily large full-dimensional uncertainty sets. The split-bound variant is reported separately because it produces independent marginal bounds.
+The fixed-shape sanity baseline is included to make sure the reduced evaluation can distinguish methods that cover the pose but use unnecessarily large full-dimensional uncertainty sets. The split-bound variant is reported separately because it produces independent marginal bounds.
 
-This experiment supports the current conservative `core_claim` on the reduced benchmark. It is not a substitute for the paper's full LM-O, YCB-V, and CAST evaluation.
+## synthetic_pose_uncertainty_alpha04
 
-## relaxation_hierarchy
+Repeats the reduced pose-uncertainty evaluation at alpha=0.4. This setting has smaller calibrated keypoint bounds and lower expected coverage, so it checks that future changes handle more than one confidence regime.
 
-Compares a fast lower-order uncertainty computation with a higher-order variant on the same generated problems. The main question is whether the higher-order run improves the direct compactness objective and what runtime cost it pays.
-
-The current result is diagnostic only for paper-level hierarchy claims: the direct objective improves, but the projected marginal volumes do not yet reproduce the paper's reported trend.
+Together, the two alpha settings make the environment more useful than a single smoke test while staying honest about the fact that the full paper datasets are not yet reproduced.

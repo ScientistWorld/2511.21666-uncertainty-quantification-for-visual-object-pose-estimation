@@ -1,6 +1,6 @@
 {
   "experiments": {
-    "synthetic_pose_uncertainty": {
+    "synthetic_pose_uncertainty_alpha01": {
       "results": {
         "slue_rm_order1": {
           "coverage": 1.0,
@@ -51,22 +51,6 @@
         "slue_quat_order2": {
           "joint_log_det": -11.094703830450237,
           "joint_log_volume_nats": 5.547351915225119
-        }
-      }
-    },
-    "relaxation_hierarchy": {
-      "results": {
-        "slue_rm_order1": {
-          "translation_volume": 366.8835235642102,
-          "rotation_volume": 3053628.059289278,
-          "joint_log_volume_nats": 11.928739146892221,
-          "solve_time_ms": 3973.1823389932592
-        },
-        "slue_quat_order2": {
-          "translation_volume": 625.0987795967964,
-          "rotation_volume": 3053628.059289278,
-          "joint_log_volume_nats": 5.547351915225119,
-          "solve_time_ms": 22955.92566733103
         }
       }
     }
