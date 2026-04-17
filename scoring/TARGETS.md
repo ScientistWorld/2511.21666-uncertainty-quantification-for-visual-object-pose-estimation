@@ -2,7 +2,7 @@
 
 ## synthetic_pose_uncertainty
 
-This is the reduced benchmark for the paper's central claim: calibrated 2D keypoint uncertainty on a fixed synthetic cuboid object should produce a 6D pose uncertainty set that covers the true pose with high probability, while remaining as tight and computationally tractable as possible.
+This is the main benchmark for the paper's central claim: calibrated 2D keypoint uncertainty on a fixed synthetic cuboid object should produce a 6D pose uncertainty set that covers the true pose with high probability, while remaining as tight and computationally tractable as possible.
 
 Metrics:
 - `coverage`: fraction of evaluation poses contained in the predicted uncertainty set. Higher is better; the alpha=0.1 setting targets about 0.9.
@@ -11,6 +11,20 @@ Metrics:
 - `solve_time_ms`: average solver time per problem. Lower is better.
 - `success_rate`: fraction of optimization problems that returned a usable uncertainty set. Higher is better.
 
-The benchmark also includes a fixed-shape spherical sanity baseline. Improvements should maintain calibrated coverage and reduce the scored marginal volumes. `scores.json` also records `_diagnostics.joint_log_det` and `_diagnostics.joint_log_volume_nats` for the full 12D ellipsoid objective; those diagnostics are excluded from `reference.json` because the paper reports marginal pose volumes rather than the raw joint determinant.
+Methods tested:
+- `slue_rm_order1`: First-order S-lemma (rotation matrix, κ=1) — the paper's default fast method.
+- `slue_rm_order1_split`: Appendix E-C split-bound ablation — separate rotation/translation objectives.
+- `slue_quat_order2`: Second-order SOS relaxation (quaternion, κ=2) — tighter but ~10× slower.
+- `spherical_baseline`: Fixed-shape spherical bound — the baseline from prior work.
 
-`slue_rm_order1_split` is the paper's Appendix E-C split-bound ablation. It solves independent rotation and translation objectives with the same constraints. It is useful for agents that only need marginal pose bounds and for diagnosing whether poor projected marginals come from the joint objective or from the reduced synthetic setup.
+## relaxation_hierarchy
+
+This experiment validates the paper's key structural claim: the SOS relaxation hierarchy tightens monotonically with relaxation order. It directly compares first-order (κ=1, rotation matrix) vs second-order (κ=2, quaternion SOS) in terms of joint ellipsoid volume and marginal volumes.
+
+Metrics:
+- `translation_volume`: lower is better (primary).
+- `rotation_volume`: lower is better.
+- `joint_log_volume_nats`: negative half of log-det(H), the direct 12D/7D objective SLUE optimizes. Lower is better.
+- `solve_time_ms`: the computational cost of tighter bounds.
+
+The paper's Table V shows κ=2 is roughly 10× tighter in translation and 5× tighter in rotation than κ=1, at ~10× compute cost. Reproducing this tightening pattern is the primary target.
