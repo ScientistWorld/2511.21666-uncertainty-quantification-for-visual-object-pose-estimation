@@ -1,0 +1,76 @@
+{
+  "experiments": {
+    "synthetic_pose_uncertainty_alpha01": {
+      "results": {
+        "slue_rm_order1": {
+          "coverage": 1.0,
+          "translation_volume": 366.14247730788173,
+          "rotation_volume": 3053628.0592892785,
+          "solve_time_ms": 416.16603366370936,
+          "success_rate": 1.0,
+          "joint_log_volume_nats": 11.923817122432828
+        },
+        "slue_rm_order1_split": {
+          "coverage": 1.0,
+          "translation_volume": 47.82599695438785,
+          "rotation_volume": 3053628.0592892785,
+          "solve_time_ms": 87.59966233628802,
+          "success_rate": 1.0,
+          "joint_log_volume_nats": 8.82629551587777
+        },
+        "slue_quat_order2": {
+          "coverage": 1.0,
+          "translation_volume": 647.5859152903619,
+          "rotation_volume": 3053628.0592892785,
+          "solve_time_ms": 21858.13167715484,
+          "success_rate": 1.0,
+          "joint_log_volume_nats": 5.584070021244137
+        },
+        "spherical_baseline": {
+          "coverage": 1.0,
+          "translation_volume": 154.2567611860584,
+          "rotation_volume": 3053628.0592892785,
+          "solve_time_ms": 204.21480667816164,
+          "success_rate": 1.0,
+          "joint_log_volume_nats": 14.422612688183653
+        }
+      },
+      "_diagnostics": {
+        "slue_rm_order1": {
+          "joint_log_det": -23.847634244865656,
+          "joint_log_volume_nats": 11.923817122432828
+        },
+        "slue_rm_order1_split": {
+          "joint_log_det": -17.65259103175554,
+          "joint_log_volume_nats": 8.82629551587777
+        },
+        "slue_quat_order2": {
+          "joint_log_det": -11.168140042488274,
+          "joint_log_volume_nats": 5.584070021244137
+        },
+        "spherical_baseline": {
+          "joint_log_det": -28.845225376367306,
+          "joint_log_volume_nats": 14.422612688183653
+        }
+      }
+    },
+    "synthetic_pose_uncertainty_alpha04": {
+      "results": {
+        "slue_rm_order1": {
+          "coverage": 1.0,
+          "translation_volume": 366.21879442564256,
+          "rotation_volume": 3053628.0592892785,
+          "solve_time_ms": 403.0241778333827,
+          "success_rate": 1.0,
+          "joint_log_volume_nats": 11.923916264841012
+        }
+      },
+      "_diagnostics": {
+        "slue_rm_order1": {
+          "joint_log_det": -23.847832529682023,
+          "joint_log_volume_nats": 11.923916264841012
+        }
+      }
+    }
+  }
+}
