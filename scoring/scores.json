@@ -3,18 +3,18 @@
     "synthetic_pose_uncertainty": {
       "results": {
         "slue_rm_order1": {
-          "coverage": 0.0,
-          "translation_volume": 7.5e+29,
-          "rotation_volume": 7.5e+29,
-          "solve_time_ms": 2168.7344385039373,
-          "success_rate": 0.25
+          "coverage": 1.0,
+          "translation_volume": 366.8835235642102,
+          "rotation_volume": 3053628.059289278,
+          "solve_time_ms": 292.165391498808,
+          "success_rate": 1.0
         },
         "spherical_baseline": {
-          "coverage": 0.0,
-          "translation_volume": 1.0000000000000002e+30,
-          "rotation_volume": 1.0000000000000002e+30,
-          "solve_time_ms": 1731.2799621577142,
-          "success_rate": 0.0
+          "coverage": 1.0,
+          "translation_volume": 154.42652545183338,
+          "rotation_volume": 3053628.059289278,
+          "solve_time_ms": 105.57867108339754,
+          "success_rate": 1.0
         }
       }
     }
