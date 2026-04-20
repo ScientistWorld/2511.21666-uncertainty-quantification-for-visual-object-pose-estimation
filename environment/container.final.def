@@ -13,15 +13,20 @@ From: ubuntu:22.04
     rm -rf /var/lib/apt/lists/*
 
 
-    # --- Frozen environment (6 packages) ---
-    # Sources: 0 both, 6 overlay-only, 0 setup-only
+    # --- Frozen environment (11 packages) ---
+    # Sources: 1 both, 5 overlay-only, 5 setup-only
     pip install --break-system-packages uv 2>/dev/null || pip install uv 2>/dev/null || true
     export UV_SYSTEM_PYTHON=1 UV_BREAK_SYSTEM_PACKAGES=1
     uv pip install --system \
-        'cffi==2.0.0' \  # overlay
-        'clarabel==0.11.1' \  # overlay
-        'jinja2==3.1.6' \  # overlay
-        'joblib==1.5.3' \  # overlay
-        'markupsafe==3.0.3' \  # overlay
-        'pycparser==3.0'  # overlay
+        'cffi==2.0.0' \
+        'clarabel==0.11.1' \
+        'cvxpy' \
+        'ecos' \
+        'jinja2==3.1.6' \
+        'joblib==1.5.3' \
+        'markupsafe==3.0.3' \
+        'numpy' \
+        'pycparser==3.0' \
+        'scipy' \
+        'scs'
 
