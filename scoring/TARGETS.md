@@ -24,3 +24,11 @@ Paper-reported reference metric:
 - `coverage`: the paper reports 0.458 for first-order SLUE on LM-O at alpha=0.4.
 
 The reduced benchmark writes only the main alpha=0.4 candidate output into `scores.json` because that is the paper-comparable result for this setting. The generated prediction file may contain additional outputs for inspection, but they are not part of the formal alpha=0.4 score because the paper does not report corresponding alpha=0.4 comparison values.
+
+## synthetic_pose_uncertainty_alpha01_hidden
+
+Held-out test slice (indices [3, 5, 7, 8, 11], disjoint from train). Primary metric `joint_log_volume_nats` discriminates between methods with similar coverage. The train slice validates correctness; this slice validates efficiency.
+
+## synthetic_pose_uncertainty_alpha04_hidden
+
+Held-out test slice for alpha=0.4. Same design as alpha01_hidden — probes compactness rather than correctness.
