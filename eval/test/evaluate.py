@@ -44,7 +44,7 @@ def parse_args() -> argparse.Namespace:
     parser = argparse.ArgumentParser()
     parser.add_argument("--predictions", default="checkpoints/synthetic_predictions.json")
     parser.add_argument("--output", default="scoring/scores_test.json")
-    parser.add_argument("--experiment-name", default="synthetic_pose_uncertainty_alpha01")
+    parser.add_argument("--experiment-name", default="synthetic_pose_uncertainty_alpha01_hidden")
     parser.add_argument("--append", action="store_true")
     parser.add_argument(
         "--include-method",

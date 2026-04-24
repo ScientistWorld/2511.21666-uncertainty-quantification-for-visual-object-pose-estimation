@@ -1,6 +1,6 @@
 # IMPORTANT: Once you set action to 'submit' or 'done', STOP immediately.
 # Do NOT sleep, poll, or wait for jobs. The system reads this file
 # only after your turn ends. Sleeping blocks the entire pipeline.
-action: done
+action: submit
 gpus: 0
-notes: "Deleted score stub files (scores_train.json, scores_test.json). All validation checks pass."
+notes: "Run evaluate_train.sh and evaluate_test.sh on frozen prediction files in /home/user/checkpoints; populate scoring/scores_train.json and scoring/scores_test.json."
