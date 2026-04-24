@@ -4,53 +4,53 @@
       "results": {
         "slue_rm_order1": {
           "coverage": 1.0,
-          "translation_volume": 369.78286773597966,
+          "translation_volume": 360.9827741331043,
           "rotation_volume": 3053628.0592892785,
-          "solve_time_ms": 201.1250258074142,
+          "solve_time_ms": 461.6460800054483,
           "success_rate": 1.0,
-          "joint_log_volume_nats": 11.93205306402152
+          "joint_log_volume_nats": 11.917981015830154
         },
         "slue_rm_order1_split": {
           "coverage": 1.0,
-          "translation_volume": 48.37487162713724,
+          "translation_volume": 46.95803341688687,
           "rotation_volume": 3053628.0592892785,
-          "solve_time_ms": 88.83732699323446,
+          "solve_time_ms": 88.18211879115552,
           "success_rate": 1.0,
-          "joint_log_volume_nats": 8.847658916205887
+          "joint_log_volume_nats": 8.804636026468442
         },
         "slue_quat_order2": {
           "coverage": 1.0,
-          "translation_volume": 525.1894524438518,
+          "translation_volume": 502.2558056776678,
           "rotation_volume": 3053628.0592892785,
-          "solve_time_ms": 25524.800612591207,
+          "solve_time_ms": 26504.346934403293,
           "success_rate": 1.0,
-          "joint_log_volume_nats": 5.1711834021642415
+          "joint_log_volume_nats": 5.156937947486796
         },
         "spherical_baseline": {
           "coverage": 1.0,
-          "translation_volume": 155.0939388685722,
+          "translation_volume": 152.97306320542447,
           "rotation_volume": 3053628.0592892785,
-          "solve_time_ms": 36.21422199066728,
+          "solve_time_ms": 241.7261216090992,
           "success_rate": 1.0,
-          "joint_log_volume_nats": 14.446033475548475
+          "joint_log_volume_nats": 14.389255057293465
         }
       },
       "_diagnostics": {
         "slue_rm_order1": {
-          "joint_log_det": -23.86410612804304,
-          "joint_log_volume_nats": 11.93205306402152
+          "joint_log_det": -23.83596203166031,
+          "joint_log_volume_nats": 11.917981015830154
         },
         "slue_rm_order1_split": {
-          "joint_log_det": -17.695317832411774,
-          "joint_log_volume_nats": 8.847658916205887
+          "joint_log_det": -17.609272052936884,
+          "joint_log_volume_nats": 8.804636026468442
         },
         "slue_quat_order2": {
-          "joint_log_det": -10.342366804328483,
-          "joint_log_volume_nats": 5.1711834021642415
+          "joint_log_det": -10.313875894973592,
+          "joint_log_volume_nats": 5.156937947486796
         },
         "spherical_baseline": {
-          "joint_log_det": -28.89206695109695,
-          "joint_log_volume_nats": 14.446033475548475
+          "joint_log_det": -28.77851011458693,
+          "joint_log_volume_nats": 14.389255057293465
         }
       }
     },
@@ -58,17 +58,17 @@
       "results": {
         "slue_rm_order1": {
           "coverage": 1.0,
-          "translation_volume": 369.62408188824827,
+          "translation_volume": 361.09129390686377,
           "rotation_volume": 3053628.0592892785,
-          "solve_time_ms": 206.73284898512065,
+          "solve_time_ms": 442.9019119939767,
           "success_rate": 1.0,
-          "joint_log_volume_nats": 11.93199253503494
+          "joint_log_volume_nats": 11.918163724476406
         }
       },
       "_diagnostics": {
         "slue_rm_order1": {
-          "joint_log_det": -23.86398507006988,
-          "joint_log_volume_nats": 11.93199253503494
+          "joint_log_det": -23.83632744895281,
+          "joint_log_volume_nats": 11.918163724476406
         }
       }
     }
