@@ -3,4 +3,5 @@
 # only after your turn ends. Sleeping blocks the entire pipeline.
 action: submit
 gpus: 0
-notes: "Run evaluate_train.sh and evaluate_test.sh on frozen prediction files in /home/user/checkpoints; populate scoring/scores_train.json and scoring/scores_test.json."
+milestone: secondary_claims
+notes: "Re-score the frozen prediction files after revising the train/test split indices to increase held-out compactness separation; rewrite scoring/scores_train.json and scoring/scores_test.json."

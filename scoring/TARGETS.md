@@ -27,7 +27,7 @@ The reduced benchmark writes only the main alpha=0.4 candidate output into `scor
 
 ## synthetic_pose_uncertainty_alpha01_hidden
 
-Held-out test slice (indices [3, 5, 7, 8, 11], disjoint from train). Primary metric `joint_log_volume_nats` discriminates between methods with similar coverage. The train slice validates correctness; this slice validates efficiency.
+Held-out test slice (indices [1, 3, 4, 6, 7, 8, 11], disjoint from train indices [0, 2, 5, 9, 10]). Primary metric `joint_log_volume_nats` discriminates between methods with similar coverage. The first executed 5/5 split yielded only a negligible compactness gap on the frozen predictions, so this revised split sharpens the anti-shortcut signal without changing the underlying metric family.
 
 ## synthetic_pose_uncertainty_alpha04_hidden
 
