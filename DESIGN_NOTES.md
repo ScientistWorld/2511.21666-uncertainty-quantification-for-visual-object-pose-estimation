@@ -50,4 +50,4 @@ Checked: All metrics in reference.json are computed by `eval/evaluate.py` (cover
 - Add coverage floor requirement in test to ensure shortcut methods don't sacrifice validity for compactness
 
 ## Validation result
-The first executed split was too weak, so the revised split needs one more scored job before sign-off.
+The revised split executed successfully. Final hidden-minus-visible `joint_log_volume_nats` gaps are about 0.018 for the proposed method on both alpha settings, which is materially stronger than the original ~0.005-nat gap, though the visible coverage slice remains saturated.

@@ -42,6 +42,9 @@ The second-order SOS projected translation marginal is worse than first order on
 - The login-node Python environment does not include NumPy, so script-level execution must be verified through the packaged container/job path rather than by running the benchmark locally.
 - Final verification corrected the scoring rubric so `coverage` is the primary metric for both experiments. Coverage and success rate now dominate the coefficients, with compactness and runtime rewarded only after valid bounds are maintained.
 - The next submitted CPU test job is intended to validate that a clean `scripts/run.sh` call can regenerate alpha=0.1/0.4 predictions and all full/train/test score files from scratch.
+- The split-evaluation pass completed on 2026-04-24. After one weak first split, the final visible/test partition produced `joint_log_volume_nats` gaps of 0.0184 (alpha=0.1) and 0.0182 (alpha=0.4) for `slue_rm_order1`, with larger held-out gaps for `slue_rm_order1_split` (0.0535) and `slue_quat_order2` (0.7285).
+- The reduced synthetic split still saturates `coverage` and `rotation_volume`, so the most trustworthy held-out signal in this gym is compactness (`joint_log_volume_nats` and translation volume), not correctness coverage.
+- The proposed first-order SLUE method remains worse than the split and SOS2 variants on hidden compactness, so future improve-mode agents can beat the current baseline without inventing a new algorithmic family.
 
 ## What Remains
 

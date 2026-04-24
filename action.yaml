@@ -1,7 +1,7 @@
 # IMPORTANT: Once you set action to 'submit' or 'done', STOP immediately.
 # Do NOT sleep, poll, or wait for jobs. The system reads this file
 # only after your turn ends. Sleeping blocks the entire pipeline.
-action: submit
+action: done
 gpus: 0
 milestone: secondary_claims
-notes: "Re-score the frozen prediction files after revising the train/test split indices to increase held-out compactness separation; rewrite scoring/scores_train.json and scoring/scores_test.json."
+notes: "disjoint synthetic data split with hidden compactness metric; 2 train experiments, 2 test experiments; proposed hidden-minus-visible joint_log_volume_nats gaps are 0.0184 (alpha=0.1) and 0.0182 (alpha=0.4); coverage and rotation volume remain saturated and the split/SOS2 baselines still beat first-order SLUE on compactness."

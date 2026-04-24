@@ -46,5 +46,11 @@
 - Corrected the alpha=0.1 primary metric from runtime to coverage and rebalanced coefficients so invalid tiny bounds cannot score well.
 - Confirmed `python3 validate.py --compare` passes after the scoring and documentation fixes.
 
+### [2026-04-24 00:45] - secondary_claims
+- Executed the train/test split scorer on the frozen checkpoint artifacts inside the packaged container and generated committed `scores_train.json` / `scores_test.json` baselines.
+- The first executed split was too similar on the proposed method, so the visible/hidden partitions were revised and re-scored.
+- Final hidden-minus-visible `joint_log_volume_nats` gaps are about 0.018 for `slue_rm_order1` at both alpha settings, 0.053 for the split ablation, and 0.728 for the SOS2 path.
+- Coverage remains saturated at 1.0 across the reduced split, so the hidden compactness metric is the main anti-shortcut signal; the gym is usable but still limited by the synthetic benchmark.
+
 ## Stop Justification
 - Completed at milestone `secondary_claims`.
