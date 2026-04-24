@@ -98,6 +98,104 @@
           "coverage": 0.458
         }
       }
+    },
+    "synthetic_pose_uncertainty_alpha01_hidden": {
+      "description": "Hidden held-out test slice for the alpha=0.1 synthetic benchmark. Uses joint compactness as the primary metric to discriminate methods that maintain coverage. Train slice (synthetic_pose_uncertainty_alpha01) validates correctness; this slice validates efficiency.",
+      "weight": 0.001,
+      "primary_metric": "joint_log_volume_nats",
+      "metrics": {
+        "joint_log_volume_nats": {
+          "higher_is_better": false,
+          "coefficient": 2.0,
+          "description": "Log-volume diagnostic for the full returned shape. Lower values indicate tighter joint bounds while maintaining coverage."
+        },
+        "coverage": {
+          "higher_is_better": true,
+          "coefficient": 0.5,
+          "description": "Fraction of poses contained in the predicted uncertainty bound. Must be maintained above 0.9 for the test to be valid."
+        },
+        "translation_volume": {
+          "higher_is_better": false,
+          "coefficient": -0.25,
+          "description": "Volume of the translation marginal. Lower values are better."
+        },
+        "rotation_volume": {
+          "higher_is_better": false,
+          "coefficient": -0.02,
+          "description": "Volume of the rotation marginal. Lightly weighted due to saturation."
+        },
+        "solve_time_ms": {
+          "higher_is_better": false,
+          "coefficient": -0.10,
+          "description": "Average solve time per problem in milliseconds."
+        },
+        "success_rate": {
+          "higher_is_better": true,
+          "coefficient": 1.0,
+          "description": "Fraction of cases that return a usable uncertainty bound."
+        }
+      },
+      "results": {
+        "slue_rm_order1": {
+          "type": "proposed",
+          "joint_log_volume_nats": 11.937
+        },
+        "slue_rm_order1_split": {
+          "type": "baseline",
+          "joint_log_volume_nats": 8.867
+        },
+        "slue_quat_order2": {
+          "type": "baseline",
+          "joint_log_volume_nats": 5.194
+        },
+        "spherical_baseline": {
+          "type": "baseline",
+          "joint_log_volume_nats": 14.477
+        }
+      }
+    },
+    "synthetic_pose_uncertainty_alpha04_hidden": {
+      "description": "Hidden held-out test slice for the alpha=0.4 synthetic benchmark. Uses joint compactness as the primary metric to discriminate methods.",
+      "weight": 0.001,
+      "primary_metric": "joint_log_volume_nats",
+      "metrics": {
+        "joint_log_volume_nats": {
+          "higher_is_better": false,
+          "coefficient": 2.0,
+          "description": "Log-volume diagnostic for the full returned shape."
+        },
+        "coverage": {
+          "higher_is_better": true,
+          "coefficient": 0.5,
+          "description": "Fraction of poses contained in the predicted uncertainty bound."
+        },
+        "translation_volume": {
+          "higher_is_better": false,
+          "coefficient": -0.25,
+          "description": "Volume of the translation marginal."
+        },
+        "rotation_volume": {
+          "higher_is_better": false,
+          "coefficient": -0.02,
+          "description": "Volume of the rotation marginal."
+        },
+        "solve_time_ms": {
+          "higher_is_better": false,
+          "coefficient": -0.05,
+          "description": "Average solve time per problem in milliseconds."
+        },
+        "success_rate": {
+          "higher_is_better": true,
+          "coefficient": 1.0,
+          "description": "Fraction of cases that return a usable uncertainty bound."
+        }
+      },
+      "results": {
+        "slue_rm_order1": {
+          "type": "proposed",
+          "joint_log_volume_nats": 11.937
+        }
+      }
     }
   }
 }

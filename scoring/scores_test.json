@@ -1,6 +1,6 @@
 {
   "experiments": {
-    "synthetic_pose_uncertainty_alpha01": {
+    "synthetic_pose_uncertainty_alpha01_hidden": {
       "results": {
         "slue_rm_order1": {
           "coverage": 1.0,
@@ -54,7 +54,7 @@
         }
       }
     },
-    "synthetic_pose_uncertainty_alpha04": {
+    "synthetic_pose_uncertainty_alpha04_hidden": {
       "results": {
         "slue_rm_order1": {
           "coverage": 1.0,
