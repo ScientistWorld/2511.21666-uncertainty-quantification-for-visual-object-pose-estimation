@@ -1,7 +1,9 @@
-# IMPORTANT: Once you set action to 'submit' or 'done', STOP immediately.
-# Do NOT sleep, poll, or wait for jobs. The system reads this file
-# only after your turn ends. Sleeping blocks the entire pipeline.
-action: done
+# This iteration writes files only — do NOT submit compute jobs.
+# Once you set action to 'done', STOP immediately.
+# Do NOT sleep, poll, or wait. The system reads this file
+# only after your turn ends.
+action: pending
 gpus: 0
+test: false
 milestone: secondary_claims
-notes: "disjoint synthetic data split with hidden compactness metric; 2 train experiments, 2 test experiments; proposed hidden-minus-visible joint_log_volume_nats gaps are 0.0184 (alpha=0.1) and 0.0182 (alpha=0.4); coverage and rotation volume remain saturated and the split/SOS2 baselines still beat first-order SLUE on compactness."
+notes: ""
