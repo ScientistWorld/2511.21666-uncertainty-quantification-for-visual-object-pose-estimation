@@ -12,6 +12,7 @@ Additional reduced-benchmark diagnostics in `scores.json`:
 - `translation_volume`: volume of the translation marginal. Lower is better.
 - `rotation_volume`: volume of the rotation marginal in degree-cubed units. Lower is better, though the current reduced setup often saturates at the 90-degree cap.
 - `success_rate`: fraction of optimization problems that returned a usable uncertainty set. Higher is better.
+- `solve_time_ms`: logged for diagnostic comparison only. It is deliberately not present in train/test ranking scores because wall-clock speed depends on hardware and solver installation.
 
 Scoring priority: compactness is rewarded only while coverage and success rate remain visible in the score file as constraints. This prevents trivial tiny bounds or failed solves from being treated as real improvements.
 

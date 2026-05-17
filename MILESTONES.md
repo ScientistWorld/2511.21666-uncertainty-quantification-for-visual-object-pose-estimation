@@ -58,5 +58,11 @@
 - Fixed an unused rotation-marginal helper bug in `data/synthetic_pose.py`.
 - `python3 validate.py --compare` passes on the login node; submitting a CPU container test to regenerate full score artifacts from the packaged run path.
 
+### [2026-05-17 19:26] - secondary_claims
+- Rechecked the paper-method summary against the SLUE equations and corrected the overview's S-lemma LMI wording.
+- Marked SLUE split and second-order entries as proposed ablations in `scoring/reference.json` and added their reduced-benchmark primary metric anchors so schema validation remains strict.
+- Confirmed `python3 validate.py --compare` and Python bytecode compilation pass on the login node.
+- Submitting a CPU test job to regenerate full, train, and held-out scoring artifacts through `scripts/run.sh`.
+
 ## Stop Justification
 - Completed at milestone `secondary_claims`.

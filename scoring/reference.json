@@ -38,10 +38,12 @@
           "joint_log_volume_nats": 11.929
         },
         "slue_rm_order1_split": {
-          "type": "baseline"
+          "type": "proposed",
+          "joint_log_volume_nats": 8.836
         },
         "slue_quat_order2": {
-          "type": "baseline"
+          "type": "proposed",
+          "joint_log_volume_nats": 5.582
         },
         "spherical_baseline": {
           "type": "baseline"
@@ -86,7 +88,8 @@
           "joint_log_volume_nats": 11.929
         },
         "slue_rm_order1_split": {
-          "type": "baseline"
+          "type": "proposed",
+          "joint_log_volume_nats": 8.836
         },
         "spherical_baseline": {
           "type": "baseline"
@@ -131,11 +134,11 @@
           "joint_log_volume_nats": 11.937
         },
         "slue_rm_order1_split": {
-          "type": "baseline",
+          "type": "proposed",
           "joint_log_volume_nats": 8.867
         },
         "slue_quat_order2": {
-          "type": "baseline",
+          "type": "proposed",
           "joint_log_volume_nats": 5.194
         },
         "spherical_baseline": {
@@ -182,7 +185,8 @@
           "joint_log_volume_nats": 11.937
         },
         "slue_rm_order1_split": {
-          "type": "baseline"
+          "type": "proposed",
+          "joint_log_volume_nats": 8.858
         },
         "spherical_baseline": {
           "type": "baseline"

@@ -47,6 +47,8 @@ The second-order SOS projected translation marginal is worse than first order on
 - The proposed first-order SLUE method remains worse than the split and SOS2 variants on hidden compactness, so future improve-mode agents can beat the current baseline without inventing a new algorithmic family.
 - On 2026-05-17, a fresh audit corrected the method briefing's S-lemma LMI description and fixed an unused rotation-marginal helper bug in `data/synthetic_pose.py`.
 - `python3 validate.py --compare` passes on the login node after the documentation/reference fixes. The full NumPy-based scoring refresh must run inside the packaged container because local Python does not have NumPy installed.
+- A follow-up 2026-05-17 audit corrected `briefing/overview.md` to use the paper's actual generalized S-lemma LMI, clarified relaxation-order notation in `briefing/method.md`, and marked split/SOS SLUE entries as proposed ablations rather than external baselines.
+- `python3 validate.py --compare` and bytecode compilation pass on the login node after these fixes. The next CPU test submission will regenerate the ignored checkpoint and score artifacts from `scripts/run.sh`.
 
 ## What Remains
 

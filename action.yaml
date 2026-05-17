@@ -1,3 +1,5 @@
-action: done
+action: submit
+gpus: 0
+test: true
 milestone: secondary_claims
-notes: "Final verification complete: reduced synthetic gym is usable with documented limitations."
+notes: "CPU container test to regenerate full/train/test SLUE reduced-benchmark artifacts after documentation and scoring-label fixes."

@@ -13,7 +13,7 @@ Existing pose estimators give a single point estimate with no uncertainty quanti
 ## Core Method
 1. **Input**: Noisy 2D pixel keypoint detections y_i with infinity-norm uncertainty bounds r_i, 3D model keypoints b_i, camera intrinsics K
 2. **Constraints**: Each keypoint gives chirality constraint (depth > 0) and 4 backprojection inequalities, total 5N quadratic constraints
-3. **S-Lemma Relaxation**: Maximize log det(H) subject to W(H) ≽ 0 (SDP), giving minimum-volume ellipsoid outer-bound
+3. **S-Lemma Relaxation**: Maximize log det(H) subject to the generalized S-lemma LMI `W(H) ⪯ Σ_i λ_i A_i + Σ_j μ_j Q_j`, giving a minimum-volume ellipsoidal outer bound under the relaxation
 4. **Output**: Ellipsoid matrix H (12×12 in rotation-matrix form, 7×7 in quaternion form), guaranteed to contain true pose with high probability
 
 ## Key Innovation vs Prior Work
@@ -29,7 +29,7 @@ Existing pose estimators give a single point estimate with no uncertainty quanti
 
 ## Reproduction Scope
 - Implemented 2D SLUE demo (verified: status=optimal, volume=0.1053)
-- Implemented 6D pose SLUE in rotation-matrix form (κ=1)
+- Implemented 6D pose SLUE in first-order rotation-matrix form
 - Using synthetic data instead of paper datasets (LM-O, YCB-V, CAST)
 - Using CLARABEL solver instead of MOSEK (open-source alternative)
 - Current status: submitting a fresh synthetic 6D benchmark job after fixing the environment and constraint port
