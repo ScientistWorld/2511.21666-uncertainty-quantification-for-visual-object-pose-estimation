@@ -1,4 +1,5 @@
-action: done
+action: submit
 gpus: 0
 test: false
-notes: "Compactness-primary train/test split; 35 train metric values, 35 test metric values; primary train/test gaps are small (about 0.018 nats for proposed alpha=0.1 and alpha=0.4); caveat: coverage and rotation-volume saturate on this reduced benchmark but remain constraint/diagnostic metrics."
+milestone: secondary_claims
+notes: "Run the full reduced SLUE reproduction end-to-end: regenerate alpha=0.1/0.4 predictions, score full/train/test metrics, and validate post-design artifacts."
