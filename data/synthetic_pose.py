@@ -1,6 +1,6 @@
 """
 Synthetic pose estimation test data generator.
-Creates realistic pose estimation problems for SLUE evaluation.
+Creates realistic pose estimation problems for pose-uncertainty evaluation.
 """
 
 import numpy as np

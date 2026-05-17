@@ -1,8 +1,8 @@
-"""Pose-uncertainty constraint builders shared by baselines.
+"""Pose-uncertainty constraint builders shared by benchmark code.
 
 The evaluation code does not import this module because evaluation only scores
-saved predictions. Baselines may use it to build the same problem constraints
-as the paper's method without depending on method/.
+saved predictions. Candidate methods and baselines may use these helpers to
+construct geometric constraints without depending on method/.
 """
 
 from __future__ import annotations
@@ -57,12 +57,10 @@ def uncertaintyset_linf_R(
     """Build chirality and infinity-norm backprojection inequalities.
 
     Each returned matrix A represents [1; vec_F(R); t]' A [1; vec_F(R); t] <= 0.
-    This mirrors the paper's rotation-matrix constraint construction. For
-    infinity-norm bounds, the reference implementation also appends pairwise
-    products of the backprojection half-space constraints before applying the
-    first-order S-lemma; those products are redundant but tighten the relaxation.
-    They are optional here because the open-source CLARABEL solver can become
-    numerically unbounded on the enlarged constraint set.
+    The optional pairwise products are redundant geometric constraints that can
+    tighten some optimization formulations. They are disabled by default because
+    open-source conic solvers can become numerically unbounded on the enlarged
+    constraint set.
     """
     n = 12
     m = n + 1

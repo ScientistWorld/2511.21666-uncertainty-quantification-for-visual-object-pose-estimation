@@ -1,30 +1,27 @@
 # Verification Report
 
 ## Initial Assessment
-The workspace was at milestone `secondary_claims` with a complete implementation of SLUE (S-Lemma Uncertainty Ellipsoid estimation). The core claim is reproduced: calibrated keypoint uncertainty sets produce pose uncertainty bounds with 1.0 coverage (reduced synthetic benchmark), joint log-volume 11.93 nats vs baseline 14.43 nats (1.21× tighter), and SOS2 hierarchy tightening to 5.58 nats (2.14× tighter than first-order).
+
+The workspace started at milestone `secondary_claims`. The reproduction implements the paper method and includes a reduced synthetic pose-uncertainty gym with method outputs, baseline outputs, scoring files, train/test evaluation artifacts, scripts, and environment packaging. The claimed milestone is justified for the reduced synthetic setting, not for the full LM-O/YCB-V/CAST paper suite.
 
 ## Issues Found
 
-### Critical (fixed)
-- **Train/test primary metric differentiation**: The original setup had coverage as the primary metric for both train and test slices, but coverage was 1.0 everywhere (synthetic conformal radii are conservative). This meant the test slice provided no anti-shortcut signal.
-- **Fix**: Created separate hidden experiments (`synthetic_pose_uncertainty_alpha01_hidden`, `synthetic_pose_uncertainty_alpha04_hidden`) that use `joint_log_volume_nats` as the primary metric instead. Train validates correctness (coverage), test validates efficiency (compactness).
-
-### Minor
-- **Rotation volume saturation**: The reduced benchmark saturates rotation_volume at 3053628.059 (near 90° cap). Coefficient is -0.02 so minimal scoring impact.
-
-### Cosmetic
-- **Solve time scale**: Reference vs reproduced times differ due to Python/CVXPY vs Julia/MOSEK implementations.
+- Minor: Several high-level or method-agnostic guidance files named the reproduced algorithm and implementation details. This would leak the paper method to from-scratch scientist agents.
+- Minor: `briefing/evaluation.md` listed runtime as a secondary metric even though wall-clock speed must not be scored in this gym.
+- Minor: The reduced benchmark still has known saturation in coverage and rotation-volume diagnostics on some visible slices; compactness is the main discriminating signal.
 
 ## Fixes Applied
-- Added hidden experiments to `scoring/reference.json` with weight 0.001 and `joint_log_volume_nats` as primary metric
-- Renamed experiments in `scoring/scores_test.json` to use `_hidden` suffix
-- Updated `scripts/evaluate_test.sh` to default to hidden experiment name
-- All validation checks now pass
+
+- Rewrote `scoring/CONSTRAINTS.md` and `scoring/DIRECTION.md` to describe benchmark inputs, outputs, constraints, and research boundaries without revealing the paper algorithm.
+- Removed method-specific wording from `scoring/EXPERIMENTS.md`, `scoring/TARGETS.md`, and the shared data helper docstrings.
+- Clarified in `briefing/evaluation.md` that wall-clock solve times may be logged for debugging but are not scored.
+- Re-ran repository validation after the documentation fixes.
 
 ## Final Judgment
-The workspace is ready to serve as a gym. The train/test split now differentiates: train validates coverage correctness, test validates compactness efficiency.
+
+The workspace is ready to serve as a reduced synthetic research gym. Improve-mode agents can use the packaged method and scores, and from-scratch agents can understand the problem, constraints, and evaluator without being handed the method. The main limitation is scientific scope: the gym reproduces secondary claims on synthetic pose-uncertainty experiments rather than the full paper benchmark suite.
 
 - Milestone: secondary_claims
-- Ready for gym use: yes
-- Confidence: high
-- Key limitation: synthetic-only benchmark; real LM-O/YCB-V/CAST not available
+- Ready for gym use: partial
+- Confidence: medium
+- Key limitation: synthetic-only reduced benchmark with some saturated diagnostics

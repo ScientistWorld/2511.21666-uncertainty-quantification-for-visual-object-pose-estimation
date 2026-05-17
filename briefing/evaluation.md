@@ -12,8 +12,8 @@ A valid uncertainty bound should achieve coverage close to the requested confide
 ## Secondary Metrics
 - **Translation ellipsoid volume**: (4π/3) / √det(H_t) where H_t is the translation marginal
 - **Rotation ellipsoid volume**: (4π/3) × θ₁ × θ₂ × θ₃ (in degrees), clipped to 90°
-- **Runtime**: milliseconds per frame
 - **Joint compactness**: a log-volume diagnostic written as `joint_log_volume_nats` in `scores.json`. It is useful for reduced-benchmark comparisons but is not normalized against paper values because the paper does not report it directly.
+- **Solver diagnostics**: wall-clock solve times may be logged in method artifacts for debugging, but they are not scored because they depend on hardware and solver installation details.
 
 ## Baseline Comparison
 Compare candidate methods against the saved reference methods in `scores.json`. The included reduced-benchmark baseline is a simple fixed-shape uncertainty bound; it is intended as a sanity check that the evaluator rewards compact bounds, not as a complete reproduction of every baseline in the paper.

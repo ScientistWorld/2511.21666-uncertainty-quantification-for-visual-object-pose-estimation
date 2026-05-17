@@ -15,7 +15,7 @@ A prediction file containing, for each test problem, a pose-uncertainty bound ce
 ## Success Metric
 - **Coverage**: fraction of test cases where the ground-truth pose lies inside the returned uncertainty bound.
 - **Compactness**: smaller translation, rotation, and joint volumes indicate tighter uncertainty.
-- **Runtime and success rate**: methods should solve reliably and quickly.
+- **Success rate**: methods should return usable bounds for the evaluation cases. Wall-clock runtime may be logged for diagnostics but is not a scored metric.
 
 ## Evaluation Protocol
 1. Generate synthetic pose estimation problems with known ground truth

@@ -1,36 +1,31 @@
 # Scientist Constraints
 
-These constraints define what a scientist must hold fixed when improving on SLUE's results.
+These constraints define what must stay fixed when improving this gym. They are written for both improve-mode and from-scratch scientists, so they describe the benchmark contract rather than any particular implementation.
 
-## Pose Estimator
-The scientist must use the pose estimate (R_bar, t_bar) provided in the problem dict — computed from keypoint detections via PnP. The scientist may NOT:
-- Use a different pose estimator (e.g., deep learning-based pose estimation)
-- Retrain or fine-tune a pose estimation model
+## Pose Center
+
+Use the pose center `(R_bar, t_bar)` provided in each problem record. It is part of the input contract and must not be replaced by a new pose estimator, a learned front end, or a ground-truth-centered bound.
 
 ## Keypoint Uncertainty
-The scientist must use the provided keypoint uncertainty radii (r_i values) computed via split conformal prediction. The scientist may NOT:
-- Change the conformal prediction method or the radii computation
-- Use different uncertainty models (e.g., learned uncertainty, Gaussian sigma)
+
+Use the provided per-keypoint infinity-norm radii `r_i` at the requested confidence level. Do not recalibrate the radii, swap in a different uncertainty model, or use evaluation labels to tune the uncertainty size.
 
 ## Data
-The scientist must use the provided synthetic dataset generator with 8 fixed cuboid object keypoints, object scale 0.12 m, the standard camera model, 5.0 pixel noise standard deviation, alpha values 0.1 and 0.4, and the fixed calibration/evaluation seeds used by `scripts/run.sh`. The scientist may NOT:
-- Use real datasets (LM-O, YCB-V, CAST) that the paper evaluated on
-- Generate different synthetic data
 
-## Optimization Method
-The scientist must use the S-Lemma / SOS relaxation framework for computing the uncertainty ellipsoid. The scientist may NOT:
-- Replace the S-Lemma SDP with a fundamentally different method (e.g., sampling-based, particle filter)
-- Use a different convex relaxation approach
+Use the packaged synthetic benchmark settings: 8 fixed cuboid object keypoints, object scale 0.12 m, the standard camera model, 5.0 pixel noise standard deviation, alpha values 0.1 and 0.4, and the fixed calibration/evaluation seeds used by the scripts. Do not change the data distribution, keypoint count, object geometry, camera intrinsics, noise level, or train/test split when reporting comparable scores.
 
-## What CAN Be Modified
-- The relaxation order (kappa): higher kappa gives tighter bounds but slower computation. Currently κ=1 (rotation matrix) and κ=2 (quaternion SOS) are implemented.
-- The solver (SCS, CLARABEL, ECOS): numerical stability may affect solution quality.
-- The ellipsoid representation (rotation matrix vs quaternion): same mathematics, different parameterization.
-- Post-processing: projecting joint ellipsoid to translation/rotation marginals.
-- The optional p=Inf backprojection-product lift: part of the reference implementation but disabled by default.
+## Output Contract
 
-## Compliance Checklist
-- [ ] Pose estimator is PnP-based, not a learned model
-- [ ] Keypoint radii are from split conformal prediction
-- [ ] Dataset is the provided synthetic pose data with the standard seeds
-- [ ] Uncertainty computation uses S-Lemma / SOS relaxation (not sampling-based)
+Produce saved prediction artifacts consumed by `scripts/evaluate.sh`. Each method entry must provide per-problem pose uncertainty bounds centered at the supplied pose estimate, with the same problem identifiers and metadata used by the evaluator. Bounds that fail to evaluate, silently omit examples, or use ground truth at prediction time are invalid.
+
+## Permitted Research Scope
+
+Scientists may improve how valid pose-uncertainty bounds are computed, represented, or numerically stabilized, as long as the same inputs, data, confidence levels, and output contract are preserved. Improvements should reduce uncertainty volume while maintaining coverage and successful evaluation.
+
+## Out of Bounds
+
+- Using ground truth poses during prediction
+- Changing the pose center, keypoint radii, data generator, or evaluation split
+- Training a learned uncertainty model on evaluation labels
+- Reporting tiny bounds that do not preserve coverage
+- Optimizing for wall-clock speed as a scored objective
