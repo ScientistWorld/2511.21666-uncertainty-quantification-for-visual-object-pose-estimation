@@ -1,5 +1,5 @@
-action: submit
+action: done
 gpus: 0
 test: false
 milestone: secondary_claims
-notes: "Run the full reduced SLUE reproduction end-to-end: regenerate alpha=0.1/0.4 predictions, score full/train/test metrics, and validate post-design artifacts."
+notes: "Packaging audit complete: no external artifacts are required; download.sh is self-contained for procedural synthetic data."
