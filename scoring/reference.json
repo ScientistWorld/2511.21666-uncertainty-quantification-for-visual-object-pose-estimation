@@ -103,7 +103,7 @@
       "metrics": {
         "joint_log_volume_nats": {
           "higher_is_better": false,
-          "coefficient": 2.0,
+          "coefficient": -2.0,
           "description": "Log-volume diagnostic for the full returned shape. Lower values indicate tighter joint bounds while maintaining coverage."
         },
         "coverage": {
@@ -154,7 +154,7 @@
       "metrics": {
         "joint_log_volume_nats": {
           "higher_is_better": false,
-          "coefficient": 2.0,
+          "coefficient": -2.0,
           "description": "Log-volume diagnostic for the full returned shape."
         },
         "coverage": {

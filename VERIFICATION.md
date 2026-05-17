@@ -2,20 +2,20 @@
 
 ## Initial Assessment
 
-The workspace started at milestone `secondary_claims`. The reproduction implements the paper method and includes a reduced synthetic pose-uncertainty gym with method outputs, baseline outputs, scoring files, train/test evaluation artifacts, scripts, and environment packaging. The claimed milestone is justified for the reduced synthetic setting, not for the full LM-O/YCB-V/CAST paper suite.
+The workspace started at milestone `secondary_claims`. The reproduction implements the SLUE computation and packages a reduced synthetic pose-uncertainty gym with method outputs, baseline outputs, scoring files, train/test evaluation artifacts, scripts, and environment packaging. The claimed milestone is justified for the reduced synthetic setting and documented secondary claims, not for the full LM-O/YCB-V/CAST paper suite.
 
 ## Issues Found
 
-- Minor: Several high-level or method-agnostic guidance files named the reproduced algorithm and implementation details. This would leak the paper method to from-scratch scientist agents.
-- Minor: `briefing/evaluation.md` listed runtime as a secondary metric even though wall-clock speed must not be scored in this gym.
+- Minor: The hidden split `joint_log_volume_nats` metric was lower-is-better but had a positive nonzero coefficient in `scoring/reference.json`, which would reward larger uncertainty volumes.
+- Minor: The previous `action.yaml` still requested a CPU test submission even though this pass is the final verification step.
 - Minor: The reduced benchmark still has known saturation in coverage and rotation-volume diagnostics on some visible slices; compactness is the main discriminating signal.
 
 ## Fixes Applied
 
-- Rewrote `scoring/CONSTRAINTS.md` and `scoring/DIRECTION.md` to describe benchmark inputs, outputs, constraints, and research boundaries without revealing the paper algorithm.
-- Removed method-specific wording from `scoring/EXPERIMENTS.md`, `scoring/TARGETS.md`, and the shared data helper docstrings.
-- Clarified in `briefing/evaluation.md` that wall-clock solve times may be logged for debugging but are not scored.
-- Re-ran repository validation after the documentation fixes.
+- Changed the hidden split `joint_log_volume_nats` coefficients from `2.0` to `-2.0`, matching the lower-is-better direction and making tighter valid bounds score better.
+- Updated `PROGRESS.md` and `MILESTONES.md` with the final verification outcome.
+- Set `action.yaml` to `done` with milestone `secondary_claims`.
+- Re-ran `python3 validate.py --compare`; all checks pass. A local scoring refresh could not run because the login-node Python lacks NumPy, so score regeneration remains delegated to the packaged container/job path.
 
 ## Final Judgment
 

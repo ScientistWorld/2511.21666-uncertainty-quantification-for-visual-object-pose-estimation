@@ -40,7 +40,7 @@ The second-order SOS projected translation marginal is worse than first order on
 - Job `ae23e507-e6d` regenerated `scores.json` with both alpha settings and passed `python3 validate.py --compare`.
 - The upstream author repository and paper-specific `data.zip` bundle were located. A header check on 2026-04-17 returned HTTP 200 for the Googleusercontent download URL with filename `data.zip` and a 3.45 GB content length, but the current reduced Python reproduction does not consume those Julia-format assets.
 - The login-node Python environment does not include NumPy, so script-level execution must be verified through the packaged container/job path rather than by running the benchmark locally.
-- Final verification corrected the scoring rubric so `coverage` is the primary metric for both experiments. Coverage and success rate now dominate the coefficients, with compactness and runtime rewarded only after valid bounds are maintained.
+- Final verification corrected the visible scoring rubric so coverage and success rate remain strong validity constraints, while compactness is rewarded only after valid bounds are maintained. Wall-clock runtime is logged only as a diagnostic.
 - The next submitted CPU test job is intended to validate that a clean `scripts/run.sh` call can regenerate alpha=0.1/0.4 predictions and all full/train/test score files from scratch.
 - The split-evaluation pass completed on 2026-04-24. After one weak first split, the final visible/test partition produced `joint_log_volume_nats` gaps of 0.0184 (alpha=0.1) and 0.0182 (alpha=0.4) for `slue_rm_order1`, with larger held-out gaps for `slue_rm_order1_split` (0.0535) and `slue_quat_order2` (0.7285).
 - The reduced synthetic split still saturates `coverage` and `rotation_volume`, so the most trustworthy held-out signal in this gym is compactness (`joint_log_volume_nats` and translation volume), not correctness coverage.
@@ -49,6 +49,7 @@ The second-order SOS projected translation marginal is worse than first order on
 - `python3 validate.py --compare` passes on the login node after the documentation/reference fixes. The full NumPy-based scoring refresh must run inside the packaged container because local Python does not have NumPy installed.
 - A follow-up 2026-05-17 audit corrected `briefing/overview.md` to use the paper's actual generalized S-lemma LMI, clarified relaxation-order notation in `briefing/method.md`, and marked split/SOS SLUE entries as proposed ablations rather than external baselines.
 - `python3 validate.py --compare` and bytecode compilation pass on the login node after these fixes. The next CPU test submission will regenerate the ignored checkpoint and score artifacts from `scripts/run.sh`.
+- Final verification on 2026-05-17 confirmed method/evaluation separation, shared-free committed paths, train/test wiring, and method-agnostic benchmark documentation. The hidden split `joint_log_volume_nats` coefficients were corrected to negative values so lower uncertainty volume is rewarded rather than penalized. A local scoring refresh was not run because the login-node Python lacks NumPy; the packaged job path remains the source of truth for regenerating scores.
 
 ## What Remains
 

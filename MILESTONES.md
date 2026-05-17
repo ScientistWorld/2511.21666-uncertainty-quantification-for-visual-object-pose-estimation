@@ -64,5 +64,10 @@
 - Confirmed `python3 validate.py --compare` and Python bytecode compilation pass on the login node.
 - Submitting a CPU test job to regenerate full, train, and held-out scoring artifacts through `scripts/run.sh`.
 
+### [2026-05-17 19:30] - secondary_claims
+- Completed final verification of folder structure, method/evaluation separation, download portability, method-agnostic documentation, and train/test evaluation wiring.
+- Corrected hidden split scoring coefficients for the lower-is-better compactness metric so the gym rewards tighter valid uncertainty bounds.
+- Confirmed `python3 validate.py --compare` passes after the scoring fix; no milestone change.
+
 ## Stop Justification
 - Completed at milestone `secondary_claims`.
