@@ -33,7 +33,7 @@ for score_path in (Path("scoring/scores_train.json"), Path("scoring/scores_test.
     print(f"{score_path}: valid")
 PY
 
-echo "--- validate workspace ---"
-python3 validate.py
+echo "--- validate workspace post-design checks ---"
+python3 validate.py --post-design
 
 echo "=== Train/test split scoring complete ==="
