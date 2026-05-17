@@ -22,11 +22,8 @@ from eval.evaluate import evaluate_method
 
 
 def split_indices(n_problems: int) -> list[int]:
-    # First executed split audit showed the previous 5/5 partition produced
-    # almost identical mean compactness on train and test for the frozen SLUE
-    # predictions (~0.005 nat gap). This visible subset keeps the small train
-    # slice but chooses cases that create a clearer held-out compactness gap
-    # without changing the method or metric definitions.
+    # Fixed visible development subset. Keep this deterministic so future
+    # agents can iterate reproducibly against the train slice.
     balanced = [0, 2, 5, 9, 10]
     if n_problems >= 12:
         return balanced
@@ -45,6 +42,15 @@ def slice_method(method: dict, indices: list[int], n_problems: int) -> dict:
         else:
             sliced[key] = value
     return sliced
+
+
+def ranked_metrics(metrics: dict) -> dict:
+    """Keep only machine-independent metrics used by the split reference."""
+    return {
+        key: value
+        for key, value in metrics.items()
+        if key != "solve_time_ms"
+    }
 
 
 def parse_args() -> argparse.Namespace:
@@ -93,7 +99,8 @@ def main() -> None:
         if included and name not in included:
             continue
         sliced_method = slice_method(method, indices, len(problems))
-        results[name], diagnostics[name] = evaluate_method(name, sliced_method, sliced_problems)
+        method_results, diagnostics[name] = evaluate_method(name, sliced_method, sliced_problems)
+        results[name] = ranked_metrics(method_results)
         print(f"{name}: {results[name]}")
         print(f"{name} diagnostics: {diagnostics[name]}")
 
@@ -105,6 +112,7 @@ def main() -> None:
         scores = {"experiments": {}}
 
     scores["experiments"][args.experiment_name] = {
+        "_slice": "train",
         "results": results,
         "_diagnostics": diagnostics,
     }

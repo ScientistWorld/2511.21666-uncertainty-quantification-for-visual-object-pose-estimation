@@ -1,8 +1,8 @@
 {
   "experiments": {
     "synthetic_pose_uncertainty_alpha01": {
-      "description": "Reduced synthetic analogue of the paper's alpha=0.1 setting. Paper-reported values are included only where the original paper gives directly comparable LM-O coverage or runtime numbers; volume metrics are scored as reduced-benchmark diagnostics and therefore have no paper reference values here.",
-      "weight": 0.65,
+      "description": "Reduced synthetic analogue of the paper's alpha=0.1 setting. Paper-reported values are included only where the original paper gives directly comparable LM-O coverage; volume metrics are scored as reduced-benchmark diagnostics and therefore have no paper reference values here.",
+      "weight": 0.325,
       "primary_metric": "coverage",
       "metrics": {
         "coverage": {
@@ -19,11 +19,6 @@
           "higher_is_better": false,
           "coefficient": -0.02,
           "description": "Volume of the rotation marginal in degree-cubed units. It is lightly weighted because the current reduced benchmark often saturates this metric."
-        },
-        "solve_time_ms": {
-          "higher_is_better": false,
-          "coefficient": -0.10,
-          "description": "Average solve time per problem in milliseconds. Runtime matters, but not enough to justify invalid uncertainty bounds."
         },
         "success_rate": {
           "higher_is_better": true,
@@ -39,26 +34,22 @@
       "results": {
         "slue_rm_order1": {
           "type": "proposed",
-          "coverage": 0.911,
-          "solve_time_ms": 39.0
+          "coverage": 0.911
         },
         "slue_rm_order1_split": {
-          "type": "baseline",
-          "solve_time_ms": 31.0
+          "type": "baseline"
         },
         "slue_quat_order2": {
-          "type": "baseline",
-          "solve_time_ms": 548.0
+          "type": "baseline"
         },
         "spherical_baseline": {
-          "type": "baseline",
-          "solve_time_ms": 238.0
+          "type": "baseline"
         }
       }
     },
     "synthetic_pose_uncertainty_alpha04": {
       "description": "Reduced synthetic analogue of the paper's alpha=0.4 setting. The paper reports LM-O first-order SLUE pose coverage at this confidence level; the remaining scored quantities are reduced-benchmark diagnostics without paper reference values.",
-      "weight": 0.35,
+      "weight": 0.175,
       "primary_metric": "coverage",
       "metrics": {
         "coverage": {
@@ -75,11 +66,6 @@
           "higher_is_better": false,
           "coefficient": -0.02,
           "description": "Volume of the rotation marginal in degree-cubed units. It is lightly weighted because the current reduced benchmark often saturates this metric."
-        },
-        "solve_time_ms": {
-          "higher_is_better": false,
-          "coefficient": -0.05,
-          "description": "Average solve time per problem in milliseconds. Runtime matters, but not enough to justify invalid uncertainty bounds."
         },
         "success_rate": {
           "higher_is_better": true,
@@ -96,12 +82,18 @@
         "slue_rm_order1": {
           "type": "proposed",
           "coverage": 0.458
+        },
+        "slue_rm_order1_split": {
+          "type": "baseline"
+        },
+        "spherical_baseline": {
+          "type": "baseline"
         }
       }
     },
     "synthetic_pose_uncertainty_alpha01_hidden": {
       "description": "Hidden held-out test slice for the alpha=0.1 synthetic benchmark. Uses joint compactness as the primary metric to discriminate methods that maintain coverage. Train slice (synthetic_pose_uncertainty_alpha01) validates correctness; this slice validates efficiency.",
-      "weight": 0.001,
+      "weight": 0.325,
       "primary_metric": "joint_log_volume_nats",
       "metrics": {
         "joint_log_volume_nats": {
@@ -123,11 +115,6 @@
           "higher_is_better": false,
           "coefficient": -0.02,
           "description": "Volume of the rotation marginal. Lightly weighted due to saturation."
-        },
-        "solve_time_ms": {
-          "higher_is_better": false,
-          "coefficient": -0.10,
-          "description": "Average solve time per problem in milliseconds."
         },
         "success_rate": {
           "higher_is_better": true,
@@ -156,7 +143,7 @@
     },
     "synthetic_pose_uncertainty_alpha04_hidden": {
       "description": "Hidden held-out test slice for the alpha=0.4 synthetic benchmark. Uses joint compactness as the primary metric to discriminate methods.",
-      "weight": 0.001,
+      "weight": 0.175,
       "primary_metric": "joint_log_volume_nats",
       "metrics": {
         "joint_log_volume_nats": {
@@ -179,11 +166,6 @@
           "coefficient": -0.02,
           "description": "Volume of the rotation marginal."
         },
-        "solve_time_ms": {
-          "higher_is_better": false,
-          "coefficient": -0.05,
-          "description": "Average solve time per problem in milliseconds."
-        },
         "success_rate": {
           "higher_is_better": true,
           "coefficient": 1.0,
@@ -194,6 +176,12 @@
         "slue_rm_order1": {
           "type": "proposed",
           "joint_log_volume_nats": 11.937
+        },
+        "slue_rm_order1_split": {
+          "type": "baseline"
+        },
+        "spherical_baseline": {
+          "type": "baseline"
         }
       }
     }

@@ -1,32 +1,25 @@
-# Design Notes — Train/Test Evaluation
+# Design Notes - Train/Test Evaluation
 
-## What I checked
+## What I Checked
 
-### Failure mode: evaluate_test.sh copy-pasted from evaluate_train.sh
-Checked: Both scripts pass bash -n and reference the correct directories and output files. **Result: PASS.**
+- `scripts/evaluate_train.sh` and `scripts/evaluate_test.sh` call the intended slice-specific evaluator and write to `scoring/scores_train.json` / `scoring/scores_test.json`.
+- Both split evaluators read saved prediction artifacts and rescore them; they do not call the method implementation or regenerate method outputs.
+- `eval/train/` and `eval/test/` do not import from each other.
+- `scoring/reference.json` has no paper-agreement metrics. Metrics measure coverage, compactness, and success directly.
+- `scoring/scores_train.json` and `scoring/scores_test.json` are absent, as required for this design-only iteration.
 
-### Failure mode: hardcoded method default in either script
-Checked: Both scripts enumerate methods from disk via `--include-method` option. No `METHOD_NAME="${3:-some_default}"` hardcoding. **Result: PASS.**
+## What I Changed
 
-### Failure mode: paper-agreement metrics in reference.json
-Checked: No metric contains `author`, `paper`, `published`, `vs_paper`, `deviation_from_paper`, `reproduction_error`, or `fit_to_published`. All metrics have `higher_is_better`, `coefficient`, and `description` fields. **Result: PASS.**
+- Removed the hardcoded alpha=0.4 method filter from both `scripts/evaluate_train.sh` and `scripts/evaluate_test.sh`. The wrappers now score every method present in the prediction artifact for both alpha settings, so future method names are not silently skipped.
+- Removed wall-clock `solve_time_ms` from split score emission, ranked metric definitions, and reference result fields. Existing prediction files may still contain solve-time diagnostics, but train/test scores now use machine-independent quantities only.
+- Added explicit `_slice` markers to train/test score files so runner-produced artifacts are distinguishable.
+- Reweighted `scoring/reference.json` so visible and hidden experiments each carry half of the total experiment weight while preserving the alpha=0.1 / alpha=0.4 ratio. This makes the held-out slice materially affect the gym instead of being effectively zero-weighted.
+- Added non-paper baseline method entries for alpha=0.4 reference experiments so current artifacts with all methods can validate without requiring a name filter.
+- Removed train/test comments that described how the hidden split was selected from frozen prediction behavior.
 
-### Failure mode: leakage between train and test
-Checked: `eval/train/` and `eval/test/` are independent. Neither imports from the other. **Result: PASS.**
+## Runtime Concerns For The Runner
 
-### Failure mode: score stub files present
-Checked: Deleted `scoring/scores_train.json` and `scoring/scores_test.json` — these are produced by the runner iteration. **Result: PASS.**
-
-### Runtime concerns
-- **Metric saturation**: `rotation_volume` saturates at ~3,053,628 deg³ (near 90° cap) in the reduced benchmark. Coefficient is -0.02, so this has minimal scoring impact.
-- **Split style**: Data partition with disjoint problem indices. Train validates correctness (coverage primary), test validates efficiency (joint_log_volume_nats primary).
-- **Revised split**: Train uses indices [0, 2, 5, 9, 10], test uses [1, 3, 4, 6, 7, 8, 11]. This creates a larger held-out compactness gap (0.018 nats) compared to the original 5/5 split (~0.005 nats).
-
-## Design assessment
-
-**Split style**: Data partition with disjoint problem indices. Train validates correctness (coverage primary), test validates efficiency (joint_log_volume_nats primary). This is appropriate for this paper: coverage is a validity requirement that is hard to game without genuinely improving the method, while compactness is the optimization target.
-
-**Anti-shortcut quality**: The test slice uses joint_log_volume_nats as primary metric. A method that overfits to train coverage without improving compactness would show higher joint_log_volume_nats on test.
-
-## Validation result
-All checks pass. The gym is ready for use.
+- The reduced synthetic benchmark is small: train uses 5 problems and test uses 7. The runner should watch for saturation, especially `coverage` and `rotation_volume`.
+- `rotation_volume` is already lightly weighted because the current reduced benchmark can hit the angular cap.
+- The split still depends on prediction artifacts containing per-problem arrays with lengths matching `metadata.n_problems`. A future method must keep that artifact contract for both alpha settings.
+- I did not run train/test evaluators or produce numeric scores in this iteration, per the design-only instruction.

@@ -2,8 +2,8 @@
 # Once you set action to 'done', STOP immediately.
 # Do NOT sleep, poll, or wait. The system reads this file
 # only after your turn ends.
-action: pending
+action: done
 gpus: 0
 test: false
 milestone: secondary_claims
-notes: ""
+notes: "Improvements: removed alpha=0.4 method-name filter, removed wall-clock runtime from split scoring/reference, added slice markers, and reweighted hidden tests to matter. Notes: small reduced benchmark; runner should watch for coverage/rotation saturation."

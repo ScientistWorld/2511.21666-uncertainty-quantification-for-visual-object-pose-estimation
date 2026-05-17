@@ -53,4 +53,4 @@ if [ ! -f "$alpha01_predictions" ]; then
 fi
 
 run_single_eval "$alpha01_predictions" "synthetic_pose_uncertainty_alpha01_hidden" "0"
-run_single_eval "$alpha04_predictions" "synthetic_pose_uncertainty_alpha04_hidden" "1" "slue_rm_order1"
+run_single_eval "$alpha04_predictions" "synthetic_pose_uncertainty_alpha04_hidden" "1"

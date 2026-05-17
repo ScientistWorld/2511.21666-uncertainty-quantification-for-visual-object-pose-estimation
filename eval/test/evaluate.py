@@ -17,10 +17,8 @@ from eval.evaluate import evaluate_method
 
 
 def split_indices(n_problems: int) -> list[int]:
-    # Hidden counterpart to eval/train/evaluate.py. The first executed 5/5
-    # split produced a negligible compactness gap on the frozen predictions, so
-    # this held-out set is rebalanced to increase train/test separation while
-    # staying on the same synthetic benchmark and metric family.
+    # Fixed held-out subset for the final anti-shortcut check. It stays on the
+    # same synthetic benchmark as train while using different problem instances.
     balanced = [1, 3, 4, 6, 7, 8, 11]
     if n_problems >= 12:
         return balanced
@@ -39,6 +37,15 @@ def slice_method(method: dict, indices: list[int], n_problems: int) -> dict:
         else:
             sliced[key] = value
     return sliced
+
+
+def ranked_metrics(metrics: dict) -> dict:
+    """Keep only machine-independent metrics used by the split reference."""
+    return {
+        key: value
+        for key, value in metrics.items()
+        if key != "solve_time_ms"
+    }
 
 
 def parse_args() -> argparse.Namespace:
@@ -87,7 +94,8 @@ def main() -> None:
         if included and name not in included:
             continue
         sliced_method = slice_method(method, indices, len(problems))
-        results[name], diagnostics[name] = evaluate_method(name, sliced_method, sliced_problems)
+        method_results, diagnostics[name] = evaluate_method(name, sliced_method, sliced_problems)
+        results[name] = ranked_metrics(method_results)
         print(f"{name}: {results[name]}")
         print(f"{name} diagnostics: {diagnostics[name]}")
 
@@ -99,6 +107,7 @@ def main() -> None:
         scores = {"experiments": {}}
 
     scores["experiments"][args.experiment_name] = {
+        "_slice": "test",
         "results": results,
         "_diagnostics": diagnostics,
     }
