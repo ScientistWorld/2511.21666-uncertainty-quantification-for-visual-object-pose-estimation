@@ -6,7 +6,6 @@
           "coverage": 1.0,
           "translation_volume": 366.8835235642102,
           "rotation_volume": 3053628.059289278,
-          "solve_time_ms": 308.2438975009912,
           "success_rate": 1.0,
           "joint_log_volume_nats": 11.928739146892221
         },
@@ -14,7 +13,6 @@
           "coverage": 1.0,
           "translation_volume": 47.93160652884587,
           "rotation_volume": 3053628.059289278,
-          "solve_time_ms": 87.83733716700226,
           "success_rate": 1.0,
           "joint_log_volume_nats": 8.835817361787603
         },
@@ -22,7 +20,6 @@
           "coverage": 1.0,
           "translation_volume": 649.7305802273091,
           "rotation_volume": 3053628.059289278,
-          "solve_time_ms": 21961.50104808233,
           "success_rate": 1.0,
           "joint_log_volume_nats": 5.581891270863124
         },
@@ -30,7 +27,6 @@
           "coverage": 1.0,
           "translation_volume": 154.42652545183338,
           "rotation_volume": 3053628.059289278,
-          "solve_time_ms": 114.37127709117097,
           "success_rate": 1.0,
           "joint_log_volume_nats": 14.427914083272164
         }
@@ -60,7 +56,6 @@
           "coverage": 1.0,
           "translation_volume": 366.93369496769355,
           "rotation_volume": 3053628.059289278,
-          "solve_time_ms": 306.30920857947785,
           "success_rate": 1.0,
           "joint_log_volume_nats": 11.928801562040226
         }
