@@ -45,6 +45,8 @@ The second-order SOS projected translation marginal is worse than first order on
 - The split-evaluation pass completed on 2026-04-24. After one weak first split, the final visible/test partition produced `joint_log_volume_nats` gaps of 0.0184 (alpha=0.1) and 0.0182 (alpha=0.4) for `slue_rm_order1`, with larger held-out gaps for `slue_rm_order1_split` (0.0535) and `slue_quat_order2` (0.7285).
 - The reduced synthetic split still saturates `coverage` and `rotation_volume`, so the most trustworthy held-out signal in this gym is compactness (`joint_log_volume_nats` and translation volume), not correctness coverage.
 - The proposed first-order SLUE method remains worse than the split and SOS2 variants on hidden compactness, so future improve-mode agents can beat the current baseline without inventing a new algorithmic family.
+- On 2026-05-17, a fresh audit corrected the method briefing's S-lemma LMI description and fixed an unused rotation-marginal helper bug in `data/synthetic_pose.py`.
+- `python3 validate.py --compare` passes on the login node after the documentation/reference fixes. The full NumPy-based scoring refresh must run inside the packaged container because local Python does not have NumPy installed.
 
 ## What Remains
 

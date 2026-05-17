@@ -1,7 +1,7 @@
 {
   "experiments": {
     "synthetic_pose_uncertainty_alpha01": {
-      "description": "Reduced synthetic analogue of the paper's alpha=0.1 setting. The executed split shows coverage saturates on this small benchmark, so joint compactness is the primary train signal while coverage remains a validity constraint.",
+      "description": "Reduced synthetic analogue of the paper's alpha=0.1 setting. Coverage is anchored to the paper-reported LM-O first-order SLUE value; joint compactness is a reduced-gym anchor because the paper reports compactness mainly as plots rather than exact table values.",
       "weight": 0.325,
       "primary_metric": "joint_log_volume_nats",
       "metrics": {
@@ -49,7 +49,7 @@
       }
     },
     "synthetic_pose_uncertainty_alpha04": {
-      "description": "Reduced synthetic analogue of the paper's alpha=0.4 setting. The executed split shows coverage saturates on this small benchmark, so joint compactness is the primary train signal while coverage remains a validity constraint.",
+      "description": "Reduced synthetic analogue of the paper's alpha=0.4 setting. Coverage is anchored to the paper-reported LM-O first-order SLUE value; joint compactness is a reduced-gym anchor because the paper reports compactness mainly as plots rather than exact table values.",
       "weight": 0.175,
       "primary_metric": "joint_log_volume_nats",
       "metrics": {
@@ -94,7 +94,7 @@
       }
     },
     "synthetic_pose_uncertainty_alpha01_hidden": {
-      "description": "Hidden held-out test slice for the alpha=0.1 synthetic benchmark. Uses joint compactness as the primary metric to discriminate methods that maintain coverage. Train slice (synthetic_pose_uncertainty_alpha01) validates correctness; this slice validates efficiency.",
+      "description": "Hidden held-out test slice for the alpha=0.1 synthetic benchmark. Coverage is anchored to the same paper-reported LM-O first-order SLUE value; joint compactness is the reduced-gym held-out ranking target.",
       "weight": 0.325,
       "primary_metric": "joint_log_volume_nats",
       "metrics": {
@@ -127,6 +127,7 @@
       "results": {
         "slue_rm_order1": {
           "type": "proposed",
+          "coverage": 0.911,
           "joint_log_volume_nats": 11.937
         },
         "slue_rm_order1_split": {
@@ -144,7 +145,7 @@
       }
     },
     "synthetic_pose_uncertainty_alpha04_hidden": {
-      "description": "Hidden held-out test slice for the alpha=0.4 synthetic benchmark. Uses joint compactness as the primary metric to discriminate methods.",
+      "description": "Hidden held-out test slice for the alpha=0.4 synthetic benchmark. Coverage is anchored to the same paper-reported LM-O first-order SLUE value; joint compactness is the reduced-gym held-out ranking target.",
       "weight": 0.175,
       "primary_metric": "joint_log_volume_nats",
       "metrics": {
@@ -177,6 +178,7 @@
       "results": {
         "slue_rm_order1": {
           "type": "proposed",
+          "coverage": 0.458,
           "joint_log_volume_nats": 11.937
         },
         "slue_rm_order1_split": {

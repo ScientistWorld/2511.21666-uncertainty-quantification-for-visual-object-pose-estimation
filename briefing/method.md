@@ -11,7 +11,8 @@ The S-lemma states that for a single quadratic constraint, the primal (checking 
 
 The bounding ellipsoid problem is:
 - Maximize log det(H) (minimize volume)
-- Subject to: W(H) ≽ 0 (under multipliers λ_i ≥ 0 for inequalities, η_j for equalities)
+- Subject to the generalized S-lemma LMI:
+  W(H) ⪯ Σ_i λ_i A_i + Σ_j η_j Q_j, with λ_i ≥ 0 for inequalities and free η_j for equalities
 
 Where W(H) encodes the ellipsoid constraint (x-center)^T H (x-center) ≤ 1.
 

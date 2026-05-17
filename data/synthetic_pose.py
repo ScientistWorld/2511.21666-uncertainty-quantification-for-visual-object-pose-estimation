@@ -350,7 +350,7 @@ def marginalize_joint_ellipsoid(H, mode='translation'):
             H_inv_r = H_inv[0:4, 0:4]
         else:
             H_inv_r = H_inv[:-3, :-3]
-        H_r = np.linalg.inv(H_inv_r + 1e-10 * np.eye(H_r.shape[0]))
+        H_r = np.linalg.inv(H_inv_r + 1e-10 * np.eye(H_inv_r.shape[0]))
         return H_r
 
 

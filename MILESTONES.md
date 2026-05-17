@@ -52,5 +52,11 @@
 - Final hidden-minus-visible `joint_log_volume_nats` gaps are about 0.018 for `slue_rm_order1` at both alpha settings, 0.053 for the split ablation, and 0.728 for the SOS2 path.
 - Coverage remains saturated at 1.0 across the reduced split, so the hidden compactness metric is the main anti-shortcut signal; the gym is usable but still limited by the synthetic benchmark.
 
+### [2026-05-17 19:20] - secondary_claims
+- Audited the existing reduced reproduction with parallel paper/code inspectors.
+- Corrected the method briefing's generalized S-lemma LMI statement and clarified that reduced synthetic joint compactness anchors are gym targets rather than exact paper-tabulated values.
+- Fixed an unused rotation-marginal helper bug in `data/synthetic_pose.py`.
+- `python3 validate.py --compare` passes on the login node; submitting a CPU container test to regenerate full score artifacts from the packaged run path.
+
 ## Stop Justification
 - Completed at milestone `secondary_claims`.

@@ -1,5 +1,5 @@
-action: done
+action: submit
 gpus: 0
-test: false
+test: true
 milestone: secondary_claims
-notes: "Packaging audit complete: no external artifacts are required; download.sh is self-contained for procedural synthetic data."
+notes: "CPU container test to regenerate packaged SLUE synthetic scores after audit fixes."
