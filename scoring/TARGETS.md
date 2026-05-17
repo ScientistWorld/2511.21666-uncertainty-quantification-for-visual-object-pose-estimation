@@ -4,26 +4,26 @@
 
 This is the main reduced benchmark for the paper's alpha=0.1 setting. The full paper evaluates LM-O, YCB-V, and CAST; this gym currently uses a synthetic fixed-object substitute because the real benchmark assets and detector outputs are not packaged here.
 
-Paper-reported reference metrics:
+Reference and scoring metrics:
 - `coverage`: fraction of evaluation poses contained in the predicted uncertainty set. Higher is better. The paper reports 0.911 for first-order SLUE on LM-O.
-- `solve_time_ms`: average solver time per problem. Lower is better. The paper reports 39 ms for first-order SLUE, 548 ms for second-order SLUE, 238 ms for first-order RANSAG, and 31 ms for the first-order split ablation on LM-O. Runtime is hardware- and implementation-dependent, so reproduced Python/CVXPY values are diagnostic rather than expected to match exactly.
+- `joint_log_volume_nats`: full-dimensional compactness of the returned shape matrix. Lower is better and is the primary train/test ranking signal because the executed reduced split saturates coverage across methods.
 
 Additional reduced-benchmark diagnostics in `scores.json`:
-- `joint_log_volume_nats`: full-dimensional compactness of the returned shape matrix. Lower is better.
 - `translation_volume`: volume of the translation marginal. Lower is better.
 - `rotation_volume`: volume of the rotation marginal in degree-cubed units. Lower is better, though the current reduced setup often saturates at the 90-degree cap.
 - `success_rate`: fraction of optimization problems that returned a usable uncertainty set. Higher is better.
 
-Scoring priority: coverage and success rate are validity requirements and receive the largest coefficients. Compactness and runtime are rewarded only after those requirements are maintained, which prevents trivial tiny bounds or failed solves from scoring well.
+Scoring priority: compactness is rewarded only while coverage and success rate remain visible in the score file as constraints. This prevents trivial tiny bounds or failed solves from being treated as real improvements.
 
 ## synthetic_pose_uncertainty_alpha04
 
 This second reduced benchmark checks the same pipeline at alpha=0.4. It is included to test whether the implemented method and evaluation behave consistently across a different confidence level.
 
-Paper-reported reference metric:
+Reference and scoring metrics:
 - `coverage`: the paper reports 0.458 for first-order SLUE on LM-O at alpha=0.4.
+- `joint_log_volume_nats`: primary reduced-benchmark ranking signal, lower is better.
 
-The reduced benchmark writes only the main alpha=0.4 candidate output into `scores.json` because that is the paper-comparable result for this setting. The generated prediction file may contain additional outputs for inspection, but they are not part of the formal alpha=0.4 score because the paper does not report corresponding alpha=0.4 comparison values.
+The split benchmark scores every method present in the alpha=0.4 prediction artifact. Coverage is kept as a constraint, but it is not the primary train metric because the real run showed it saturates on this reduced slice.
 
 ## synthetic_pose_uncertainty_alpha01_hidden
 

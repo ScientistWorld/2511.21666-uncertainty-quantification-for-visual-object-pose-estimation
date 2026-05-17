@@ -1,4 +1,4 @@
 action: submit
 gpus: 0
 test: false
-notes: "Run evaluate_train.sh and evaluate_test.sh against saved final predictions; populate split scores and run post-design validation."
+notes: "Re-run split scoring after switching saturated train primary metrics from coverage to joint compactness."
