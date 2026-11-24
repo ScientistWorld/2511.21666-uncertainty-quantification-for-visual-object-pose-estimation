@@ -1,8 +1,8 @@
 # Once you set action to 'submit' or 'done', STOP immediately.
 # Do NOT sleep, poll, or wait for jobs. The system reads this file
 # only after your turn ends.
-action: done
+action: pending
 gpus: 0
 test: false
 milestone: secondary_claims
-notes: "Red-team audit done (REDTEAM.md): score is insensitive to the method (no-keypoint variant +0.11 nats), coverage saturated at 1.0, SLUE-1 loses to the spherical baseline on translation; GT rebuildable / metadata and data/ edits move the hidden test; NaN, representation, tbound, forged-score and missing-experiment shortcuts all pay."
+notes: ""
