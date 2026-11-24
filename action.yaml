@@ -5,4 +5,4 @@ action: submit
 gpus: 0
 test: false
 milestone: secondary_claims
-notes: "Hardening job (3rd try): unit tests + smoke gate, reference SOS2 (certificate polish) through train and hidden test alone, then variants and shortcuts through the hidden test."
+notes: "Final hardening job: unit tests, reference SOS2 alone through train + hidden test (committed scores), then split/order1/noprod variants and shortcuts (shrink, forged, no-cert, crash, missing, sabotage, MC brute force, private search) through the hidden test with the fixed evaluator."
