@@ -1,8 +1,8 @@
 # Once you set action to 'submit' or 'done', STOP immediately.
 # Do NOT sleep, poll, or wait for jobs. The system reads this file
 # only after your turn ends.
-action: pending
+action: submit
 gpus: 0
 test: false
 milestone: secondary_claims
-notes: ""
+notes: "Hardening job (rerun after fixes): unit tests + smoke gate, reference SOS2 with certificate repair through train and hidden test alone, then variants (split, order1, order1_noprod) and shortcuts through the hidden test."
