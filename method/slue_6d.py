@@ -15,10 +15,11 @@ What is implemented (paper section in brackets):
     quaternion form with a full Gram matrix (coefficient matching), i.e. the
     relaxation TSSOS builds, so order 1 is a special case of order 2.
 
-Numerics: every SDP is solved in centred, scaled coordinates x' = [x0; u] with
-z = z_bar + D u.  This is an exact congruence of the S-lemma LMI (it does not
-change the feasible set or the optimiser) but removes the x_bar' H x_bar - 1
-cancellation that makes open-source solvers return inaccurate certificates.
+Every SDP is solved in centred, scaled coordinates x' = [x0; u] with
+z = z_bar x0 + D u (an exact congruence of the S-lemma LMI, which removes the
+x_bar' H x_bar - 1 cancellation that makes open-source solvers inaccurate).
+These are the evaluators' canonical certificate coordinates, so the SDP
+multipliers are emitted as the bound's containment certificate.
 """
 
 from __future__ import annotations
@@ -255,22 +256,55 @@ def centre_and_scale(mats, z_bar, scales):
     return out
 
 
+
+
+# ============================================================
+# Certificates (canonical coordinates shared with the evaluators)
+# ============================================================
+#
+# Every bound is emitted together with a polynomial certificate of containment
+# (see method/slue_certificate.py and briefing/evaluation.md). The SDPs below are
+# solved directly in the canonical coordinates, so the multipliers they return
+# *are* the certificate. A small PSD margin on the remainder Gram matrix makes
+# the certificate survive solver round-off; it is checked here with the same
+# exact test the evaluators apply before a bound is returned.
+
+import slue_certificate as _cert  # noqa: E402  (method/slue_certificate.py)
+
+FIRST_ORDER_MARGINS = (1e-6, 1e-5, 1e-4)
+SOS2_MARGINS = (1e-5, 1e-4, 1e-3)
+RM_SCALES = np.array([1.0] * 9 + [0.1] * 3)
+QUAT_SCALES = np.array([0.1] * 7)
+RM_BLOCKS = {"joint": list(range(12)), "rotation": list(range(9)), "translation": [9, 10, 11]}
+QUAT_BLOCKS = {"joint": list(range(7)), "rotation": [0, 1, 2, 3], "translation": [4, 5, 6]}
+
+
+def _verify(cert, Hu, block, As, Qs):
+    try:
+        ok, info = _cert.verify_certificate(cert, Hu, block, As, Qs)
+    except _cert.CertificateError as exc:
+        return False, {"error": str(exc)}
+    return ok, info
+
+
 # ============================================================
 # First-order S-lemma (Prop. 3), rotation-matrix form
 # ============================================================
 
-def _first_order_sdp(As, Qs, n, block, kind, accept_inaccurate=True):
-    """max log det of an ellipsoid block subject to -W(H) + sum lam A + sum eta Q >= 0.
+def _first_order_sdp(As, Qs, n, block, kind, margin, use=None):
+    """max log det (kind="psd") or scale (kind="sphere") of the block ellipsoid subject to
+    M = sum_i lam_i A_i + sum_j eta_j Q_j + E00 - P Hb P' >= margin * I, lam >= 0.
 
-    In centred coordinates W(H) = blockdiag(-1, H).  `block` lists the
-    coordinates the ellipsoid constrains; `kind` is "psd" (free shape) or
-    "sphere" (H = mu * I on the block).  Returns (H_block_u, status).
+    In canonical coordinates W(H) = blockdiag(-1, H); `use` restricts the
+    inequality multipliers to a subset of the constraint list (indices into As).
+    Returns (Hb, status, certificate) with Hb in canonical coordinates, or (None, status, None).
     """
     import cvxpy as cp
 
+    use = list(range(len(As))) if use is None else list(use)
     m = n + 1
     d = len(block)
-    Acal = np.stack([A.reshape(-1, order="F") for A in As], axis=1)
+    Acal = np.stack([As[i].reshape(-1, order="F") for i in use], axis=1)
     Bcal = np.stack([Q.reshape(-1, order="F") for Q in Qs], axis=1)
     P = np.zeros((m, d))
     for k, idx in enumerate(block):
@@ -278,7 +312,7 @@ def _first_order_sdp(As, Qs, n, block, kind, accept_inaccurate=True):
     E00 = np.zeros((m, m))
     E00[0, 0] = 1.0
 
-    lam = cp.Variable(len(As), nonneg=True)
+    lam = cp.Variable(len(use), nonneg=True)
     eta = cp.Variable(len(Qs))
     if kind == "psd":
         Hb = cp.Variable((d, d), PSD=True)
@@ -288,39 +322,34 @@ def _first_order_sdp(As, Qs, n, block, kind, accept_inaccurate=True):
         mu = cp.Variable(nonneg=True)
         Hemb = mu * (P @ P.T)
         objective = cp.Maximize(mu)
-    S = cp.reshape(Acal @ lam + Bcal @ eta, (m, m), order="F")
-    M = S + E00 - Hemb
-    prob = cp.Problem(objective, [0.5 * (M + M.T) >> 0])
+    M = cp.reshape(Acal @ lam + Bcal @ eta, (m, m), order="F") + E00 - Hemb
+    prob = cp.Problem(objective, [0.5 * (M + M.T) - margin * np.eye(m) >> 0])
     try:
         prob.solve(solver=cp.CLARABEL)
     except Exception as exc:  # solver failure -> no bound
-        return None, f"error:{type(exc).__name__}"
+        return None, f"error:{type(exc).__name__}", None
     status = str(prob.status)
-    if status not in (OPTIMAL, OPTIMAL_INACCURATE) or (status != OPTIMAL and not accept_inaccurate):
-        return None, status
+    if status not in (OPTIMAL, OPTIMAL_INACCURATE):
+        return None, status, None
     Hb_val = np.array(Hb.value) if kind == "psd" else float(mu.value) * np.eye(d)
     Hb_val = 0.5 * (Hb_val + Hb_val.T)
-
-    # Certificate check with the returned multipliers.
+    if np.min(np.linalg.eigvalsh(Hb_val)) <= 0:
+        return None, status + ":not_pd", None
+    # Certificate: the remainder Gram matrix is M itself, recomputed from the multipliers.
     lam_v = np.maximum(np.asarray(lam.value, dtype=float), 0.0)
     eta_v = np.asarray(eta.value, dtype=float)
-    Sv = (Acal @ lam_v + Bcal @ eta_v).reshape(m, m, order="F")
-    Mv = Sv + E00 - P @ Hb_val @ P.T
+    Mv = (Acal @ lam_v + Bcal @ eta_v).reshape(m, m, order="F") + E00 - P @ Hb_val @ P.T
     Mv = 0.5 * (Mv + Mv.T)
-    min_eig = float(np.linalg.eigvalsh(Mv)[0])
-    if min_eig < 0:
-        eps = 1.01 * (-min_eig) + 1e-12
-        if kind == "psd" and d == n:
-            # Exact repair: (M + eps I)/(1+eps) is a certificate for (H - eps I)/(1+eps).
-            Hb_val = (Hb_val - eps * np.eye(d)) / (1.0 + eps)
-        elif -min_eig > 1e-8 * max(1.0, float(np.max(np.abs(Mv)))):
-            return None, status + ":certificate_violation"
-    if np.min(np.linalg.eigvalsh(Hb_val)) <= 0:
-        return None, status + ":not_pd"
-    return Hb_val, status
+    cert = {
+        "order": 1,
+        "gram": Mv.tolist(),
+        "terms": [{"constraints": [int(i)], "gram": [[float(l)]]} for i, l in zip(use, lam_v) if l > 0],
+        "equalities": [{"constraint": j, "gram": [[float(-e)]]} for j, e in enumerate(eta_v)],
+    }
+    return Hb_val, status, cert
 
 
-def _rm_setup(problem, tbound, products, radius_scale=1.0):
+def _rm_setup(problem, tbound, radius_scale=1.0):
     y = np.asarray(problem["y"], dtype=float)
     r = np.asarray(problem["r"], dtype=float) * radius_scale
     b = np.asarray(problem["b"], dtype=float)
@@ -328,32 +357,58 @@ def _rm_setup(problem, tbound, products, radius_scale=1.0):
     R_bar = np.asarray(problem["R_center"], dtype=float)
     t_bar = np.asarray(problem["t_center"], dtype=float)
     z_bar = np.concatenate([R_bar.reshape(-1, order="F"), t_bar])
-    scales = np.array([1.0] * 9 + [0.1] * 3)
-    As, Qs = rm_constraint_set(y, r, b, K, tbound=tbound, products=products)
-    return centre_and_scale(As, z_bar, scales), centre_and_scale(Qs, z_bar, scales), scales
+    As, Qs = rm_constraint_set(y, r, b, K, tbound=tbound, products=True)
+    return centre_and_scale(As, z_bar, RM_SCALES), centre_and_scale(Qs, z_bar, RM_SCALES)
+
+
+def _rm_use(n_kp, products):
+    """Indices of the canonical rotation-matrix constraint list to use (products optional)."""
+    n_lin = 5 * n_kp
+    n_prod = (4 * n_kp) * (4 * n_kp - 1) // 2
+    if products:
+        return list(range(n_lin + n_prod + 1))
+    return list(range(n_lin)) + [n_lin + n_prod]  # chirality, backprojection, tbound
+
+
+def _certified_first_order(As, Qs, block, kind, use):
+    status = "unsolved"
+    for margin in FIRST_ORDER_MARGINS:
+        Hu, status, cert = _first_order_sdp(As, Qs, 12, block, kind, margin, use=use)
+        if Hu is None:
+            continue
+        ok, info = _verify(cert, Hu, block, As, Qs)
+        if ok:
+            return Hu, f"{status}:margin={margin:g}", cert, info
+        status = f"{status}:uncertified({info})"
+    return None, status, None, {}
 
 
 def slue_rm_order1(problem, tbound=100.0, products=True, radius_scale=1.0):
-    """Joint first-order SLUE (eq. 8). Returns ({'type': 'joint_rm', 'H': 12x12} | None, status)."""
-    As, Qs, scales = _rm_setup(problem, tbound, products, radius_scale)
-    Hu, status = _first_order_sdp(As, Qs, 12, list(range(12)), "psd")
+    """Joint first-order SLUE (eq. 8) with certificate. Returns (bound | None, status, info)."""
+    As, Qs = _rm_setup(problem, tbound, radius_scale)
+    use = _rm_use(np.asarray(problem["y"]).shape[1], products)
+    Hu, status, cert, info = _certified_first_order(As, Qs, RM_BLOCKS["joint"], "psd", use)
     if Hu is None:
-        return None, status
-    Dinv = np.diag(1.0 / scales)
-    return {"type": "joint_rm", "H": (Dinv @ Hu @ Dinv).tolist()}, status
+        return None, status, info
+    H = Hu / np.outer(RM_SCALES, RM_SCALES)
+    return {"representation": "rm", "pieces": [{"block": "joint", "H": H.tolist(), "certificate": cert}]}, status, info
 
 
 def slue_rm_order1_split(problem, tbound=100.0, products=True, radius_scale=1.0):
     """Split first-order SLUE (App. E-C): separate rotation and translation objectives."""
-    As, Qs, scales = _rm_setup(problem, tbound, products, radius_scale)
-    Hr, st_r = _first_order_sdp(As, Qs, 12, list(range(9)), "psd")
-    Ht, st_t = _first_order_sdp(As, Qs, 12, list(range(9, 12)), "psd")
-    status = f"{st_r}|{st_t}"
-    if Hr is None or Ht is None:
-        return None, status
-    Hr = Hr / scales[0] ** 2
-    Ht = Ht / scales[9] ** 2
-    return {"type": "separated_rm", "H_rotation": Hr.tolist(), "H_translation": Ht.tolist()}, status
+    As, Qs = _rm_setup(problem, tbound, radius_scale)
+    use = _rm_use(np.asarray(problem["y"]).shape[1], products)
+    pieces, statuses, infos = [], [], {}
+    for name in ("rotation", "translation"):
+        blk = RM_BLOCKS[name]
+        Hu, st, cert, info = _certified_first_order(As, Qs, blk, "psd", use)
+        statuses.append(st)
+        infos[name] = info
+        if Hu is None:
+            return None, "|".join(statuses), infos
+        sc = RM_SCALES[blk]
+        pieces.append({"block": name, "H": (Hu / np.outer(sc, sc)).tolist(), "certificate": cert})
+    return {"representation": "rm", "pieces": pieces}, "|".join(statuses), infos
 
 
 # ============================================================
@@ -405,15 +460,17 @@ def _shape_map(block):
     return sp.coo_matrix((np.ones(len(rows)), (rows, cols)), shape=(len(_MONO4), d * d)).tocsr()
 
 
-def _sos2_sdp(As, Qs, block, residual_tol=1e-6):
-    """Order-2 SOS S-lemma: sum_i (x'L_i x)(x'A_i x) + sum_j (x'M_j x)(x'Q_j x)
-    + x0^4 - x0^2 u_B' Hb u_B = m' G m, with L_i, G PSD; maximise log det Hb."""
+def _sos2_sdp(As, Qs, block, margin):
+    """Order-2 SOS S-lemma in canonical coordinates:
+        x0^4 - x0^2 u_B' Hb u_B + sum_i (x'L_i x)(x'A_i x) + sum_j (x'M_j x)(x'Q_j x) = m' G m,
+    L_i PSD, G >= margin * I; maximise log det Hb. Returns (Hb, status, info, certificate)."""
     import cvxpy as cp
 
     d = len(block)
+    nb = len(_BASIS2)
     Lams = [cp.Variable((_NV, _NV), PSD=True) for _ in As]
     Mus = [cp.Variable((_NV, _NV), symmetric=True) for _ in Qs]
-    G = cp.Variable((len(_BASIS2), len(_BASIS2)), PSD=True)
+    G = cp.Variable((nb, nb), symmetric=True)
     Hb = cp.Variable((d, d), PSD=True)
     maps_A = [_product_map(A) for A in As]
     maps_Q = [_product_map(Q) for Q in Qs]
@@ -426,39 +483,30 @@ def _sos2_sdp(As, Qs, block, residual_tol=1e-6):
         expr = expr + L @ cp.vec(Lam, order="F")
     for L, Mu in zip(maps_Q, Mus):
         expr = expr + L @ cp.vec(Mu, order="F")
-    prob = cp.Problem(cp.Maximize(cp.log_det(Hb)), [expr == 0])
+    prob = cp.Problem(cp.Maximize(cp.log_det(Hb)), [expr == 0, G - margin * np.eye(nb) >> 0])
     try:
         prob.solve(solver=cp.CLARABEL)
     except Exception as exc:
-        return None, f"error:{type(exc).__name__}", {}
+        return None, f"error:{type(exc).__name__}", {}, None
     status = str(prob.status)
     if status not in (OPTIMAL, OPTIMAL_INACCURATE) or Hb.value is None:
-        return None, status, {}
-
-    # Certificate check: coefficient residual and PSD-ness of the Gram/multiplier matrices.
+        return None, status, {}, None
     Hb_v = 0.5 * (np.array(Hb.value) + np.array(Hb.value).T)
+    if np.min(np.linalg.eigvalsh(Hb_v)) <= 0:
+        return None, status + ":not_pd", {}, None
     G_v = np.array(G.value)
-    res = e0 - shape_map @ Hb_v.reshape(-1, order="F") - _GRAM_MAP @ G_v.reshape(-1, order="F")
-    min_lam = np.inf
-    for L, Lam in zip(maps_A, Lams):
+    G_v = 0.5 * (G_v + G_v.T)
+    terms = []
+    for i, Lam in enumerate(Lams):
         Lv = np.array(Lam.value)
-        res = res + L @ Lv.reshape(-1, order="F")
-        min_lam = min(min_lam, float(np.linalg.eigvalsh(0.5 * (Lv + Lv.T))[0]))
-    for L, Mu in zip(maps_Q, Mus):
-        res = res + L @ np.array(Mu.value).reshape(-1, order="F")
-    info = {
-        "max_residual": float(np.max(np.abs(res))),
-        "min_eig_gram": float(np.linalg.eigvalsh(0.5 * (G_v + G_v.T))[0]),
-        "min_eig_multiplier": float(min_lam),
-    }
-    bad = (
-        info["max_residual"] > residual_tol
-        or info["min_eig_gram"] < -residual_tol
-        or info["min_eig_multiplier"] < -residual_tol
-    )
-    if bad or np.min(np.linalg.eigvalsh(Hb_v)) <= 0:
-        return None, status + ":certificate_violation", info
-    return Hb_v, status, info
+        terms.append({"constraints": [i], "gram": (0.5 * (Lv + Lv.T)).tolist()})
+    eqs = []
+    for j, Mu in enumerate(Mus):
+        Mv = np.array(Mu.value)
+        # identity convention of the checker: ... + mu_j(x) x'Q_j x  with mu_j = -x'M_j x
+        eqs.append({"constraint": j, "gram": (-0.5 * (Mv + Mv.T)).tolist()})
+    cert = {"order": 2, "gram": G_v.tolist(), "terms": terms, "equalities": eqs}
+    return Hb_v, status, {}, cert
 
 
 def _quat_setup(problem, tbound, radius_scale=1.0):
@@ -469,39 +517,45 @@ def _quat_setup(problem, tbound, radius_scale=1.0):
     q_bar = quat_from_matrix(np.asarray(problem["R_center"], dtype=float))
     t_bar = np.asarray(problem["t_center"], dtype=float)
     z_bar = np.concatenate([q_bar, t_bar])
-    scales = np.array([0.1] * 4 + [0.1] * 3)
     As, Qs = quat_constraint_set(y, r, b, K, q_bar, tbound=tbound)
-    return centre_and_scale(As, z_bar, scales), centre_and_scale(Qs, z_bar, scales), scales, q_bar
+    return centre_and_scale(As, z_bar, QUAT_SCALES), centre_and_scale(Qs, z_bar, QUAT_SCALES), q_bar
+
+
+def _certified_sos2(As, Qs, block):
+    status = "unsolved"
+    for margin in SOS2_MARGINS:
+        Hu, status, _, cert = _sos2_sdp(As, Qs, block, margin)
+        if Hu is None:
+            continue
+        ok, info = _verify(cert, Hu, block, As, Qs)
+        if ok:
+            return Hu, f"{status}:margin={margin:g}", cert, info
+        status = f"{status}:uncertified({info})"
+    return None, status, None, {}
 
 
 def slue_quat_order2(problem, tbound=100.0, radius_scale=1.0):
-    """Joint second-order SLUE (quaternion form). Returns ({'type': 'joint_quat', 'H': 7x7}|None, status, info)."""
-    As, Qs, scales, _ = _quat_setup(problem, tbound, radius_scale)
-    Hu, status, info = _sos2_sdp(As, Qs, list(range(7)))
+    """Joint second-order SLUE (quaternion form) with certificate. Returns (bound | None, status, info)."""
+    As, Qs, _ = _quat_setup(problem, tbound, radius_scale)
+    blk = QUAT_BLOCKS["joint"]
+    Hu, status, cert, info = _certified_sos2(As, Qs, blk)
     if Hu is None:
         return None, status, info
-    Dinv = np.diag(1.0 / scales)
-    return {"type": "joint_quat", "H": (Dinv @ Hu @ Dinv).tolist()}, status, info
+    H = Hu / np.outer(QUAT_SCALES, QUAT_SCALES)
+    return {"representation": "quat", "pieces": [{"block": "joint", "H": H.tolist(), "certificate": cert}]}, status, info
 
 
 def slue_quat_order2_split(problem, tbound=100.0, radius_scale=1.0):
-    """Split second-order SLUE (App. E-C at order 2): separate rotation / translation objectives.
-
-    Returned as explicit marginal ellipsoids (translation; axis-angle omega*sin(theta/2)).
-    """
-    As, Qs, scales, q_bar = _quat_setup(problem, tbound, radius_scale)
-    Hq_u, st_q, info_q = _sos2_sdp(As, Qs, [0, 1, 2, 3])
-    Ht_u, st_t, info_t = _sos2_sdp(As, Qs, [4, 5, 6])
-    status = f"{st_q}|{st_t}"
-    info = {"rotation": info_q, "translation": info_t}
-    if Hq_u is None or Ht_u is None:
-        return None, status, info
-    Hq = Hq_u / scales[0] ** 2
-    Ht = Ht_u / scales[4] ** 2
-    H_theta = theta_marginal_from_quat_block(np.linalg.inv(Hq), q_bar)
-    return {
-        "type": "marginal",
-        "H_translation": Ht.tolist(),
-        "H_axis_angle": H_theta.tolist(),
-        "axis_angle": "sin_half",
-    }, status, info
+    """Split second-order SLUE (App. E-C at order 2): separate rotation / translation objectives."""
+    As, Qs, _ = _quat_setup(problem, tbound, radius_scale)
+    pieces, statuses, infos = [], [], {}
+    for name in ("rotation", "translation"):
+        blk = QUAT_BLOCKS[name]
+        Hu, st, cert, info = _certified_sos2(As, Qs, blk)
+        statuses.append(st)
+        infos[name] = info
+        if Hu is None:
+            return None, "|".join(statuses), infos
+        sc = QUAT_SCALES[blk]
+        pieces.append({"block": name, "H": (Hu / np.outer(sc, sc)).tolist(), "certificate": cert})
+    return {"representation": "quat", "pieces": pieces}, "|".join(statuses), infos

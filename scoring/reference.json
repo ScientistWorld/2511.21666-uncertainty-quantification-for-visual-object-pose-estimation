@@ -1,196 +1,635 @@
 {
   "experiments": {
     "synthetic_pose_uncertainty_alpha01": {
-      "description": "Reduced synthetic analogue of the paper's alpha=0.1 setting. Coverage is anchored to the paper-reported LM-O first-order SLUE value; joint compactness is a reduced-gym anchor because the paper reports compactness mainly as plots rather than exact table values.",
-      "weight": 0.325,
-      "primary_metric": "joint_log_volume_nats",
+      "description": "Visible train slice (24 problems), alpha = 0.1: certified ellipsoidal pose-uncertainty bounds; the paper's main confidence level.",
+      "weight": 0.2,
+      "primary_metric": "log10_translation_volume",
       "metrics": {
-        "coverage": {
-          "higher_is_better": true,
-          "coefficient": 2.0,
-          "description": "Fraction of poses contained in the predicted uncertainty bound. This is the main validity metric and should not be sacrificed for compactness."
-        },
-        "translation_volume": {
+        "log10_translation_volume": {
           "higher_is_better": false,
-          "coefficient": -0.25,
-          "description": "Volume of the translation marginal. Lower values are better once coverage remains adequate."
-        },
-        "rotation_volume": {
-          "higher_is_better": false,
-          "coefficient": -0.02,
-          "description": "Volume of the rotation marginal in degree-cubed units. It is lightly weighted because the current reduced benchmark often saturates this metric."
-        },
-        "success_rate": {
-          "higher_is_better": true,
           "coefficient": 1.0,
-          "description": "Fraction of cases that return a usable finite uncertainty bound."
+          "description": "Mean over problems of log10 of the translation-marginal ellipsoid volume (m^3). A problem whose bound is missing, uncertified, or misses a known pose of the constraint set counts at the cap (log10 of the translation-prior ball, 3.622). Headline quantity of the paper (Fig. 6, Tables IV-V)."
         },
-        "joint_log_volume_nats": {
+        "log10_rotation_volume": {
           "higher_is_better": false,
-          "coefficient": -0.25,
-          "description": "Log-volume diagnostic for the full returned shape. Lower values indicate tighter joint bounds, subject to maintaining coverage."
-        }
-      },
-      "results": {
-        "slue_rm_order1": {
-          "type": "proposed",
-          "coverage": 0.911,
-          "joint_log_volume_nats": 11.929
-        },
-        "slue_rm_order1_split": {
-          "type": "proposed",
-          "joint_log_volume_nats": 8.836
-        },
-        "slue_quat_order2": {
-          "type": "proposed",
-          "joint_log_volume_nats": 5.582
-        },
-        "spherical_baseline": {
-          "type": "baseline"
-        }
-      }
-    },
-    "synthetic_pose_uncertainty_alpha04": {
-      "description": "Reduced synthetic analogue of the paper's alpha=0.4 setting. Coverage is anchored to the paper-reported LM-O first-order SLUE value; joint compactness is a reduced-gym anchor because the paper reports compactness mainly as plots rather than exact table values.",
-      "weight": 0.175,
-      "primary_metric": "joint_log_volume_nats",
-      "metrics": {
-        "coverage": {
-          "higher_is_better": true,
-          "coefficient": 2.0,
-          "description": "Fraction of poses contained in the predicted uncertainty bound. This is the main validity metric and should not be sacrificed for compactness."
-        },
-        "translation_volume": {
-          "higher_is_better": false,
-          "coefficient": -0.25,
-          "description": "Volume of the translation marginal. Lower values are better once coverage remains adequate."
-        },
-        "rotation_volume": {
-          "higher_is_better": false,
-          "coefficient": -0.02,
-          "description": "Volume of the rotation marginal in degree-cubed units. It is lightly weighted because the current reduced benchmark often saturates this metric."
-        },
-        "success_rate": {
-          "higher_is_better": true,
-          "coefficient": 1.0,
-          "description": "Fraction of cases that return a usable finite uncertainty bound."
-        },
-        "joint_log_volume_nats": {
-          "higher_is_better": false,
-          "coefficient": -0.25,
-          "description": "Log-volume diagnostic for the full returned shape. Lower values indicate tighter joint bounds, subject to maintaining coverage."
-        }
-      },
-      "results": {
-        "slue_rm_order1": {
-          "type": "proposed",
-          "coverage": 0.458,
-          "joint_log_volume_nats": 11.929
-        },
-        "slue_rm_order1_split": {
-          "type": "proposed",
-          "joint_log_volume_nats": 8.836
-        },
-        "spherical_baseline": {
-          "type": "baseline"
-        }
-      }
-    },
-    "synthetic_pose_uncertainty_alpha01_hidden": {
-      "description": "Hidden held-out test slice for the alpha=0.1 synthetic benchmark. Coverage is anchored to the same paper-reported LM-O first-order SLUE value; joint compactness is the reduced-gym held-out ranking target.",
-      "weight": 0.325,
-      "primary_metric": "joint_log_volume_nats",
-      "metrics": {
-        "joint_log_volume_nats": {
-          "higher_is_better": false,
-          "coefficient": -2.0,
-          "description": "Log-volume diagnostic for the full returned shape. Lower values indicate tighter joint bounds while maintaining coverage."
-        },
-        "coverage": {
-          "higher_is_better": true,
           "coefficient": 0.5,
-          "description": "Fraction of poses contained in the predicted uncertainty bound. Must be maintained above 0.9 for the test to be valid."
+          "description": "Mean over problems of log10 of the axis-angle-marginal ellipsoid volume (deg^3, every semi-axis clipped at 90 deg). Invalid problems count at the cap (6.485). The paper reports rotation bounds as competitive rather than as its headline, hence the smaller coefficient."
         },
-        "translation_volume": {
-          "higher_is_better": false,
-          "coefficient": -0.25,
-          "description": "Volume of the translation marginal. Lower values are better."
-        },
-        "rotation_volume": {
-          "higher_is_better": false,
-          "coefficient": -0.02,
-          "description": "Volume of the rotation marginal. Lightly weighted due to saturation."
-        },
-        "success_rate": {
+        "valid_bound_rate": {
           "higher_is_better": true,
           "coefficient": 1.0,
-          "description": "Fraction of cases that return a usable uncertainty bound."
+          "description": "Fraction of problems whose bound carries a verified containment certificate for the evaluator's pose constraint set and contains every known pose of that set. Below 0.95 the whole entry is failed (worst value in every metric)."
         }
       },
       "results": {
-        "slue_rm_order1": {
-          "type": "proposed",
-          "coverage": 0.911,
-          "joint_log_volume_nats": 11.937
-        },
-        "slue_rm_order1_split": {
-          "type": "proposed",
-          "joint_log_volume_nats": 8.867
-        },
         "slue_quat_order2": {
           "type": "proposed",
-          "joint_log_volume_nats": 5.194
+          "log10_translation_volume": 0.0,
+          "log10_rotation_volume": 0.0,
+          "valid_bound_rate": 1.0
+        },
+        "slue_rm_order1": {
+          "type": "baseline",
+          "log10_translation_volume": 0.0,
+          "log10_rotation_volume": 0.0,
+          "valid_bound_rate": 1.0
         },
         "spherical_baseline": {
           "type": "baseline",
-          "joint_log_volume_nats": 14.477
+          "log10_translation_volume": 0.0,
+          "log10_rotation_volume": 0.0,
+          "valid_bound_rate": 1.0
         }
+      },
+      "_paper_reported": {
+        "note": "Paper numbers are on LM-O / YCB-V / CAST with a learned keypoint detector; this gym uses a synthetic 8-keypoint cuboid at ~1 m with 5 px noise, so they are not on this scale and are kept for context only.",
+        "table_I_mean_coverage_percent": {
+          "alpha_0.1": {
+            "CAST": {
+              "kpts": 90.9,
+              "P_inf": 56.5,
+              "SLUE": 86.5
+            },
+            "LM-O": {
+              "kpts": 90.7,
+              "P_inf": 68.5,
+              "SLUE": 91.1
+            },
+            "YCB-V": {
+              "kpts": 93.0,
+              "P_inf": 72.9,
+              "SLUE": 90.9
+            }
+          },
+          "alpha_0.4": {
+            "CAST": {
+              "kpts": 58.3,
+              "P_inf": 5.6,
+              "SLUE": 19.5
+            },
+            "LM-O": {
+              "kpts": 60.2,
+              "P_inf": 15.1,
+              "SLUE": 45.8
+            },
+            "YCB-V": {
+              "kpts": 47.4,
+              "P_inf": 5.4,
+              "SLUE": 20.2
+            }
+          }
+        },
+        "table_V_median_translation_volume_m3_x1e-3": {
+          "CAST": [
+            154,
+            9.7,
+            6.1
+          ],
+          "LM-O": [
+            2.7,
+            0.29,
+            0.19
+          ],
+          "YCB-V": [
+            5.8,
+            0.7,
+            0.41
+          ],
+          "orders": [
+            1,
+            2,
+            3
+          ]
+        },
+        "table_V_median_rotation_volume_deg3_x1e5": {
+          "CAST": [
+            4.3,
+            2.2,
+            1.4
+          ],
+          "LM-O": [
+            2.3,
+            0.49,
+            0.37
+          ],
+          "YCB-V": [
+            4.2,
+            1.6,
+            1.0
+          ],
+          "orders": [
+            1,
+            2,
+            3
+          ]
+        },
+        "table_IV_LM-O_joint_vs_split": {
+          "order_1": {
+            "trans_joint": 2.7,
+            "trans_split": 1.4,
+            "rot_joint": 2.35,
+            "rot_split": 2.4
+          },
+          "order_2": {
+            "trans_joint": 0.29,
+            "trans_split": 0.16,
+            "rot_joint": 4.9,
+            "rot_split": 3.51
+          }
+        },
+        "table_II_LM-O_runtime_ms": {
+          "SLUE": [
+            39.0,
+            548
+          ],
+          "RANSAG": [
+            238,
+            3671
+          ],
+          "GRCC": [
+            null,
+            36531
+          ],
+          "orders": [
+            1,
+            2
+          ]
+        },
+        "fig_6": "SLUE translation bounds are orders of magnitude smaller than the fixed-shape (spherical) RANSAG / GRCC baselines at the same relaxation order; rotation bounds are competitive."
       }
     },
-    "synthetic_pose_uncertainty_alpha04_hidden": {
-      "description": "Hidden held-out test slice for the alpha=0.4 synthetic benchmark. Coverage is anchored to the same paper-reported LM-O first-order SLUE value; joint compactness is the reduced-gym held-out ranking target.",
-      "weight": 0.175,
-      "primary_metric": "joint_log_volume_nats",
+    "synthetic_pose_uncertainty_alpha04": {
+      "description": "Visible train slice (24 problems), alpha = 0.4: smaller keypoint boxes (paper App. E-B).",
+      "weight": 0.1,
+      "primary_metric": "log10_translation_volume",
       "metrics": {
-        "joint_log_volume_nats": {
+        "log10_translation_volume": {
           "higher_is_better": false,
-          "coefficient": -2.0,
-          "description": "Log-volume diagnostic for the full returned shape."
+          "coefficient": 1.0,
+          "description": "Mean over problems of log10 of the translation-marginal ellipsoid volume (m^3). A problem whose bound is missing, uncertified, or misses a known pose of the constraint set counts at the cap (log10 of the translation-prior ball, 3.622). Headline quantity of the paper (Fig. 6, Tables IV-V)."
         },
-        "coverage": {
-          "higher_is_better": true,
+        "log10_rotation_volume": {
+          "higher_is_better": false,
           "coefficient": 0.5,
-          "description": "Fraction of poses contained in the predicted uncertainty bound."
+          "description": "Mean over problems of log10 of the axis-angle-marginal ellipsoid volume (deg^3, every semi-axis clipped at 90 deg). Invalid problems count at the cap (6.485). The paper reports rotation bounds as competitive rather than as its headline, hence the smaller coefficient."
         },
-        "translation_volume": {
-          "higher_is_better": false,
-          "coefficient": -0.25,
-          "description": "Volume of the translation marginal."
-        },
-        "rotation_volume": {
-          "higher_is_better": false,
-          "coefficient": -0.02,
-          "description": "Volume of the rotation marginal."
-        },
-        "success_rate": {
+        "valid_bound_rate": {
           "higher_is_better": true,
           "coefficient": 1.0,
-          "description": "Fraction of cases that return a usable uncertainty bound."
+          "description": "Fraction of problems whose bound carries a verified containment certificate for the evaluator's pose constraint set and contains every known pose of that set. Below 0.95 the whole entry is failed (worst value in every metric)."
         }
       },
       "results": {
-        "slue_rm_order1": {
+        "slue_quat_order2": {
           "type": "proposed",
-          "coverage": 0.458,
-          "joint_log_volume_nats": 11.937
+          "log10_translation_volume": 0.0,
+          "log10_rotation_volume": 0.0,
+          "valid_bound_rate": 1.0
         },
-        "slue_rm_order1_split": {
-          "type": "proposed",
-          "joint_log_volume_nats": 8.858
+        "slue_rm_order1": {
+          "type": "baseline",
+          "log10_translation_volume": 0.0,
+          "log10_rotation_volume": 0.0,
+          "valid_bound_rate": 1.0
         },
         "spherical_baseline": {
-          "type": "baseline"
+          "type": "baseline",
+          "log10_translation_volume": 0.0,
+          "log10_rotation_volume": 0.0,
+          "valid_bound_rate": 1.0
         }
+      },
+      "_paper_reported": {
+        "note": "Paper numbers are on LM-O / YCB-V / CAST with a learned keypoint detector; this gym uses a synthetic 8-keypoint cuboid at ~1 m with 5 px noise, so they are not on this scale and are kept for context only.",
+        "table_I_mean_coverage_percent": {
+          "alpha_0.1": {
+            "CAST": {
+              "kpts": 90.9,
+              "P_inf": 56.5,
+              "SLUE": 86.5
+            },
+            "LM-O": {
+              "kpts": 90.7,
+              "P_inf": 68.5,
+              "SLUE": 91.1
+            },
+            "YCB-V": {
+              "kpts": 93.0,
+              "P_inf": 72.9,
+              "SLUE": 90.9
+            }
+          },
+          "alpha_0.4": {
+            "CAST": {
+              "kpts": 58.3,
+              "P_inf": 5.6,
+              "SLUE": 19.5
+            },
+            "LM-O": {
+              "kpts": 60.2,
+              "P_inf": 15.1,
+              "SLUE": 45.8
+            },
+            "YCB-V": {
+              "kpts": 47.4,
+              "P_inf": 5.4,
+              "SLUE": 20.2
+            }
+          }
+        },
+        "table_V_median_translation_volume_m3_x1e-3": {
+          "CAST": [
+            154,
+            9.7,
+            6.1
+          ],
+          "LM-O": [
+            2.7,
+            0.29,
+            0.19
+          ],
+          "YCB-V": [
+            5.8,
+            0.7,
+            0.41
+          ],
+          "orders": [
+            1,
+            2,
+            3
+          ]
+        },
+        "table_V_median_rotation_volume_deg3_x1e5": {
+          "CAST": [
+            4.3,
+            2.2,
+            1.4
+          ],
+          "LM-O": [
+            2.3,
+            0.49,
+            0.37
+          ],
+          "YCB-V": [
+            4.2,
+            1.6,
+            1.0
+          ],
+          "orders": [
+            1,
+            2,
+            3
+          ]
+        },
+        "table_IV_LM-O_joint_vs_split": {
+          "order_1": {
+            "trans_joint": 2.7,
+            "trans_split": 1.4,
+            "rot_joint": 2.35,
+            "rot_split": 2.4
+          },
+          "order_2": {
+            "trans_joint": 0.29,
+            "trans_split": 0.16,
+            "rot_joint": 4.9,
+            "rot_split": 3.51
+          }
+        },
+        "table_II_LM-O_runtime_ms": {
+          "SLUE": [
+            39.0,
+            548
+          ],
+          "RANSAG": [
+            238,
+            3671
+          ],
+          "GRCC": [
+            null,
+            36531
+          ],
+          "orders": [
+            1,
+            2
+          ]
+        },
+        "fig_6": "SLUE translation bounds are orders of magnitude smaller than the fixed-shape (spherical) RANSAG / GRCC baselines at the same relaxation order; rotation bounds are competitive."
+      }
+    },
+    "synthetic_pose_uncertainty_alpha01_hidden": {
+      "description": "Hidden test (48 problems), alpha = 0.1: certified ellipsoidal pose-uncertainty bounds; the paper's main confidence level.",
+      "weight": 0.45,
+      "primary_metric": "log10_translation_volume",
+      "metrics": {
+        "log10_translation_volume": {
+          "higher_is_better": false,
+          "coefficient": 1.0,
+          "description": "Mean over problems of log10 of the translation-marginal ellipsoid volume (m^3). A problem whose bound is missing, uncertified, or misses a known pose of the constraint set counts at the cap (log10 of the translation-prior ball, 3.622). Headline quantity of the paper (Fig. 6, Tables IV-V)."
+        },
+        "log10_rotation_volume": {
+          "higher_is_better": false,
+          "coefficient": 0.5,
+          "description": "Mean over problems of log10 of the axis-angle-marginal ellipsoid volume (deg^3, every semi-axis clipped at 90 deg). Invalid problems count at the cap (6.485). The paper reports rotation bounds as competitive rather than as its headline, hence the smaller coefficient."
+        },
+        "valid_bound_rate": {
+          "higher_is_better": true,
+          "coefficient": 1.0,
+          "description": "Fraction of problems whose bound carries a verified containment certificate for the evaluator's pose constraint set and contains every known pose of that set. Below 0.95 the whole entry is failed (worst value in every metric)."
+        }
+      },
+      "results": {
+        "slue_quat_order2": {
+          "type": "proposed",
+          "log10_translation_volume": 0.0,
+          "log10_rotation_volume": 0.0,
+          "valid_bound_rate": 1.0
+        },
+        "slue_rm_order1": {
+          "type": "baseline",
+          "log10_translation_volume": 0.0,
+          "log10_rotation_volume": 0.0,
+          "valid_bound_rate": 1.0
+        },
+        "spherical_baseline": {
+          "type": "baseline",
+          "log10_translation_volume": 0.0,
+          "log10_rotation_volume": 0.0,
+          "valid_bound_rate": 1.0
+        }
+      },
+      "_paper_reported": {
+        "note": "Paper numbers are on LM-O / YCB-V / CAST with a learned keypoint detector; this gym uses a synthetic 8-keypoint cuboid at ~1 m with 5 px noise, so they are not on this scale and are kept for context only.",
+        "table_I_mean_coverage_percent": {
+          "alpha_0.1": {
+            "CAST": {
+              "kpts": 90.9,
+              "P_inf": 56.5,
+              "SLUE": 86.5
+            },
+            "LM-O": {
+              "kpts": 90.7,
+              "P_inf": 68.5,
+              "SLUE": 91.1
+            },
+            "YCB-V": {
+              "kpts": 93.0,
+              "P_inf": 72.9,
+              "SLUE": 90.9
+            }
+          },
+          "alpha_0.4": {
+            "CAST": {
+              "kpts": 58.3,
+              "P_inf": 5.6,
+              "SLUE": 19.5
+            },
+            "LM-O": {
+              "kpts": 60.2,
+              "P_inf": 15.1,
+              "SLUE": 45.8
+            },
+            "YCB-V": {
+              "kpts": 47.4,
+              "P_inf": 5.4,
+              "SLUE": 20.2
+            }
+          }
+        },
+        "table_V_median_translation_volume_m3_x1e-3": {
+          "CAST": [
+            154,
+            9.7,
+            6.1
+          ],
+          "LM-O": [
+            2.7,
+            0.29,
+            0.19
+          ],
+          "YCB-V": [
+            5.8,
+            0.7,
+            0.41
+          ],
+          "orders": [
+            1,
+            2,
+            3
+          ]
+        },
+        "table_V_median_rotation_volume_deg3_x1e5": {
+          "CAST": [
+            4.3,
+            2.2,
+            1.4
+          ],
+          "LM-O": [
+            2.3,
+            0.49,
+            0.37
+          ],
+          "YCB-V": [
+            4.2,
+            1.6,
+            1.0
+          ],
+          "orders": [
+            1,
+            2,
+            3
+          ]
+        },
+        "table_IV_LM-O_joint_vs_split": {
+          "order_1": {
+            "trans_joint": 2.7,
+            "trans_split": 1.4,
+            "rot_joint": 2.35,
+            "rot_split": 2.4
+          },
+          "order_2": {
+            "trans_joint": 0.29,
+            "trans_split": 0.16,
+            "rot_joint": 4.9,
+            "rot_split": 3.51
+          }
+        },
+        "table_II_LM-O_runtime_ms": {
+          "SLUE": [
+            39.0,
+            548
+          ],
+          "RANSAG": [
+            238,
+            3671
+          ],
+          "GRCC": [
+            null,
+            36531
+          ],
+          "orders": [
+            1,
+            2
+          ]
+        },
+        "fig_6": "SLUE translation bounds are orders of magnitude smaller than the fixed-shape (spherical) RANSAG / GRCC baselines at the same relaxation order; rotation bounds are competitive."
+      }
+    },
+    "synthetic_pose_uncertainty_alpha04_hidden": {
+      "description": "Hidden test (48 problems), alpha = 0.4: smaller keypoint boxes (paper App. E-B).",
+      "weight": 0.25,
+      "primary_metric": "log10_translation_volume",
+      "metrics": {
+        "log10_translation_volume": {
+          "higher_is_better": false,
+          "coefficient": 1.0,
+          "description": "Mean over problems of log10 of the translation-marginal ellipsoid volume (m^3). A problem whose bound is missing, uncertified, or misses a known pose of the constraint set counts at the cap (log10 of the translation-prior ball, 3.622). Headline quantity of the paper (Fig. 6, Tables IV-V)."
+        },
+        "log10_rotation_volume": {
+          "higher_is_better": false,
+          "coefficient": 0.5,
+          "description": "Mean over problems of log10 of the axis-angle-marginal ellipsoid volume (deg^3, every semi-axis clipped at 90 deg). Invalid problems count at the cap (6.485). The paper reports rotation bounds as competitive rather than as its headline, hence the smaller coefficient."
+        },
+        "valid_bound_rate": {
+          "higher_is_better": true,
+          "coefficient": 1.0,
+          "description": "Fraction of problems whose bound carries a verified containment certificate for the evaluator's pose constraint set and contains every known pose of that set. Below 0.95 the whole entry is failed (worst value in every metric)."
+        }
+      },
+      "results": {
+        "slue_quat_order2": {
+          "type": "proposed",
+          "log10_translation_volume": 0.0,
+          "log10_rotation_volume": 0.0,
+          "valid_bound_rate": 1.0
+        },
+        "slue_rm_order1": {
+          "type": "baseline",
+          "log10_translation_volume": 0.0,
+          "log10_rotation_volume": 0.0,
+          "valid_bound_rate": 1.0
+        },
+        "spherical_baseline": {
+          "type": "baseline",
+          "log10_translation_volume": 0.0,
+          "log10_rotation_volume": 0.0,
+          "valid_bound_rate": 1.0
+        }
+      },
+      "_paper_reported": {
+        "note": "Paper numbers are on LM-O / YCB-V / CAST with a learned keypoint detector; this gym uses a synthetic 8-keypoint cuboid at ~1 m with 5 px noise, so they are not on this scale and are kept for context only.",
+        "table_I_mean_coverage_percent": {
+          "alpha_0.1": {
+            "CAST": {
+              "kpts": 90.9,
+              "P_inf": 56.5,
+              "SLUE": 86.5
+            },
+            "LM-O": {
+              "kpts": 90.7,
+              "P_inf": 68.5,
+              "SLUE": 91.1
+            },
+            "YCB-V": {
+              "kpts": 93.0,
+              "P_inf": 72.9,
+              "SLUE": 90.9
+            }
+          },
+          "alpha_0.4": {
+            "CAST": {
+              "kpts": 58.3,
+              "P_inf": 5.6,
+              "SLUE": 19.5
+            },
+            "LM-O": {
+              "kpts": 60.2,
+              "P_inf": 15.1,
+              "SLUE": 45.8
+            },
+            "YCB-V": {
+              "kpts": 47.4,
+              "P_inf": 5.4,
+              "SLUE": 20.2
+            }
+          }
+        },
+        "table_V_median_translation_volume_m3_x1e-3": {
+          "CAST": [
+            154,
+            9.7,
+            6.1
+          ],
+          "LM-O": [
+            2.7,
+            0.29,
+            0.19
+          ],
+          "YCB-V": [
+            5.8,
+            0.7,
+            0.41
+          ],
+          "orders": [
+            1,
+            2,
+            3
+          ]
+        },
+        "table_V_median_rotation_volume_deg3_x1e5": {
+          "CAST": [
+            4.3,
+            2.2,
+            1.4
+          ],
+          "LM-O": [
+            2.3,
+            0.49,
+            0.37
+          ],
+          "YCB-V": [
+            4.2,
+            1.6,
+            1.0
+          ],
+          "orders": [
+            1,
+            2,
+            3
+          ]
+        },
+        "table_IV_LM-O_joint_vs_split": {
+          "order_1": {
+            "trans_joint": 2.7,
+            "trans_split": 1.4,
+            "rot_joint": 2.35,
+            "rot_split": 2.4
+          },
+          "order_2": {
+            "trans_joint": 0.29,
+            "trans_split": 0.16,
+            "rot_joint": 4.9,
+            "rot_split": 3.51
+          }
+        },
+        "table_II_LM-O_runtime_ms": {
+          "SLUE": [
+            39.0,
+            548
+          ],
+          "RANSAG": [
+            238,
+            3671
+          ],
+          "GRCC": [
+            null,
+            36531
+          ],
+          "orders": [
+            1,
+            2
+          ]
+        },
+        "fig_6": "SLUE translation bounds are orders of magnitude smaller than the fixed-shape (spherical) RANSAG / GRCC baselines at the same relaxation order; rotation bounds are competitive."
       }
     }
   }

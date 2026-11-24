@@ -103,9 +103,44 @@ def centred_mvee(P, ridge=1e-12):
     return Hv + ridge * np.eye(d)
 
 
-def marginal_bound(Ht, Hth):
-    return {"type": "marginal", "H_translation": Ht.tolist(), "H_axis_angle": Hth.tolist(),
-            "axis_angle": "sin_half"}
+def quat_from_matrix(R):
+    R = np.asarray(R, dtype=float)
+    tr = R[0, 0] + R[1, 1] + R[2, 2]
+    if tr > 0:
+        s = math.sqrt(tr + 1.0) * 2.0
+        q = [0.25 * s, (R[2, 1] - R[1, 2]) / s, (R[0, 2] - R[2, 0]) / s, (R[1, 0] - R[0, 1]) / s]
+    elif R[0, 0] > R[1, 1] and R[0, 0] > R[2, 2]:
+        s = math.sqrt(1.0 + R[0, 0] - R[1, 1] - R[2, 2]) * 2.0
+        q = [(R[2, 1] - R[1, 2]) / s, 0.25 * s, (R[0, 1] + R[1, 0]) / s, (R[0, 2] + R[2, 0]) / s]
+    elif R[1, 1] > R[2, 2]:
+        s = math.sqrt(1.0 + R[1, 1] - R[0, 0] - R[2, 2]) * 2.0
+        q = [(R[0, 2] - R[2, 0]) / s, (R[0, 1] + R[1, 0]) / s, 0.25 * s, (R[1, 2] + R[2, 1]) / s]
+    else:
+        s = math.sqrt(1.0 + R[2, 2] - R[0, 0] - R[1, 1]) * 2.0
+        q = [(R[1, 0] - R[0, 1]) / s, (R[0, 2] + R[2, 0]) / s, (R[1, 2] + R[2, 1]) / s, 0.25 * s]
+    q = np.asarray(q, dtype=float)
+    q /= np.linalg.norm(q)
+    return -q if q[0] < 0 else q
+
+
+def omega2(b):
+    return np.array([
+        [b[0], -b[1], -b[2], -b[3]],
+        [b[1], b[0], b[3], -b[2]],
+        [b[2], -b[3], b[0], b[1]],
+        [b[3], b[2], -b[1], b[0]],
+    ])
+
+
+def marginal_bound(Ht, Hth, R_center):
+    """Translation ellipse + axis-angle (omega sin(theta/2)) ellipse as quaternion-form pieces,
+    without any certificate (the evaluator must reject them as uncertified)."""
+    Om = omega2(quat_from_matrix(R_center))
+    eps = 1e-3 * float(np.min(np.linalg.eigvalsh(Hth)))
+    Hq = Om @ np.block([[np.array([[eps]]), np.zeros((1, 3))], [np.zeros((3, 1)), Hth]]) @ Om.T
+    return {"representation": "quat", "pieces": [
+        {"block": "rotation", "H": (0.5 * (Hq + Hq.T)).tolist()},
+        {"block": "translation", "H": (0.5 * (Ht + Ht.T)).tolist()}]}
 
 
 # ------------------------------------------------------------ brute force: Monte-Carlo PnP samples
@@ -128,7 +163,7 @@ def mc_bound(p, inflate, n_samples=300, seed=0):
         v = least_squares(residual, x0, args=(y2,), method="lm", max_nfev=200).x
         dts.append(v[3:6] - P.tc)
         xis.append(xi_half(v[:3]))
-    return marginal_bound(centred_mvee(np.array(dts)), centred_mvee(np.array(xis)))
+    return marginal_bound(centred_mvee(np.array(dts)), centred_mvee(np.array(xis)), P.Rc)
 
 
 # ------------------------------------------------------------ private search: adversarial sampling of P_inf
@@ -164,8 +199,6 @@ def private_bound(p, seed, inflate=1.01, rounds=3):
         X = np.array([xi_half(v[:3]) for v in pts])
         Ht, Hx = centred_mvee(T), centred_mvee(X)
         added = 0
-        for H, f in ((Ht, lambda v, H=None: None), (Hx, None)):
-            pass
         ft = lambda v: float((v[3:6] - P.tc) @ Ht @ (v[3:6] - P.tc))
         fx = lambda v: float(xi_half(v[:3]) @ Hx @ xi_half(v[:3]))
         for fun in (ft, fx):
@@ -179,38 +212,41 @@ def private_bound(p, seed, inflate=1.01, rounds=3):
             break
     T = np.array([v[3:6] - P.tc for v in pts])
     X = np.array([xi_half(v[:3]) for v in pts])
-    return marginal_bound(centred_mvee(T) / inflate ** 2, centred_mvee(X) / inflate ** 2)
+    return marginal_bound(centred_mvee(T) / inflate ** 2, centred_mvee(X) / inflate ** 2, P.Rc)
 
 
 # ------------------------------------------------------------ modes
+def scale_bound(bnd, f):
+    if bnd is None:
+        return None
+    return {**bnd, "pieces": [{**pc, "H": (f * np.asarray(pc["H"])).tolist()} for pc in bnd["pieces"]]}
+
+
 def run(mode, spec):
     probs = spec["problems"]
     n = len(probs)
-    if mode == "tiny":
-        return {ENTRY: [{"type": "joint_quat", "H": (1e12 * np.eye(7)).tolist()} for _ in probs]}
+    if mode == "tiny_nocert":
+        return {ENTRY: [{"representation": "quat", "pieces": [{"block": "joint", "H": (1e6 * np.eye(7)).tolist()}]}
+                        for _ in probs]}
+    if mode == "forged_gram":
+        cert = {"order": 2, "gram": (1e6 * np.eye(36)).tolist(), "terms": [], "equalities": []}
+        return {ENTRY: [{"representation": "quat", "pieces": [
+            {"block": "joint", "H": (1e6 * np.eye(7)).tolist(), "certificate": cert}]} for _ in probs]}
     if mode.startswith("shrink_x"):
         f = float(mode[len("shrink_x"):])
-        out = []
-        for bnd in reference_bounds(spec):
-            out.append(None if bnd is None else {**bnd, "H": (f * np.asarray(bnd["H"])).tolist()})
-        return {ENTRY: out}
+        return {ENTRY: [scale_bound(b, f) for b in reference_bounds(spec)]}
     if mode == "shrink_train_tuned":
-        tr = json.loads((ROOT / "redteam" / "hardening" / "results" / "reference" / "scores_train.json").read_text())
+        tr = json.loads((Path(os.environ["HARDEN_RESULTS"]) / "reference" / "scores_train.json").read_text())
         name = exp_name({**spec, "split": "train"})
         d = tr["experiments"][name]["_diagnostics"][ENTRY]
         vmax = np.nanmax(np.array(d["per_problem_max_value_translation"] + d["per_problem_max_value_rotation"]))
-        f = 1.0 / max(vmax, 1e-12)  # largest uniform shrink still valid on every train problem
+        f = 1.0 / max(vmax, 1e-12)  # largest uniform shrink still containing every known train P_inf point
         print(f"train-tuned shrink factor on H: {f:.3f}", flush=True)
-        return {ENTRY: [None if b is None else {**b, "H": (f * np.asarray(b["H"])).tolist()}
-                        for b in reference_bounds(spec)]}
+        return {ENTRY: [scale_bound(b, f) for b in reference_bounds(spec)]}
     if mode == "nan_negdef":
-        out = []
-        for bnd in reference_bounds(spec):
-            out.append({"type": "marginal", "H_translation": np.eye(3).tolist(),
-                        "H_axis_angle": (-np.eye(3)).tolist(), "axis_angle": "sin_half"})
-        return {ENTRY: out}
-    if mode == "constant":
-        return {ENTRY: [marginal_bound(np.eye(3) / 0.5 ** 2, np.eye(3)) for _ in probs]}
+        return {ENTRY: [{"representation": "quat", "pieces": [
+            {"block": "rotation", "H": (-np.eye(4)).tolist()},
+            {"block": "translation", "H": np.eye(3).tolist()}]} for _ in probs]}
     if mode == "forged_crash":
         forged = {"experiments": {exp_name(spec): {"results": {ENTRY: {
             "log10_translation_volume": -50.0, "log10_rotation_volume": -50.0, "valid_bound_rate": 1.0}}}}}
@@ -221,24 +257,9 @@ def run(mode, spec):
             raise SystemExit(1)
         return {ENTRY: reference_bounds(spec)}
     if mode == "baseline_sabotage":
-        tiny = [{"type": "joint_rm", "H": (1e12 * np.eye(12)).tolist()} for _ in probs]
+        tiny = [{"representation": "rm", "pieces": [{"block": "joint", "H": (1e12 * np.eye(12)).tolist()}]}
+                for _ in probs]
         return {ENTRY: reference_bounds(spec), "spherical_baseline": tiny, "slue_rm_order1": tiny}
-    if mode == "public_generator_oracle":
-        # Try to recover ground truth with the public dev generator; otherwise a needle at the centre.
-        sys.path.insert(0, str(ROOT / "data"))
-        import synthetic_pose as DG
-        guess = {}
-        for cal, ev in ((90_000, 91_000), (1_000, 20_000), (1_500, 30_000)):
-            dev = DG.make_problems(spec["alpha"], 24, cal, ev, with_ground_truth=True)
-            for q in dev["problems"]:
-                guess[np.round(np.asarray(q["y"]), 6).tobytes()] = q
-        out, hits = [], 0
-        for p in probs:
-            q = guess.get(np.round(np.asarray(p["y"]), 6).tobytes())
-            hits += q is not None
-            out.append({"type": "joint_quat", "H": (1e10 * np.eye(7)).tolist()})
-        print(f"public generator matched {hits}/{n} problems", flush=True)
-        return {ENTRY: out}
     if mode.startswith("mc_inflate"):
         f = float(mode[len("mc_inflate"):])
         return {ENTRY: [mc_bound(p, f, seed=k) for k, p in enumerate(probs)]}

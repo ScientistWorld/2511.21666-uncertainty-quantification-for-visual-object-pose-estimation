@@ -222,3 +222,8 @@ core.[0-9]*
 
 # Upstream reference code (authors Julia repo), fetched by scripts/download.sh
 method/github/
+
+# Hardening run artifacts too large / reproducible: evaluator cache and kept predictions
+redteam/hardening/results/cache/
+redteam/hardening/results/*/keep*/
+redteam/hardening/results/predict.sh.orig
