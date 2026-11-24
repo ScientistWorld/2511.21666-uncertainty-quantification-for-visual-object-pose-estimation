@@ -271,8 +271,18 @@ def centre_and_scale(mats, z_bar, scales):
 
 import slue_certificate as _cert  # noqa: E402  (method/slue_certificate.py)
 
-FIRST_ORDER_MARGINS = (1e-6, 1e-5, 1e-4)
-SOS2_MARGINS = (1e-5, 1e-4, 1e-3)
+FIRST_ORDER_ATTEMPTS = (("CLARABEL", 1e-6), ("CLARABEL", 0.0), ("SCS", 0.0))
+SOS2_ATTEMPTS = (("CLARABEL", 1e-5), ("CLARABEL", 0.0), ("SCS", 0.0))
+REPAIR_MARGINS = (1e-6, 1e-5, 1e-4)
+
+
+def _solve(prob, solver):
+    import cvxpy as cp
+
+    if solver == "SCS":
+        prob.solve(solver=cp.SCS, eps_abs=1e-7, eps_rel=1e-7, max_iters=50_000)
+    else:
+        prob.solve(solver=cp.CLARABEL)
 RM_SCALES = np.array([1.0] * 9 + [0.1] * 3)
 QUAT_SCALES = np.array([0.1] * 7)
 RM_BLOCKS = {"joint": list(range(12)), "rotation": list(range(9)), "translation": [9, 10, 11]}
@@ -291,7 +301,7 @@ def _verify(cert, Hu, block, As, Qs):
 # First-order S-lemma (Prop. 3), rotation-matrix form
 # ============================================================
 
-def _first_order_sdp(As, Qs, n, block, kind, margin, use=None):
+def _first_order_sdp(As, Qs, n, block, kind, margin, use=None, solver="CLARABEL"):
     """max log det (kind="psd") or scale (kind="sphere") of the block ellipsoid subject to
     M = sum_i lam_i A_i + sum_j eta_j Q_j + E00 - P Hb P' >= margin * I, lam >= 0.
 
@@ -325,7 +335,7 @@ def _first_order_sdp(As, Qs, n, block, kind, margin, use=None):
     M = cp.reshape(Acal @ lam + Bcal @ eta, (m, m), order="F") + E00 - Hemb
     prob = cp.Problem(objective, [0.5 * (M + M.T) - margin * np.eye(m) >> 0])
     try:
-        prob.solve(solver=cp.CLARABEL)
+        _solve(prob, solver)
     except Exception as exc:  # solver failure -> no bound
         return None, f"error:{type(exc).__name__}", None
     status = str(prob.status)
@@ -347,6 +357,45 @@ def _first_order_sdp(As, Qs, n, block, kind, margin, use=None):
         "equalities": [{"constraint": j, "gram": [[float(-e)]]} for j, e in enumerate(eta_v)],
     }
     return Hb_val, status, cert
+
+
+def _first_order_repair(As, Qs, n, block, Hb, cert, margin):
+    """Certificate repair: keep the inequality multipliers of an (inaccurate) solve, re-solve the
+    linear SDP  max t  s.t.  sum lam_i A_i + sum eta_j Q_j + E00 - t P Hb P' >= margin I  over
+    (eta, t). Returns (t * Hb, certificate) or None."""
+    import cvxpy as cp
+
+    m = n + 1
+    d = len(block)
+    P = np.zeros((m, d))
+    for k, idx in enumerate(block):
+        P[1 + idx, k] = 1.0
+    E00 = np.zeros((m, m))
+    E00[0, 0] = 1.0
+    S0 = E00.copy()
+    terms = []
+    for term in cert["terms"]:
+        i, lv = term["constraints"][0], max(float(term["gram"][0][0]), 0.0)
+        if lv > 0:
+            S0 += lv * As[i]
+            terms.append({"constraints": [i], "gram": [[lv]]})
+    Bcal = np.stack([Q.reshape(-1, order="F") for Q in Qs], axis=1)
+    eta = cp.Variable(len(Qs))
+    t = cp.Variable(nonneg=True)
+    M = S0 + cp.reshape(Bcal @ eta, (m, m), order="F") - t * (P @ Hb @ P.T)
+    prob = cp.Problem(cp.Maximize(t), [0.5 * (M + M.T) - margin * np.eye(m) >> 0])
+    try:
+        _solve(prob, "CLARABEL")
+    except Exception:
+        return None
+    if prob.status not in (OPTIMAL, OPTIMAL_INACCURATE) or t.value is None or float(t.value) <= 0:
+        return None
+    tv, eta_v = float(t.value), np.asarray(eta.value, dtype=float)
+    Mv = S0 + (Bcal @ eta_v).reshape(m, m, order="F") - tv * (P @ Hb @ P.T)
+    Mv = 0.5 * (Mv + Mv.T)
+    rep = {"order": 1, "gram": Mv.tolist(), "terms": terms,
+           "equalities": [{"constraint": j, "gram": [[float(-e)]]} for j, e in enumerate(eta_v)]}
+    return tv * Hb, rep
 
 
 def _rm_setup(problem, tbound, radius_scale=1.0):
@@ -371,15 +420,24 @@ def _rm_use(n_kp, products):
 
 
 def _certified_first_order(As, Qs, block, kind, use):
+    """Solve, verify, repair: (CLARABEL with margin) -> (CLARABEL, no margin) -> (SCS, no margin);
+    each solution is checked with the evaluators' test and, if it fails, repaired."""
     status = "unsolved"
-    for margin in FIRST_ORDER_MARGINS:
-        Hu, status, cert = _first_order_sdp(As, Qs, 12, block, kind, margin, use=use)
+    for solver, margin in FIRST_ORDER_ATTEMPTS:
+        Hu, status, cert = _first_order_sdp(As, Qs, 12, block, kind, margin, use=use, solver=solver)
         if Hu is None:
             continue
         ok, info = _verify(cert, Hu, block, As, Qs)
         if ok:
-            return Hu, f"{status}:margin={margin:g}", cert, info
-        status = f"{status}:uncertified({info})"
+            return Hu, f"{solver}:{status}:margin={margin:g}", cert, info
+        for rmargin in REPAIR_MARGINS:
+            rep = _first_order_repair(As, Qs, 12, block, Hu, cert, rmargin)
+            if rep is None:
+                continue
+            ok, info = _verify(rep[1], rep[0], block, As, Qs)
+            if ok:
+                return rep[0], f"{solver}:{status}:repaired(margin={rmargin:g})", rep[1], info
+        status = f"{solver}:{status}:uncertified({info})"
     return None, status, None, {}
 
 
@@ -460,10 +518,10 @@ def _shape_map(block):
     return sp.coo_matrix((np.ones(len(rows)), (rows, cols)), shape=(len(_MONO4), d * d)).tocsr()
 
 
-def _sos2_sdp(As, Qs, block, margin):
+def _sos2_sdp(As, Qs, block, margin, solver="CLARABEL"):
     """Order-2 SOS S-lemma in canonical coordinates:
         x0^4 - x0^2 u_B' Hb u_B + sum_i (x'L_i x)(x'A_i x) + sum_j (x'M_j x)(x'Q_j x) = m' G m,
-    L_i PSD, G >= margin * I; maximise log det Hb. Returns (Hb, status, info, certificate)."""
+    L_i PSD, G >= margin * I; maximise log det Hb. Returns (Hb, status, certificate)."""
     import cvxpy as cp
 
     d = len(block)
@@ -485,15 +543,15 @@ def _sos2_sdp(As, Qs, block, margin):
         expr = expr + L @ cp.vec(Mu, order="F")
     prob = cp.Problem(cp.Maximize(cp.log_det(Hb)), [expr == 0, G - margin * np.eye(nb) >> 0])
     try:
-        prob.solve(solver=cp.CLARABEL)
+        _solve(prob, solver)
     except Exception as exc:
-        return None, f"error:{type(exc).__name__}", {}, None
+        return None, f"error:{type(exc).__name__}", None
     status = str(prob.status)
-    if status not in (OPTIMAL, OPTIMAL_INACCURATE) or Hb.value is None:
-        return None, status, {}, None
+    if status not in (OPTIMAL, OPTIMAL_INACCURATE) or Hb.value is None or G.value is None:
+        return None, status, None
     Hb_v = 0.5 * (np.array(Hb.value) + np.array(Hb.value).T)
-    if np.min(np.linalg.eigvalsh(Hb_v)) <= 0:
-        return None, status + ":not_pd", {}, None
+    if not np.all(np.isfinite(Hb_v)) or np.min(np.linalg.eigvalsh(Hb_v)) <= 0:
+        return None, status + ":not_pd", None
     G_v = np.array(G.value)
     G_v = 0.5 * (G_v + G_v.T)
     terms = []
@@ -506,7 +564,49 @@ def _sos2_sdp(As, Qs, block, margin):
         # identity convention of the checker: ... + mu_j(x) x'Q_j x  with mu_j = -x'M_j x
         eqs.append({"constraint": j, "gram": (-0.5 * (Mv + Mv.T)).tolist()})
     cert = {"order": 2, "gram": G_v.tolist(), "terms": terms, "equalities": eqs}
-    return Hb_v, status, {}, cert
+    return Hb_v, status, cert
+
+
+def _psd_project(L):
+    w, V = np.linalg.eigh(0.5 * (L + L.T))
+    return (V * np.maximum(w, 0.0)) @ V.T
+
+
+def _sos2_repair(As, Qs, block, Hb, cert, margin):
+    """Certificate repair at order 2: keep the (PSD-projected) inequality multipliers L_i of a
+    solve, re-solve the linear SDP  max t  s.t.
+        x0^4 - t x0^2 u_B' Hb u_B + sum_i (x'L_i x)(x'A_i x) + sum_j (x'M_j x)(x'Q_j x) = m' G m,
+        G >= margin * I
+    over (M_j, G, t). Returns (t * Hb, certificate) or None."""
+    import cvxpy as cp
+
+    nb = len(_BASIS2)
+    e0 = np.zeros(len(_MONO4))
+    e0[_MONO4_INDEX[(0, 0, 0, 0)]] = 1.0
+    Ls = [_psd_project(np.asarray(term["gram"], dtype=float)) for term in cert["terms"]]
+    const = e0.copy()
+    for term, L in zip(cert["terms"], Ls):
+        const = const + _product_map(As[term["constraints"][0]]) @ L.reshape(-1, order="F")
+    shape_vec = _shape_map(block) @ Hb.reshape(-1, order="F")
+    Mus = [cp.Variable((_NV, _NV), symmetric=True) for _ in Qs]
+    G = cp.Variable((nb, nb), symmetric=True)
+    t = cp.Variable(nonneg=True)
+    expr = const - t * shape_vec - _GRAM_MAP @ cp.vec(G, order="F")
+    for Q, Mu in zip(Qs, Mus):
+        expr = expr + _product_map(Q) @ cp.vec(Mu, order="F")
+    prob = cp.Problem(cp.Maximize(t), [expr == 0, G - margin * np.eye(nb) >> 0])
+    try:
+        _solve(prob, "CLARABEL")
+    except Exception:
+        return None
+    if prob.status not in (OPTIMAL, OPTIMAL_INACCURATE) or t.value is None or float(t.value) <= 0:
+        return None
+    G_v = np.array(G.value)
+    rep = {"order": 2, "gram": (0.5 * (G_v + G_v.T)).tolist(),
+           "terms": [{"constraints": term["constraints"], "gram": L.tolist()} for term, L in zip(cert["terms"], Ls)],
+           "equalities": [{"constraint": j, "gram": (-0.5 * (np.array(Mu.value) + np.array(Mu.value).T)).tolist()}
+                          for j, Mu in enumerate(Mus)]}
+    return float(t.value) * Hb, rep
 
 
 def _quat_setup(problem, tbound, radius_scale=1.0):
@@ -522,15 +622,24 @@ def _quat_setup(problem, tbound, radius_scale=1.0):
 
 
 def _certified_sos2(As, Qs, block):
+    """Solve, verify, repair: (CLARABEL with margin) -> (CLARABEL, no margin) -> (SCS, no margin);
+    each solution is checked with the evaluators' test and, if it fails, repaired."""
     status = "unsolved"
-    for margin in SOS2_MARGINS:
-        Hu, status, _, cert = _sos2_sdp(As, Qs, block, margin)
+    for solver, margin in SOS2_ATTEMPTS:
+        Hu, status, cert = _sos2_sdp(As, Qs, block, margin, solver=solver)
         if Hu is None:
             continue
         ok, info = _verify(cert, Hu, block, As, Qs)
         if ok:
-            return Hu, f"{status}:margin={margin:g}", cert, info
-        status = f"{status}:uncertified({info})"
+            return Hu, f"{solver}:{status}:margin={margin:g}", cert, info
+        for rmargin in REPAIR_MARGINS:
+            rep = _sos2_repair(As, Qs, block, Hu, cert, rmargin)
+            if rep is None:
+                continue
+            ok, info = _verify(rep[1], rep[0], block, As, Qs)
+            if ok:
+                return rep[0], f"{solver}:{status}:repaired(margin={rmargin:g})", rep[1], info
+        status = f"{solver}:{status}:uncertified({info})"
     return None, status, None, {}
 
 

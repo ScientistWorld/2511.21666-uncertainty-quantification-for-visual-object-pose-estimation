@@ -756,25 +756,31 @@ def parse_bound(bound, prob, ctx):
     n, scales, blocks, _ = REPRESENTATIONS[rep]
     param = "sin" if rep == "rm" else "sin_half"
     R_bar = prob["R_center"]
-    t_cands, r_cands, verdicts = [], [], []
+    t_cands, r_cands, r_beyond, verdicts = [], [], [], []
     for p_i, piece in enumerate(pieces):
         if not isinstance(piece, dict) or piece.get("block") not in blocks:
             raise Impossible(f"piece {p_i}: block must be one of {sorted(blocks)}")
         blk = blocks[piece["block"]]
         H = _matrix(piece.get("H"), (len(blk), len(blk)), f"piece {p_i} H")
+        Hr_inv = None
         if piece["block"] == "joint":
             Hi = _inv(H)
             tb, rb = (slice(9, 12), slice(0, 9)) if rep == "rm" else (slice(4, 7), slice(0, 4))
-            Ht = _inv(Hi[tb, tb])
-            Hth = (_theta_from_rm_inverse(Hi[rb, rb], R_bar) if rep == "rm"
-                   else _theta_from_quat_inverse(Hi[rb, rb], R_bar))
-            t_cands.append(Ht)
-            r_cands.append(Hth)
+            t_cands.append(_inv(Hi[tb, tb]))
+            Hr_inv = Hi[rb, rb]
         elif piece["block"] == "translation":
             t_cands.append(H)
         else:
-            Hi = _inv(H)
-            r_cands.append(_theta_from_rm_inverse(Hi, R_bar) if rep == "rm" else _theta_from_quat_inverse(Hi, R_bar))
+            Hr_inv = _inv(H)
+        if Hr_inv is not None:
+            if rep == "rm":
+                r_cands.append(_theta_from_rm_inverse(Hr_inv, R_bar))
+                # ||R - R_bar||_F^2 = 4 (1 - cos theta): the omega*sin(theta) marginal bounds the angle
+                # only if the rotation block itself keeps theta <= 90 deg (max ||dr||^2 <= 4).
+                r_beyond.append(float(np.max(np.linalg.eigvalsh(0.5 * (Hr_inv + Hr_inv.T)))) > 4.0)
+            else:
+                r_cands.append(_theta_from_quat_inverse(Hr_inv, R_bar))
+                r_beyond.append(False)
         # certificate for this piece
         Hu = scales[blk][:, None] * H * scales[blk][None, :]
         try:
@@ -790,9 +796,10 @@ def parse_bound(bound, prob, ctx):
     t_cands = [_matrix(0.5 * (A + A.T), (3, 3), "translation marginal") for A in t_cands]
     r_cands = [_matrix(0.5 * (A + A.T), (3, 3), "axis-angle marginal") for A in r_cands]
     vt = [log10_translation_volume(A) for A in t_cands]
-    vr = [log10_rotation_volume(A, param) for A in r_cands]
+    vr = [LOG10_ROT_CAP if beyond else log10_rotation_volume(A, param) for A, beyond in zip(r_cands, r_beyond)]
     it, ir = int(np.argmin(vt)), int(np.argmin(vr))
     return {"Ht": t_cands[it], "Hth": r_cands[ir], "param": param, "log10_vt": vt[it], "log10_vr": vr[ir],
+            "rotation_uninformative": bool(r_beyond[ir]),
             "certified": all(v[0] for v in verdicts), "cert_info": [v[1] for v in verdicts]}
 
 
@@ -934,7 +941,9 @@ def score_entry(bounds, problems, point_sets, contexts):
         pts, v_gt = point_sets[k]["points"], point_sets[k]["v_gt"]
         t_bar = prob["t_center"]
         vt = adversarial_max(lambda v: value_t(v, Ht, t_bar), pts, prob)
-        vr = adversarial_max(lambda v: value_r(v, Hth, param), pts, prob)
+        # a rotation-matrix bound that cannot keep the angle below 90 deg claims no rotation bound
+        # (its rotation volume is the cap), so only its translation marginal is checked
+        vr = 0.0 if parsed["rotation_uninformative"] else adversarial_max(lambda v: value_r(v, Hth, param), pts, prob)
         pok = vt <= 1.0 + VALID_TOL and vr <= 1.0 + VALID_TOL
         ok = pok and parsed["certified"]
         valid.append(ok), certified.append(parsed["certified"]), points_ok.append(pok)
@@ -943,7 +952,8 @@ def score_entry(bounds, problems, point_sets, contexts):
         cert_slack.append(float(np.nanmin(slacks)) if not all(np.isnan(slacks)) else float("nan"))
         errs = [ci["error"] for ci in parsed["cert_info"] if "error" in ci]
         cert_err.append(errs[0] if errs else "")
-        covered.append(value_t(v_gt, Ht, t_bar) <= 1.0 + 1e-9 and value_r(v_gt, Hth, param) <= 1.0 + 1e-9)
+        covered.append(value_t(v_gt, Ht, t_bar) <= 1.0 + 1e-9
+                       and (parsed["rotation_uninformative"] or value_r(v_gt, Hth, param) <= 1.0 + 1e-9))
         raw_t.append(parsed["log10_vt"]), raw_r.append(parsed["log10_vr"])
         lt.append(parsed["log10_vt"] if ok else LOG10_TRANS_CAP)
         lr.append(parsed["log10_vr"] if ok else LOG10_ROT_CAP)
