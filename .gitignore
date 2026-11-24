@@ -219,3 +219,6 @@ python_wheels/
 *.bundle
 *.bundle.lock
 core.[0-9]*
+
+# Upstream reference code (authors Julia repo), fetched by scripts/download.sh
+method/github/

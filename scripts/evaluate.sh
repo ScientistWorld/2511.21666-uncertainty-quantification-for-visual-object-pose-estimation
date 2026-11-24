@@ -1,19 +1,8 @@
 #!/bin/bash
-# Evaluate saved predictions and write scoring/scores.json.
-set -euo pipefail
+# Full evaluation: train slice, hidden test, merged into scoring/scores.json.
+set -uo pipefail
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 cd "$ROOT"
-
-export PYTHONPATH="$ROOT:$ROOT/data:$ROOT/eval:${PYTHONPATH:-}"
-
-args=(
-  --predictions "${PREDICTIONS:-checkpoints/synthetic_predictions.json}" \
-  --output "${SCORES:-scoring/scores.json}" \
-  --experiment-name "${EXPERIMENT_NAME:-synthetic_pose_uncertainty_alpha01}"
-)
-
-if [ "${APPEND_SCORES:-0}" = "1" ]; then
-  args+=(--append)
-fi
-
-python3 eval/evaluate.py "${args[@]}"
+bash scripts/evaluate_train.sh
+bash scripts/evaluate_test.sh
+bash scripts/merge_scores.sh
