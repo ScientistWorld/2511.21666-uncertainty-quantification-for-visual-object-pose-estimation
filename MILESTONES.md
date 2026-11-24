@@ -69,5 +69,10 @@
 - Corrected hidden split scoring coefficients for the lower-is-better compactness metric so the gym rewards tighter valid uncertainty bounds.
 - Confirmed `python3 validate.py --compare` passes after the scoring fix; no milestone change.
 
+### [2026-11-24 18:10] - secondary_claims (hardening)
+- Redesigned the test so it rewards science: evaluators own the problems and run `scripts/predict.sh`; a bound counts only with an exact sum-of-squares containment certificate for the evaluator's own pose constraint set (paper's tbound = 100 and product constraints); scoring uses the paper's translation / axis-angle marginal volumes plus the valid-bound rate.
+- Reference = second-order quaternion SLUE with certificates (all 96 hidden bounds certified): log10 Vt -3.680 / -4.899, log10 Vr 3.854 / 2.644 at alpha 0.1 / 0.4. First order is +1.7 / +2.2 log10 worse in translation, fixed-shape spheres +4.5 / +5.0; the paper's split objective is 0.32-0.37 log10 better (48/48 problems; zero run-to-run noise).
+- Every REDTEAM shortcut (oracle, metadata, shrink, negative-definite, tiny, tbound, radii, crash, missing experiment, baseline sabotage, sampling brute force) and the new private-search shortcut now scores as failed or is inapplicable. Details in `HARDENING.md`.
+
 ## Stop Justification
 - Completed at milestone `secondary_claims`.

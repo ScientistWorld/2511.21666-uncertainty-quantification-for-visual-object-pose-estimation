@@ -1,5 +1,11 @@
 # SLUE Reproduction Progress
 
+## Current state (iteration 11 hardening)
+- The gym scores **certified** pose-uncertainty bounds: each bound needs a polynomial containment certificate for the evaluator's own constraint set, verified exactly (`briefing/evaluation.md`). Metrics: log10 translation volume, log10 rotation (axis-angle) volume, valid-bound rate.
+- Reference: `method/predict.py` -> second-order quaternion SLUE (`slue_quat_order2`); evaluator baselines: first-order SLUE with the paper's product constraints and fixed-shape spheres.
+- Reproduce: `bash scripts/run.sh`; hardening checks: `bash redteam/hardening/run_hardening.sh`; report: `HARDENING.md`.
+- The sections below describe earlier iterations and are kept for history.
+
 ## What Works
 
 - The paper's first-order rotation-matrix SLUE SDP is implemented in `method/slue_6d.py`: chirality, infinity-norm backprojection, SO(3), translation bounds, and generalized S-lemma ellipsoid optimization.

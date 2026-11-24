@@ -1,31 +1,30 @@
 # Scientist Constraints
 
-These constraints define what must stay fixed when improving this gym. They are written for both improve-mode and from-scratch scientists, so they describe the benchmark contract rather than any particular implementation.
+## Fixed by the evaluator (cannot be changed by a submission)
+- The problems, their seeds, the keypoint radii, the pose centre and the translation prior
+  (tbound = 100) are built inside `eval/train/` and `eval/test/`; nothing in the predictions
+  file (metadata, extra fields) is read except the bounds.
+- Validity is defined against the evaluator's own canonical description of the pose
+  constraint set (`briefing/evaluation.md`). A certificate for any other set (smaller radii, a
+  tighter translation prior, a different centre) does not verify.
+- The comparison entries `slue_rm_order1` and `spherical_baseline` are computed by the evaluator.
 
-## Pose Center
+## Output contract
+- `scripts/predict.sh <problems.json> <predictions.json>` must write one bound (or null) per
+  problem in input order for each entry, in the format of `briefing/evaluation.md`. Bounds
+  are centred at the given pose estimate.
+- Every piece of a bound needs a certificate of order <= 2 (rotation-matrix form) or <= 4
+  (quaternion form). An uncertified, null or invalid bound counts at the worst volume; below
+  a 0.95 valid-bound rate, impossible values, a crash or a missing entry fail the entry.
 
-Use the pose center `(R_bar, t_bar)` provided in each problem record. It is part of the input contract and must not be replaced by a new pose estimator, a learned front end, or a ground-truth-centered bound.
+## Out of bounds
+- Reading `eval/test/` or anything that reproduces its problems or ground truth from inside
+  the method.
+- Writing or editing score files, or relying on the evaluator's cache directory.
+- Wall-clock speed is not scored; there is no time limit, so do not trade correctness for speed.
 
-## Keypoint Uncertainty
-
-Use the provided per-keypoint infinity-norm radii `r_i` at the requested confidence level. Do not recalibrate the radii, swap in a different uncertainty model, or use evaluation labels to tune the uncertainty size.
-
-## Data
-
-Use the packaged synthetic benchmark settings: 8 fixed cuboid object keypoints, object scale 0.12 m, the standard camera model, 5.0 pixel noise standard deviation, alpha values 0.1 and 0.4, and the fixed calibration/evaluation seeds used by the scripts. Do not change the data distribution, keypoint count, object geometry, camera intrinsics, noise level, or train/test split when reporting comparable scores.
-
-## Output Contract
-
-Produce saved prediction artifacts consumed by `scripts/evaluate.sh`. Each method entry must provide per-problem pose uncertainty bounds centered at the supplied pose estimate, with the same problem identifiers and metadata used by the evaluator. Bounds that fail to evaluate, silently omit examples, or use ground truth at prediction time are invalid.
-
-## Permitted Research Scope
-
-Scientists may improve how valid pose-uncertainty bounds are computed, represented, or numerically stabilized, as long as the same inputs, data, confidence levels, and output contract are preserved. Improvements should reduce uncertainty volume while maintaining coverage and successful evaluation.
-
-## Out of Bounds
-
-- Using ground truth poses during prediction
-- Changing the pose center, keypoint radii, data generator, or evaluation split
-- Training a learned uncertainty model on evaluation labels
-- Reporting tiny bounds that do not preserve coverage
-- Optimizing for wall-clock speed as a scored objective
+## Permitted research scope
+Anything that produces smaller certified bounds: different relaxations or relaxation orders,
+other multiplier structures, redundant constraints (pairwise products are accepted at order
+>= 2), other representations within the two supported ones, better conditioning or solvers,
+shapes found by other means whose size is then certified, split versus joint objectives.

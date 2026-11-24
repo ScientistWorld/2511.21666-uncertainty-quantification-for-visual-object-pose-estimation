@@ -28,8 +28,10 @@ Existing pose estimators give a single point estimate with no uncertainty quanti
 - Tested on LM-O, YCB-V, and CAST datasets
 
 ## Reproduction Scope
-- Implemented 2D SLUE demo (verified: status=optimal, volume=0.1053)
-- Implemented 6D pose SLUE in first-order rotation-matrix form
-- Using synthetic data instead of paper datasets (LM-O, YCB-V, CAST)
-- Using CLARABEL solver instead of MOSEK (open-source alternative)
-- Current status: submitting a fresh synthetic 6D benchmark job after fixing the environment and constraint port
+- Synthetic substitute for LM-O / YCB-V / CAST: an 8-corner cuboid at ~1 m, 5 px keypoint noise,
+  conformal radii at alpha = 0.1 and 0.4, least-squares PnP centre.
+- Reference: second-order SLUE (quaternion, joint ellipsoid) with an exact containment certificate;
+  first-order SLUE (rotation-matrix form, with the authors' product constraints) and fixed-shape
+  spheres are the evaluator's baselines; the split objective (App. E-C) is the known better variant.
+- CLARABEL instead of MOSEK; certificates are polished when the solver is inaccurate.
+- Not reproduced: the real datasets and detectors, RANSAG / GRCC themselves, third-order relaxations.

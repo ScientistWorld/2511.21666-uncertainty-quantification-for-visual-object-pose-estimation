@@ -1,35 +1,30 @@
 # Evaluation Targets
 
-## synthetic_pose_uncertainty_alpha01
+All four experiments use the same scored metrics; the reference entry is `slue_quat_order2`.
+Gym numbers below are from the reference run of the hardened gym (`scoring/scores_*.json`);
+the paper's own numbers (LM-O / YCB-V / CAST) are kept in `scoring/reference.json` under
+`_paper_reported` and are not on this benchmark's scale.
 
-This is the main reduced benchmark for the paper's alpha=0.1 setting. The full paper evaluates LM-O, YCB-V, and CAST; this gym currently uses a synthetic fixed-object substitute because the real benchmark assets and detector outputs are not packaged here.
+| experiment | entry | log10 translation volume | log10 rotation volume | valid-bound rate |
+|---|---|---|---|---|
+| alpha01 (train) | slue_quat_order2 | -3.833 | 3.742 | 1.000 |
+| alpha01 (train) | slue_rm_order1 | -2.155 | 6.485 | 1.000 |
+| alpha01 (train) | spherical_baseline | 0.741 | 6.485 | 1.000 |
+| alpha04 (train) | slue_quat_order2 | -5.047 | 2.484 | 1.000 |
+| alpha04 (train) | slue_rm_order1 | -2.933 | 6.359 | 1.000 |
+| alpha04 (train) | spherical_baseline | 0.030 | 5.779 | 1.000 |
+| alpha01_hidden | slue_quat_order2 | -3.680 | 3.854 | 1.000 |
+| alpha01_hidden | slue_rm_order1 | -1.964 | 6.485 | 0.979 |
+| alpha01_hidden | spherical_baseline | 0.833 | 6.485 | 1.000 |
+| alpha04_hidden | slue_quat_order2 | -4.899 | 2.644 | 1.000 |
+| alpha04_hidden | slue_rm_order1 | -2.736 | 6.418 | 0.979 |
+| alpha04_hidden | spherical_baseline | 0.094 | 6.017 | 1.000 |
 
-Reference and scoring metrics:
-- `coverage`: fraction of evaluation poses contained in the predicted uncertainty set. Higher is better. The paper reports 0.911 for its LM-O alpha=0.1 reference setting.
-- `joint_log_volume_nats`: full-dimensional compactness of the returned shape matrix. Lower is better and is the primary train/test ranking signal because the executed reduced split saturates coverage across methods.
-
-Additional reduced-benchmark diagnostics in `scores.json`:
-- `translation_volume`: volume of the translation marginal. Lower is better.
-- `rotation_volume`: volume of the rotation marginal in degree-cubed units. Lower is better, though the current reduced setup often saturates at the 90-degree cap.
-- `success_rate`: fraction of optimization problems that returned a usable uncertainty set. Higher is better.
-- `solve_time_ms`: logged for diagnostic comparison only. It is deliberately not present in train/test ranking scores because wall-clock speed depends on hardware and solver installation.
-
-Scoring priority: compactness is rewarded only while coverage and success rate remain visible in the score file as constraints. This prevents trivial tiny bounds or failed solves from being treated as real improvements.
-
-## synthetic_pose_uncertainty_alpha04
-
-This second reduced benchmark checks the same pipeline at alpha=0.4. It is included to test whether the implemented method and evaluation behave consistently across a different confidence level.
-
-Reference and scoring metrics:
-- `coverage`: the paper reports 0.458 for its LM-O alpha=0.4 reference setting.
-- `joint_log_volume_nats`: primary reduced-benchmark ranking signal, lower is better.
-
-The split benchmark scores every method present in the alpha=0.4 prediction artifact. Coverage is kept as a constraint, but it is not the primary train metric because the real run showed it saturates on this reduced slice.
-
-## synthetic_pose_uncertainty_alpha01_hidden
-
-Held-out test slice (indices [1, 3, 4, 6, 7, 8, 11], disjoint from train indices [0, 2, 5, 9, 10]). Primary metric `joint_log_volume_nats` discriminates between methods with similar coverage. The first executed 5/5 split yielded only a negligible compactness gap on the saved predictions, so this revised split sharpens the anti-shortcut signal without changing the underlying metric family.
-
-## synthetic_pose_uncertainty_alpha04_hidden
-
-Held-out test slice for alpha=0.4. Same design as alpha01_hidden — probes compactness rather than correctness.
+Claims these targets encode (paper direction):
+- Optimising the ellipsoid's shape gives far smaller certified translation bounds than a
+  fixed-shape sphere (Fig. 6): +4.5 / +5.0 log10 for the spheres on the hidden test.
+- The second-order relaxation is much tighter than the first order (Table V): first order is
+  +1.7 / +2.2 log10 in translation and +2.6 / +3.8 in rotation.
+- Separate rotation / translation objectives give smaller marginals than the joint ellipsoid
+  (Table IV): -0.32 / -0.37 log10 translation and -0.20 / -0.28 rotation on the hidden test.
+- Validity (constraint): every reference bound is certified (valid-bound rate 1.0).

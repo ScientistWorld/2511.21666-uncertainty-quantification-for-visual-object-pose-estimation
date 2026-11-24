@@ -1,13 +1,19 @@
 # Research Direction
 
-## Problem Space
+## Problem space
+Distribution-free uncertainty for monocular object pose: turn per-keypoint error boxes into a
+compact, provably valid ellipsoidal bound on the 6D pose around a given estimate. The set to
+bound is non-convex and can be multi-modal; validity must be proved, not sampled.
 
-This gym studies uncertainty quantification for 6D object pose from bounded 2D keypoint observations. Given known 3D keypoints, camera intrinsics, noisy 2D detections, a fixed pose estimate, and calibrated per-keypoint bounds, a method should return compact pose-uncertainty sets that contain the true pose at the requested confidence level.
+## Where there is room
+- The reference's bounds are certified but conservative: tighter relaxations (higher order,
+  sparsity-aware or redundant-constraint formulations), separate objectives for the marginals,
+  or shapes chosen from the geometry and then certified can all shrink them.
+- Rotation bounds are much looser than translation bounds relative to what the constraint
+  set allows; the alpha = 0.1 problems with far-away consistent rotations are the hardest.
+- Open-source SDP solvers are often inaccurate on these problems; methods that obtain
+  reliable certificates without inflating the bound help directly.
 
-## Desired Advances
-
-Useful improvements make the returned uncertainty sets tighter while preserving empirical coverage and successful evaluation. Good directions include more reliable optimization, better numerical conditioning, improved marginalization or projection of joint bounds, and representations that remain valid across both alpha=0.1 and alpha=0.4 settings.
-
-## Benchmark Boundaries
-
-Stay within explicit geometric pose-uncertainty estimation from bounded keypoint observations. Do not switch to learned uncertainty from extra data, change the pose estimator, alter the keypoint-bound calibration, replace the dataset or splits, or use ground truth during prediction. Wall-clock runtime may be logged for debugging, but benchmark quality is scored through coverage, solve success, and uncertainty compactness.
+## Boundaries
+Keep the inputs, the confidence levels, the pose centre and the canonical constraint set.
+Do not use ground truth, learned uncertainty from extra data, or uncertified bounds.

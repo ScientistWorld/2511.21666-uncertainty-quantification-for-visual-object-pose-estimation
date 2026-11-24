@@ -1,24 +1,45 @@
-# Problem: 6D Pose Uncertainty Estimation from Noisy Keypoints
+# Problem: certified 6D pose-uncertainty bounds from bounded keypoint noise
 
 ## Task
-Given 2D pixel locations of object keypoints, per-keypoint error bounds, known 3D keypoint locations on the object, and camera intrinsics, estimate a compact uncertainty set around a 6D pose center. The uncertainty set should contain the true object pose with high empirical coverage while remaining as tight and fast to compute as possible.
+A camera with known intrinsics K observes a known rigid object. For each of N semantic
+keypoints (3D model points b_i) a detector reports a pixel location y_i, and a calibrated
+bound r_i says the true projection lies inside the axis-aligned box ||y_i - proj_i||_inf <= r_i
+(with probability 1 - alpha per keypoint, from split conformal calibration). A pose estimate
+(R_bar, t_bar) is given.
 
-## Input
-- **2D keypoint detections**: pixel locations y_i ∈ ℝ² (in homogeneous form y_i ∈ ℝ³) for N keypoints
-- **Keypoint uncertainty bounds**: r_i > 0 such that ||ε_i||_∞ ≤ r_i with probability ≥ 1-α_i, where ε_i is the noise on keypoint i
-- **3D model keypoints**: canonical 3D positions b_i ∈ ℝ³ of each keypoint in the object frame
-- **Camera intrinsics**: K ∈ ℝ³ˣ³
+All poses (R, t) that reproject every keypoint inside its box, in front of the camera, and
+within a fixed translation prior ||t||^2 <= tbound form the **pose constraint set P_inf**.
+It is implicit, non-convex and possibly multi-modal. The task is to return, for every
+problem, an **ellipsoidal outer bound of P_inf centred at the given pose estimate**, as
+small as possible, together with a **proof** (a polynomial certificate) that it contains P_inf.
+
+## Input (one file per call, written by the evaluator)
+`bash scripts/predict.sh <problems.json> <predictions.json>` receives
+```
+{"split": ..., "alpha": 0.1 | 0.4, "tbound": 100.0,
+ "problems": [{"id", "y": 3xN pixel keypoints (homogeneous), "r": N radii (px),
+               "b": 3xN model keypoints (m), "K": 3x3, "R_center": 3x3, "t_center": 3}, ...]}
+```
+Ground truth is never part of the input.
 
 ## Output
-A prediction file containing, for each test problem, a pose-uncertainty bound centered at the provided pose estimate `(R_bar, t_bar)`. The packaged evaluator accepts joint or separated ellipsoidal bounds and checks whether the ground-truth pose lies inside the returned bound.
+```
+{"methods": {"<entry name>": {"bounds": [bound or null, one per problem, same order], ...}}}
+```
+Each bound is a set of ellipsoid pieces in one pose representation (rotation matrix or unit
+quaternion) with a containment certificate per piece; the exact format is in
+`briefing/evaluation.md`. Every entry in the file is scored.
 
-## Success Metric
-- **Coverage**: fraction of test cases where the ground-truth pose lies inside the returned uncertainty bound.
-- **Compactness**: smaller translation, rotation, and joint volumes indicate tighter uncertainty.
-- **Success rate**: methods should return usable bounds for the evaluation cases. Wall-clock runtime may be logged for diagnostics but is not a scored metric.
+## What is measured
+- **Translation volume** of the bound's translation marginal (m^3, log10) — lower is better.
+- **Rotation volume** of its axis-angle marginal (deg^3, axes clipped at 90 deg, log10) — lower is better.
+- **Valid-bound rate**: a bound counts only if its certificate verifies against the
+  evaluator's own description of P_inf and it contains every pose of P_inf the evaluator knows.
 
-## Evaluation Protocol
-1. Generate synthetic pose estimation problems with known ground truth
-2. Apply a candidate method to compute pose-uncertainty bounds
-3. Measure coverage and volume metrics
-4. Compare against saved baseline outputs and prior reproduced scores
+## Data
+Synthetic and generated inside the evaluators: an 8-corner cuboid (0.24 x 0.18 x 0.12 m)
+about 1 m in front of a 600 px pinhole camera, random orientation, 5 px Gaussian keypoint
+noise, per-keypoint radii from 200 calibration images, least-squares PnP pose centre,
+alpha = 0.1 and 0.4. `data/synthetic_pose.py` generates development problems with the same
+process (its own seeds, optional ground truth). The train slice (`eval/train/`, 24 problems
+per alpha) is visible; the hidden test uses 48 different problems per alpha.

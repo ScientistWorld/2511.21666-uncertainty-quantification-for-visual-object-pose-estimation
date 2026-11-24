@@ -1,3 +1,5 @@
+> **Superseded (iteration 11 hardening):** the gym was redesigned — evaluator-owned problems, certified bounds, marginal-volume metrics. See `HARDENING.md`, `briefing/evaluation.md` and `scoring/TARGETS.md` for the current design; the text below describes an earlier state.
+
 # Verification Report
 
 ## Initial Assessment

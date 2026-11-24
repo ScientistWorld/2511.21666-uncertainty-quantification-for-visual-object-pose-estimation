@@ -9,9 +9,9 @@ Check off items as you complete them. Order doesn't matter — work however make
 - [x] `briefing/overview.md`
 
 ## Scoring
-- [x] `scoring/reference.json` — alpha-specific reduced benchmark entries with paper-reported LM-O coverage/runtime values only
+- [x] `scoring/reference.json` — gym reference values; paper numbers under `_paper_reported`
 - [x] Workspace validated via `python validate.py --compare`
-- [x] `scoring/scores.json` — SOS2 hierarchy results included (joint vol 5.55 vs 11.93 nats)
+- [x] `scoring/scores.json` — merged train + hidden-test scores of the reference run (certified bounds, marginal volumes)
 - [x] `scoring/TARGETS.md` — updated for alpha sweep and relaxation hierarchy
 - [x] `scoring/CONSTRAINTS.md` — updated for SOS2
 - [x] `scoring/DIRECTION.md` — updated for SOS2
@@ -22,7 +22,7 @@ Check off items as you complete them. Order doesn't matter — work however make
 - [x] Split-bound ablation in `method/slue_6d.py`
 - [x] Second-order SOS SLUE in `method/slue_6d.py` (quaternion form, κ=2)
 - [x] Synthetic data generator in `data/synthetic_pose.py`
-- [x] Method runner in `method/run_synthetic.py` (with --run-sos2 flag)
+- [x] Method entry point `method/predict.py` (via `scripts/predict.sh`), SLUE in `method/slue_6d.py`, certificate check in `method/slue_certificate.py`
 - [x] Evaluation code in `eval/evaluate.py` (handles rotation-matrix and quaternion ellipsoids)
 - [x] Baseline implementation in `baseline/` (spherical bound)
 
@@ -30,8 +30,8 @@ Check off items as you complete them. Order doesn't matter — work however make
 - [x] `scripts/evaluate.sh`
 - [x] `scripts/reproduce.sh` (includes SOS2)
 - [x] `scripts/download.sh` (idempotent, size comment at top)
-- [x] `scripts/method.sh`
-- [x] `scripts/baseline.sh`
+- [x] `scripts/predict.sh`
+- [x] Baselines computed inside `eval/train/evaluate.py` and `eval/test/evaluate.py`
 
 ## Environment
 - [x] `environment/container.def` (Ubuntu 22.04, Python runtime)

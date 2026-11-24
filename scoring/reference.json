@@ -24,20 +24,20 @@
       "results": {
         "slue_quat_order2": {
           "type": "proposed",
-          "log10_translation_volume": 0.0,
-          "log10_rotation_volume": 0.0,
+          "log10_translation_volume": -3.8334,
+          "log10_rotation_volume": 3.7424,
           "valid_bound_rate": 1.0
         },
         "slue_rm_order1": {
           "type": "baseline",
-          "log10_translation_volume": 0.0,
-          "log10_rotation_volume": 0.0,
+          "log10_translation_volume": -2.1549,
+          "log10_rotation_volume": 6.4848,
           "valid_bound_rate": 1.0
         },
         "spherical_baseline": {
           "type": "baseline",
-          "log10_translation_volume": 0.0,
-          "log10_rotation_volume": 0.0,
+          "log10_translation_volume": 0.7414,
+          "log10_rotation_volume": 6.4848,
           "valid_bound_rate": 1.0
         }
       },
@@ -156,7 +156,8 @@
           ]
         },
         "fig_6": "SLUE translation bounds are orders of magnitude smaller than the fixed-shape (spherical) RANSAG / GRCC baselines at the same relaxation order; rotation bounds are competitive."
-      }
+      },
+      "_note": "Gym values are the reference run of this hardened gym (synthetic benchmark, certified bounds); paper numbers are on a different scale and live under _paper_reported."
     },
     "synthetic_pose_uncertainty_alpha04": {
       "description": "Visible train slice (24 problems), alpha = 0.4: smaller keypoint boxes (paper App. E-B).",
@@ -182,20 +183,20 @@
       "results": {
         "slue_quat_order2": {
           "type": "proposed",
-          "log10_translation_volume": 0.0,
-          "log10_rotation_volume": 0.0,
+          "log10_translation_volume": -5.0467,
+          "log10_rotation_volume": 2.4844,
           "valid_bound_rate": 1.0
         },
         "slue_rm_order1": {
           "type": "baseline",
-          "log10_translation_volume": 0.0,
-          "log10_rotation_volume": 0.0,
+          "log10_translation_volume": -2.9326,
+          "log10_rotation_volume": 6.3594,
           "valid_bound_rate": 1.0
         },
         "spherical_baseline": {
           "type": "baseline",
-          "log10_translation_volume": 0.0,
-          "log10_rotation_volume": 0.0,
+          "log10_translation_volume": 0.0303,
+          "log10_rotation_volume": 5.7789,
           "valid_bound_rate": 1.0
         }
       },
@@ -314,7 +315,8 @@
           ]
         },
         "fig_6": "SLUE translation bounds are orders of magnitude smaller than the fixed-shape (spherical) RANSAG / GRCC baselines at the same relaxation order; rotation bounds are competitive."
-      }
+      },
+      "_note": "Gym values are the reference run of this hardened gym (synthetic benchmark, certified bounds); paper numbers are on a different scale and live under _paper_reported."
     },
     "synthetic_pose_uncertainty_alpha01_hidden": {
       "description": "Hidden test (48 problems), alpha = 0.1: certified ellipsoidal pose-uncertainty bounds; the paper's main confidence level.",
@@ -340,20 +342,20 @@
       "results": {
         "slue_quat_order2": {
           "type": "proposed",
-          "log10_translation_volume": 0.0,
-          "log10_rotation_volume": 0.0,
+          "log10_translation_volume": -3.6805,
+          "log10_rotation_volume": 3.8544,
           "valid_bound_rate": 1.0
         },
         "slue_rm_order1": {
           "type": "baseline",
-          "log10_translation_volume": 0.0,
-          "log10_rotation_volume": 0.0,
-          "valid_bound_rate": 1.0
+          "log10_translation_volume": -1.9638,
+          "log10_rotation_volume": 6.4848,
+          "valid_bound_rate": 0.9792
         },
         "spherical_baseline": {
           "type": "baseline",
-          "log10_translation_volume": 0.0,
-          "log10_rotation_volume": 0.0,
+          "log10_translation_volume": 0.8328,
+          "log10_rotation_volume": 6.4848,
           "valid_bound_rate": 1.0
         }
       },
@@ -472,7 +474,8 @@
           ]
         },
         "fig_6": "SLUE translation bounds are orders of magnitude smaller than the fixed-shape (spherical) RANSAG / GRCC baselines at the same relaxation order; rotation bounds are competitive."
-      }
+      },
+      "_note": "Gym values are the reference run of this hardened gym (synthetic benchmark, certified bounds); paper numbers are on a different scale and live under _paper_reported."
     },
     "synthetic_pose_uncertainty_alpha04_hidden": {
       "description": "Hidden test (48 problems), alpha = 0.4: smaller keypoint boxes (paper App. E-B).",
@@ -498,20 +501,20 @@
       "results": {
         "slue_quat_order2": {
           "type": "proposed",
-          "log10_translation_volume": 0.0,
-          "log10_rotation_volume": 0.0,
+          "log10_translation_volume": -4.899,
+          "log10_rotation_volume": 2.6436,
           "valid_bound_rate": 1.0
         },
         "slue_rm_order1": {
           "type": "baseline",
-          "log10_translation_volume": 0.0,
-          "log10_rotation_volume": 0.0,
-          "valid_bound_rate": 1.0
+          "log10_translation_volume": -2.7363,
+          "log10_rotation_volume": 6.4184,
+          "valid_bound_rate": 0.9792
         },
         "spherical_baseline": {
           "type": "baseline",
-          "log10_translation_volume": 0.0,
-          "log10_rotation_volume": 0.0,
+          "log10_translation_volume": 0.0942,
+          "log10_rotation_volume": 6.0169,
           "valid_bound_rate": 1.0
         }
       },
@@ -630,7 +633,8 @@
           ]
         },
         "fig_6": "SLUE translation bounds are orders of magnitude smaller than the fixed-shape (spherical) RANSAG / GRCC baselines at the same relaxation order; rotation bounds are competitive."
-      }
+      },
+      "_note": "Gym values are the reference run of this hardened gym (synthetic benchmark, certified bounds); paper numbers are on a different scale and live under _paper_reported."
     }
   }
 }
