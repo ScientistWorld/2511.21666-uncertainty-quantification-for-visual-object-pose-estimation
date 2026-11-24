@@ -1,8 +1,6 @@
 # Once you set action to 'submit' or 'done', STOP immediately.
 # Do NOT sleep, poll, or wait for jobs. The system reads this file
 # only after your turn ends.
-action: submit
-gpus: 0
-test: false
+action: done
 milestone: secondary_claims
-notes: "Final hardening job: unit tests, reference SOS2 alone through train + hidden test (committed scores), then split/order1/noprod variants and shortcuts (shrink, forged, no-cert, crash, missing, sabotage, MC brute force, private search) through the hidden test with the fixed evaluator."
+notes: "Hardened: bounds count only with an exactly verified SOS containment certificate for the evaluator's own P_inf; paper's marginal volumes scored; reference SOS2 certified on all problems; split variant beats it on 48/48 problems; all REDTEAM shortcuts plus private search now fail. See HARDENING.md."
