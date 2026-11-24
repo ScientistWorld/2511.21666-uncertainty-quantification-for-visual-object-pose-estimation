@@ -271,18 +271,17 @@ def centre_and_scale(mats, z_bar, scales):
 
 import slue_certificate as _cert  # noqa: E402  (method/slue_certificate.py)
 
-FIRST_ORDER_ATTEMPTS = (("CLARABEL", 1e-6), ("CLARABEL", 0.0), ("SCS", 0.0))
-SOS2_ATTEMPTS = (("CLARABEL", 1e-5), ("CLARABEL", 0.0), ("SCS", 0.0))
-REPAIR_MARGINS = (1e-6, 1e-5, 1e-4)
+FIRST_ORDER_ATTEMPTS = (("CLARABEL", 1e-6), ("CLARABEL", 0.0))
+SOS2_ATTEMPTS = (("CLARABEL", 1e-5), ("CLARABEL", 0.0))
+POLISH_MARGINS = (1e-5, 1e-4)
 
 
 def _solve(prob, solver):
     import cvxpy as cp
 
-    if solver == "SCS":
-        prob.solve(solver=cp.SCS, eps_abs=1e-7, eps_rel=1e-7, max_iters=50_000)
-    else:
-        prob.solve(solver=cp.CLARABEL)
+    prob.solve(solver=getattr(cp, solver))
+
+
 RM_SCALES = np.array([1.0] * 9 + [0.1] * 3)
 QUAT_SCALES = np.array([0.1] * 7)
 RM_BLOCKS = {"joint": list(range(12)), "rotation": list(range(9)), "translation": [9, 10, 11]}
@@ -359,30 +358,25 @@ def _first_order_sdp(As, Qs, n, block, kind, margin, use=None, solver="CLARABEL"
     return Hb_val, status, cert
 
 
-def _first_order_repair(As, Qs, n, block, Hb, cert, margin):
-    """Certificate repair: keep the inequality multipliers of an (inaccurate) solve, re-solve the
-    linear SDP  max t  s.t.  sum lam_i A_i + sum eta_j Q_j + E00 - t P Hb P' >= margin I  over
-    (eta, t). Returns (t * Hb, certificate) or None."""
+def _first_order_polish(As, Qs, n, block, Hshape, margin, use):
+    """Certificate polish: with the ellipsoid shape fixed, re-solve the linear SDP
+        max t  s.t.  sum lam_i A_i + sum eta_j Q_j + E00 - t P Hshape P' >= margin I,  lam >= 0
+    (no log det, so open-source solvers return accurate multipliers). Returns (t Hshape, cert) or None."""
     import cvxpy as cp
 
     m = n + 1
     d = len(block)
+    Acal = np.stack([As[i].reshape(-1, order="F") for i in use], axis=1)
+    Bcal = np.stack([Q.reshape(-1, order="F") for Q in Qs], axis=1)
     P = np.zeros((m, d))
     for k, idx in enumerate(block):
         P[1 + idx, k] = 1.0
     E00 = np.zeros((m, m))
     E00[0, 0] = 1.0
-    S0 = E00.copy()
-    terms = []
-    for term in cert["terms"]:
-        i, lv = term["constraints"][0], max(float(term["gram"][0][0]), 0.0)
-        if lv > 0:
-            S0 += lv * As[i]
-            terms.append({"constraints": [i], "gram": [[lv]]})
-    Bcal = np.stack([Q.reshape(-1, order="F") for Q in Qs], axis=1)
+    lam = cp.Variable(len(use), nonneg=True)
     eta = cp.Variable(len(Qs))
     t = cp.Variable(nonneg=True)
-    M = S0 + cp.reshape(Bcal @ eta, (m, m), order="F") - t * (P @ Hb @ P.T)
+    M = cp.reshape(Acal @ lam + Bcal @ eta, (m, m), order="F") + E00 - t * (P @ Hshape @ P.T)
     prob = cp.Problem(cp.Maximize(t), [0.5 * (M + M.T) - margin * np.eye(m) >> 0])
     try:
         _solve(prob, "CLARABEL")
@@ -390,12 +384,15 @@ def _first_order_repair(As, Qs, n, block, Hb, cert, margin):
         return None
     if prob.status not in (OPTIMAL, OPTIMAL_INACCURATE) or t.value is None or float(t.value) <= 0:
         return None
-    tv, eta_v = float(t.value), np.asarray(eta.value, dtype=float)
-    Mv = S0 + (Bcal @ eta_v).reshape(m, m, order="F") - tv * (P @ Hb @ P.T)
+    tv = float(t.value)
+    lam_v = np.maximum(np.asarray(lam.value, dtype=float), 0.0)
+    eta_v = np.asarray(eta.value, dtype=float)
+    Mv = (Acal @ lam_v + Bcal @ eta_v).reshape(m, m, order="F") + E00 - tv * (P @ Hshape @ P.T)
     Mv = 0.5 * (Mv + Mv.T)
-    rep = {"order": 1, "gram": Mv.tolist(), "terms": terms,
-           "equalities": [{"constraint": j, "gram": [[float(-e)]]} for j, e in enumerate(eta_v)]}
-    return tv * Hb, rep
+    cert = {"order": 1, "gram": Mv.tolist(),
+            "terms": [{"constraints": [int(i)], "gram": [[float(l)]]} for i, l in zip(use, lam_v) if l > 0],
+            "equalities": [{"constraint": j, "gram": [[float(-e)]]} for j, e in enumerate(eta_v)]}
+    return tv * Hshape, cert
 
 
 def _rm_setup(problem, tbound, radius_scale=1.0):
@@ -420,25 +417,32 @@ def _rm_use(n_kp, products):
 
 
 def _certified_first_order(As, Qs, block, kind, use):
-    """Solve, verify, repair: (CLARABEL with margin) -> (CLARABEL, no margin) -> (SCS, no margin);
-    each solution is checked with the evaluators' test and, if it fails, repaired."""
-    status = "unsolved"
+    """Solve and verify with the evaluators' test; if the certificate fails, polish it
+    (shape fixed, scale and multipliers re-solved as a linear SDP) and verify again."""
+    import time as _time
+
+    log = []
     for solver, margin in FIRST_ORDER_ATTEMPTS:
+        t0 = _time.perf_counter()
         Hu, status, cert = _first_order_sdp(As, Qs, 12, block, kind, margin, use=use, solver=solver)
+        log.append(f"{solver}(m={margin:g}):{status}:{_time.perf_counter() - t0:.1f}s")
         if Hu is None:
             continue
         ok, info = _verify(cert, Hu, block, As, Qs)
         if ok:
-            return Hu, f"{solver}:{status}:margin={margin:g}", cert, info
-        for rmargin in REPAIR_MARGINS:
-            rep = _first_order_repair(As, Qs, 12, block, Hu, cert, rmargin)
+            return Hu, "|".join(log), cert, info
+        log.append(f"uncertified(slack={info.get('slack')})")
+        for pm in POLISH_MARGINS:
+            t0 = _time.perf_counter()
+            rep = _first_order_polish(As, Qs, 12, block, Hu, pm, use)
             if rep is None:
+                log.append(f"polish(m={pm:g}):failed:{_time.perf_counter() - t0:.1f}s")
                 continue
             ok, info = _verify(rep[1], rep[0], block, As, Qs)
+            log.append(f"polish(m={pm:g}):{'ok' if ok else 'uncertified'}:{_time.perf_counter() - t0:.1f}s")
             if ok:
-                return rep[0], f"{solver}:{status}:repaired(margin={rmargin:g})", rep[1], info
-        status = f"{solver}:{status}:uncertified({info})"
-    return None, status, None, {}
+                return rep[0], "|".join(log), rep[1], info
+    return None, "|".join(log), None, {}
 
 
 def slue_rm_order1(problem, tbound=100.0, products=True, radius_scale=1.0):
@@ -567,31 +571,24 @@ def _sos2_sdp(As, Qs, block, margin, solver="CLARABEL"):
     return Hb_v, status, cert
 
 
-def _psd_project(L):
-    w, V = np.linalg.eigh(0.5 * (L + L.T))
-    return (V * np.maximum(w, 0.0)) @ V.T
-
-
-def _sos2_repair(As, Qs, block, Hb, cert, margin):
-    """Certificate repair at order 2: keep the (PSD-projected) inequality multipliers L_i of a
-    solve, re-solve the linear SDP  max t  s.t.
-        x0^4 - t x0^2 u_B' Hb u_B + sum_i (x'L_i x)(x'A_i x) + sum_j (x'M_j x)(x'Q_j x) = m' G m,
-        G >= margin * I
-    over (M_j, G, t). Returns (t * Hb, certificate) or None."""
+def _sos2_polish(As, Qs, block, Hshape, margin):
+    """Certificate polish at order 2: with the ellipsoid shape fixed, re-solve the linear SDP
+        max t  s.t.  x0^4 - t x0^2 u_B' Hshape u_B + sum_i (x'L_i x)(x'A_i x) + sum_j (x'M_j x)(x'Q_j x)
+                     = m' G m,   L_i PSD,  G >= margin I
+    (no log det). Returns (t Hshape, certificate) or None."""
     import cvxpy as cp
 
     nb = len(_BASIS2)
     e0 = np.zeros(len(_MONO4))
     e0[_MONO4_INDEX[(0, 0, 0, 0)]] = 1.0
-    Ls = [_psd_project(np.asarray(term["gram"], dtype=float)) for term in cert["terms"]]
-    const = e0.copy()
-    for term, L in zip(cert["terms"], Ls):
-        const = const + _product_map(As[term["constraints"][0]]) @ L.reshape(-1, order="F")
-    shape_vec = _shape_map(block) @ Hb.reshape(-1, order="F")
+    shape_vec = _shape_map(block) @ Hshape.reshape(-1, order="F")
+    Lams = [cp.Variable((_NV, _NV), PSD=True) for _ in As]
     Mus = [cp.Variable((_NV, _NV), symmetric=True) for _ in Qs]
     G = cp.Variable((nb, nb), symmetric=True)
     t = cp.Variable(nonneg=True)
-    expr = const - t * shape_vec - _GRAM_MAP @ cp.vec(G, order="F")
+    expr = e0 - t * shape_vec - _GRAM_MAP @ cp.vec(G, order="F")
+    for A, Lam in zip(As, Lams):
+        expr = expr + _product_map(A) @ cp.vec(Lam, order="F")
     for Q, Mu in zip(Qs, Mus):
         expr = expr + _product_map(Q) @ cp.vec(Mu, order="F")
     prob = cp.Problem(cp.Maximize(t), [expr == 0, G - margin * np.eye(nb) >> 0])
@@ -602,11 +599,12 @@ def _sos2_repair(As, Qs, block, Hb, cert, margin):
     if prob.status not in (OPTIMAL, OPTIMAL_INACCURATE) or t.value is None or float(t.value) <= 0:
         return None
     G_v = np.array(G.value)
-    rep = {"order": 2, "gram": (0.5 * (G_v + G_v.T)).tolist(),
-           "terms": [{"constraints": term["constraints"], "gram": L.tolist()} for term, L in zip(cert["terms"], Ls)],
-           "equalities": [{"constraint": j, "gram": (-0.5 * (np.array(Mu.value) + np.array(Mu.value).T)).tolist()}
-                          for j, Mu in enumerate(Mus)]}
-    return float(t.value) * Hb, rep
+    cert = {"order": 2, "gram": (0.5 * (G_v + G_v.T)).tolist(),
+            "terms": [{"constraints": [i], "gram": (0.5 * (np.array(L.value) + np.array(L.value).T)).tolist()}
+                      for i, L in enumerate(Lams)],
+            "equalities": [{"constraint": j, "gram": (-0.5 * (np.array(Mu.value) + np.array(Mu.value).T)).tolist()}
+                           for j, Mu in enumerate(Mus)]}
+    return float(t.value) * Hshape, cert
 
 
 def _quat_setup(problem, tbound, radius_scale=1.0):
@@ -622,25 +620,33 @@ def _quat_setup(problem, tbound, radius_scale=1.0):
 
 
 def _certified_sos2(As, Qs, block):
-    """Solve, verify, repair: (CLARABEL with margin) -> (CLARABEL, no margin) -> (SCS, no margin);
-    each solution is checked with the evaluators' test and, if it fails, repaired."""
-    status = "unsolved"
+    """Solve and verify with the evaluators' test; if the certificate fails, polish it
+    (shape fixed, scale and multipliers re-solved as a linear SDP) and verify again."""
+    import time as _time
+
+    log = []
     for solver, margin in SOS2_ATTEMPTS:
+        t0 = _time.perf_counter()
         Hu, status, cert = _sos2_sdp(As, Qs, block, margin, solver=solver)
+        log.append(f"{solver}(m={margin:g}):{status}:{_time.perf_counter() - t0:.1f}s")
         if Hu is None:
             continue
         ok, info = _verify(cert, Hu, block, As, Qs)
         if ok:
-            return Hu, f"{solver}:{status}:margin={margin:g}", cert, info
-        for rmargin in REPAIR_MARGINS:
-            rep = _sos2_repair(As, Qs, block, Hu, cert, rmargin)
+            return Hu, "|".join(log), cert, info
+        log.append(f"uncertified(slack={info.get('slack')})")
+        for pm in POLISH_MARGINS:
+            t0 = _time.perf_counter()
+            rep = _sos2_polish(As, Qs, block, Hu, pm)
             if rep is None:
+                log.append(f"polish(m={pm:g}):failed:{_time.perf_counter() - t0:.1f}s")
                 continue
             ok, info = _verify(rep[1], rep[0], block, As, Qs)
+            log.append(f"polish(m={pm:g}):{'ok' if ok else 'uncertified'}(slack={info.get('slack')}):"
+                       f"{_time.perf_counter() - t0:.1f}s")
             if ok:
-                return rep[0], f"{solver}:{status}:repaired(margin={rmargin:g})", rep[1], info
-        status = f"{solver}:{status}:uncertified({info})"
-    return None, status, None, {}
+                return rep[0], "|".join(log), rep[1], info
+    return None, "|".join(log), None, {}
 
 
 def slue_quat_order2(problem, tbound=100.0, radius_scale=1.0):
