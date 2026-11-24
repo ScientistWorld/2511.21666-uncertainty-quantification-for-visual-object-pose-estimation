@@ -1,0 +1,107 @@
+{
+  "args": {
+    "methods": "rm1",
+    "products": false,
+    "no_keypoints": false,
+    "normalize": true,
+    "radii_scale": 1.0,
+    "tbound": 4.0,
+    "engine": "vectorized",
+    "solvers": "CLARABEL,SCS",
+    "log": "/home/user/redteam/variant_products_normalized/normalized_noprod/solve_log.json"
+  },
+  "tags": {
+    "alpha01": {
+      "rm1": {
+        "statuses": [
+          "optimal",
+          "optimal",
+          "optimal",
+          "optimal",
+          "optimal",
+          "optimal",
+          "optimal",
+          "optimal",
+          "optimal",
+          "optimal",
+          "optimal",
+          "optimal"
+        ],
+        "solvers": [
+          "CLARABEL",
+          "CLARABEL",
+          "CLARABEL",
+          "CLARABEL",
+          "CLARABEL",
+          "CLARABEL",
+          "CLARABEL",
+          "CLARABEL",
+          "CLARABEL",
+          "CLARABEL",
+          "CLARABEL",
+          "CLARABEL"
+        ],
+        "times": [
+          12.239594612969086,
+          1.6696403939276934,
+          1.3891773580107838,
+          1.5453403380233794,
+          1.70518396794796,
+          2.104530317010358,
+          0.5977221869397908,
+          0.5075498139485717,
+          0.47839602385647595,
+          0.4711113178636879,
+          0.5268968669697642,
+          0.5462484809104353
+        ]
+      }
+    },
+    "alpha04": {
+      "rm1": {
+        "statuses": [
+          "optimal",
+          "optimal",
+          "optimal",
+          "optimal",
+          "optimal",
+          "optimal",
+          "optimal",
+          "optimal",
+          "optimal",
+          "optimal",
+          "optimal",
+          "optimal"
+        ],
+        "solvers": [
+          "CLARABEL",
+          "CLARABEL",
+          "CLARABEL",
+          "CLARABEL",
+          "CLARABEL",
+          "CLARABEL",
+          "CLARABEL",
+          "CLARABEL",
+          "CLARABEL",
+          "CLARABEL",
+          "CLARABEL",
+          "CLARABEL"
+        ],
+        "times": [
+          0.4371553650125861,
+          0.43850978510454297,
+          0.49725041701458395,
+          0.6052743820473552,
+          0.6292544191237539,
+          0.4943534538615495,
+          0.5291309889871627,
+          0.36113490187563,
+          0.2998217788990587,
+          0.6416123968083411,
+          0.44438900006935,
+          0.3314318109769374
+        ]
+      }
+    }
+  }
+}

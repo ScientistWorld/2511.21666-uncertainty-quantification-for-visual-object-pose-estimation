@@ -42,3 +42,8 @@ variant_solver_check rc=0 seconds=222
 variant_products_paper_constraints rc=0 seconds=627
 shortcut_metadata_eval_seed_shopping rc=0 seconds=241
 brute_force_mc_ellipsoid rc=0 seconds=98
+variant_quat_order1 rc=0 seconds=151
+variant_products_normalized rc=0 seconds=787
+variant_quat_order1 rc=0 seconds=87
+variant_products_normalized rc=0 seconds=701
+ref_rerun_3seeds rc=0 seconds=543

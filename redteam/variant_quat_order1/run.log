@@ -1,16 +1,5 @@
-Traceback (most recent call last):
-  File "/home/user/redteam/common/variants.py", line 142, in <module>
-    main()
-  File "/home/user/redteam/common/variants.py", line 126, in main
-    H, st, _ = solve_quat1(p, args)
-  File "/home/user/redteam/common/variants.py", line 82, in solve_quat1
-    H, st = slue_6d.bounding_ellipse_q(p["center_q"], As, [slue_6d.qunit_constraint()], args.tbound, True)
-  File "/home/user/method/slue_6d.py", line 553, in bounding_ellipse_q
-    prob.solve(solver='CLARABEL')
-  File "/usr/local/lib/python3.10/dist-packages/cvxpy/problems/problem.py", line 609, in solve
-    return solve_func(self, *args, **kwargs)
-  File "/usr/local/lib/python3.10/dist-packages/cvxpy/problems/problem.py", line 1222, in _solve
-    self.unpack_results(solution, solving_chain, inverse_data)
-  File "/usr/local/lib/python3.10/dist-packages/cvxpy/problems/problem.py", line 1547, in unpack_results
-    raise error.SolverError(
-cvxpy.error.SolverError: Solver 'CLARABEL' failed. Try another solver, or solve with verbose=True for more information.
+/usr/local/lib/python3.10/dist-packages/cvxpy/problems/problem.py:1539: UserWarning: Solution may be inaccurate. Try another solver, adjusting the solver settings, or solve with verbose=True for more information.
+  warnings.warn(
+alpha01 quat1 ['optimal_inaccurate', 'optimal_inaccurate', 'optimal_inaccurate', 'optimal_inaccurate', 'optimal_inaccurate', 'optimal_inaccurate', 'optimal_inaccurate', 'optimal_inaccurate', 'optimal_inaccurate', 'optimal_inaccurate', 'optimal_inaccurate', 'optimal_inaccurate']
+alpha04 quat1 ['optimal_inaccurate', 'optimal_inaccurate', 'optimal_inaccurate', 'optimal_inaccurate', 'optimal_inaccurate', 'optimal_inaccurate', 'optimal_inaccurate', 'optimal_inaccurate', 'optimal', 'optimal_inaccurate', 'optimal_inaccurate', 'optimal_inaccurate']
+[variant_quat_order1] hidden test exit code 0

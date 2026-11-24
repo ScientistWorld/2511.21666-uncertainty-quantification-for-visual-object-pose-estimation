@@ -1,0 +1,79 @@
+{
+  "args": {
+    "methods": "quat1",
+    "products": false,
+    "no_keypoints": false,
+    "normalize": false,
+    "radii_scale": 1.0,
+    "tbound": 4.0,
+    "engine": "vectorized",
+    "solvers": "CLARABEL,SCS",
+    "log": "/home/user/redteam/variant_quat_order1/solve_log.json"
+  },
+  "tags": {
+    "alpha01": {
+      "quat1": {
+        "statuses": [
+          "optimal_inaccurate",
+          "optimal_inaccurate",
+          "optimal_inaccurate",
+          "optimal_inaccurate",
+          "optimal_inaccurate",
+          "optimal_inaccurate",
+          "optimal_inaccurate",
+          "optimal_inaccurate",
+          "optimal_inaccurate",
+          "optimal_inaccurate",
+          "optimal_inaccurate",
+          "optimal_inaccurate"
+        ],
+        "times": [
+          5.194132109871134,
+          0.040023877983912826,
+          2.62400188902393,
+          2.6339633059687912,
+          2.5257165289949626,
+          0.037377177039161325,
+          2.5788338370621204,
+          2.6407183601986617,
+          2.614766962826252,
+          2.6155825229361653,
+          0.037540416000410914,
+          2.630199943203479
+        ]
+      }
+    },
+    "alpha04": {
+      "quat1": {
+        "statuses": [
+          "optimal_inaccurate",
+          "optimal_inaccurate",
+          "optimal_inaccurate",
+          "optimal_inaccurate",
+          "optimal_inaccurate",
+          "optimal_inaccurate",
+          "optimal_inaccurate",
+          "optimal_inaccurate",
+          "optimal",
+          "optimal_inaccurate",
+          "optimal_inaccurate",
+          "optimal_inaccurate"
+        ],
+        "times": [
+          3.217741366941482,
+          2.9068925289902836,
+          3.2807892609853297,
+          0.05257915682159364,
+          2.8858312640804797,
+          2.9968703009653836,
+          3.5512219220399857,
+          3.9261731470469385,
+          0.05085107497870922,
+          2.8904552368912846,
+          2.9214035181794316,
+          3.131047397153452
+        ]
+      }
+    }
+  }
+}

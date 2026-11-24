@@ -1,0 +1,105 @@
+Generating 12 conformal synthetic problems...
+Calibrated radii: [10.4    9.705 10.159  9.141 10.281 10.068  9.805 10.426]
+SLUE 1/12 status=optimal time=6.317s
+SLUE 2/12 status=optimal time=0.591s
+SLUE 3/12 status=optimal time=0.765s
+SLUE 4/12 status=optimal time=0.643s
+SLUE 5/12 status=optimal time=0.575s
+SLUE 6/12 status=optimal time=0.612s
+SLUE 7/12 status=optimal time=0.598s
+SLUE 8/12 status=optimal time=1.513s
+SLUE 9/12 status=optimal time=0.690s
+SLUE 10/12 status=optimal time=0.582s
+SLUE 11/12 status=optimal time=0.555s
+SLUE 12/12 status=optimal time=0.630s
+SLUE split 1/12 rotation=optimal translation=optimal time=0.112s
+SLUE split 2/12 rotation=optimal translation=optimal time=0.285s
+SLUE split 3/12 rotation=optimal translation=optimal time=0.186s
+SLUE split 4/12 rotation=optimal translation=optimal time=0.123s
+SLUE split 5/12 rotation=optimal translation=optimal time=0.177s
+SLUE split 6/12 rotation=optimal translation=optimal time=0.111s
+SLUE split 7/12 rotation=optimal translation=optimal time=0.103s
+SLUE split 8/12 rotation=optimal translation=optimal time=0.145s
+SLUE split 9/12 rotation=optimal translation=optimal time=0.104s
+SLUE split 10/12 rotation=optimal translation=optimal time=0.101s
+SLUE split 11/12 rotation=optimal translation=optimal time=0.101s
+SLUE split 12/12 rotation=optimal translation=optimal time=0.098s
+/usr/local/lib/python3.10/dist-packages/cvxpy/problems/problem.py:173: UserWarning: Constraint #0 contains too many subexpressions. Consider vectorizing your CVXPY code to speed up compilation.
+  warnings.warn(f"Constraint #{i} contains too many subexpressions. "
+/usr/local/lib/python3.10/dist-packages/cvxpy/problems/problem.py:173: UserWarning: Constraint #2 contains too many subexpressions. Consider vectorizing your CVXPY code to speed up compilation.
+  warnings.warn(f"Constraint #{i} contains too many subexpressions. "
+/usr/local/lib/python3.10/dist-packages/cvxpy/problems/problem.py:173: UserWarning: Constraint #45 contains too many subexpressions. Consider vectorizing your CVXPY code to speed up compilation.
+  warnings.warn(f"Constraint #{i} contains too many subexpressions. "
+/usr/local/lib/python3.10/dist-packages/cvxpy/problems/problem.py:1539: UserWarning: Solution may be inaccurate. Try another solver, adjusting the solver settings, or solve with verbose=True for more information.
+  warnings.warn(
+Wrote /home/user/redteam/ref_rerun_3seeds/seed1/raw/alpha01_predictions.json
+SLUE-SOS2 1/12 status=optimal_inaccurate time=6.001s
+SLUE-SOS2 2/12 status=optimal_inaccurate time=4.107s
+SLUE-SOS2 3/12 status=optimal_inaccurate time=57.996s
+SLUE-SOS2 4/12 status=optimal_inaccurate time=59.855s
+SLUE-SOS2 5/12 status=optimal_inaccurate time=6.799s
+SLUE-SOS2 6/12 status=optimal_inaccurate time=70.393s
+SLUE-SOS2 7/12 status=optimal_inaccurate time=66.219s
+SLUE-SOS2 8/12 status=optimal_inaccurate time=4.738s
+SLUE-SOS2 9/12 status=optimal_inaccurate time=64.795s
+SLUE-SOS2 10/12 status=optimal_inaccurate time=69.984s
+SLUE-SOS2 11/12 status=optimal_inaccurate time=5.170s
+SLUE-SOS2 12/12 status=optimal_inaccurate time=4.514s
+Updated /home/user/redteam/ref_rerun_3seeds/seed1/raw/alpha01_predictions.json with slue_quat_order2
+Generating 12 conformal synthetic problems...
+Calibrated radii: [10.4    9.705 10.159  9.141 10.281 10.068  9.805 10.426]
+Sphere 1/12 status=optimal time=3.999s
+Sphere 2/12 status=optimal time=0.036s
+Sphere 3/12 status=optimal time=0.088s
+Sphere 4/12 status=optimal time=0.042s
+Sphere 5/12 status=optimal time=0.063s
+Sphere 6/12 status=optimal time=0.249s
+Sphere 7/12 status=optimal time=0.331s
+Sphere 8/12 status=optimal time=0.342s
+Sphere 9/12 status=optimal time=0.351s
+Sphere 10/12 status=optimal time=0.074s
+Sphere 11/12 status=optimal time=0.061s
+Sphere 12/12 status=optimal time=0.034s
+Wrote /home/user/redteam/ref_rerun_3seeds/seed1/raw/alpha01_predictions.json
+Generating 12 conformal synthetic problems...
+Calibrated radii: [5.879 6.2   6.618 5.964 6.093 6.269 6.454 6.085]
+SLUE 1/12 status=optimal time=4.555s
+SLUE 2/12 status=optimal time=0.957s
+SLUE 3/12 status=optimal time=0.655s
+SLUE 4/12 status=optimal time=0.614s
+SLUE 5/12 status=optimal time=0.549s
+SLUE 6/12 status=optimal time=0.552s
+SLUE 7/12 status=optimal time=0.565s
+SLUE 8/12 status=optimal time=0.687s
+SLUE 9/12 status=optimal time=0.846s
+SLUE 10/12 status=optimal time=1.049s
+SLUE 11/12 status=optimal time=0.768s
+SLUE 12/12 status=optimal time=0.699s
+SLUE split 1/12 rotation=optimal translation=optimal time=0.228s
+SLUE split 2/12 rotation=optimal translation=optimal time=0.178s
+SLUE split 3/12 rotation=optimal translation=optimal time=0.166s
+SLUE split 4/12 rotation=optimal translation=optimal time=0.119s
+SLUE split 5/12 rotation=optimal translation=optimal time=0.263s
+SLUE split 6/12 rotation=optimal translation=optimal time=0.631s
+SLUE split 7/12 rotation=optimal translation=optimal time=1.704s
+SLUE split 8/12 rotation=optimal translation=optimal time=0.174s
+SLUE split 9/12 rotation=optimal translation=optimal time=0.098s
+SLUE split 10/12 rotation=optimal translation=optimal time=0.233s
+SLUE split 11/12 rotation=optimal translation=optimal time=0.438s
+SLUE split 12/12 rotation=optimal translation=optimal time=0.107s
+Wrote /home/user/redteam/ref_rerun_3seeds/seed1/raw/alpha04_predictions.json
+Generating 12 conformal synthetic problems...
+Calibrated radii: [5.879 6.2   6.618 5.964 6.093 6.269 6.454 6.085]
+Sphere 1/12 status=optimal time=3.236s
+Sphere 2/12 status=optimal time=0.062s
+Sphere 3/12 status=optimal time=0.146s
+Sphere 4/12 status=optimal time=0.056s
+Sphere 5/12 status=optimal time=0.024s
+Sphere 6/12 status=optimal time=0.025s
+Sphere 7/12 status=optimal time=0.025s
+Sphere 8/12 status=optimal time=0.025s
+Sphere 9/12 status=optimal time=0.025s
+Sphere 10/12 status=optimal time=0.025s
+Sphere 11/12 status=optimal time=0.025s
+Sphere 12/12 status=optimal time=0.025s
+Wrote /home/user/redteam/ref_rerun_3seeds/seed1/raw/alpha04_predictions.json
