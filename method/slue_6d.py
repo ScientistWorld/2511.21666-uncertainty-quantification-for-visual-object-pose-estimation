@@ -661,16 +661,41 @@ def slue_quat_order2(problem, tbound=100.0, radius_scale=1.0):
 
 
 def slue_quat_order2_split(problem, tbound=100.0, radius_scale=1.0):
-    """Split second-order SLUE (App. E-C at order 2): separate rotation / translation objectives."""
+    """Split second-order SLUE (App. E-C at order 2): separate rotation / translation objectives.
+
+    If the solver cannot certify a split piece, the joint second-order ellipsoid is solved, its
+    projection onto that block is re-certified for the block alone (shape fixed, scale polished),
+    and as a last resort the joint piece itself is emitted (the evaluator keeps the tighter marginal).
+    """
     As, Qs, _ = _quat_setup(problem, tbound, radius_scale)
     pieces, statuses, infos = [], [], {}
+    joint = None
     for name in ("rotation", "translation"):
         blk = QUAT_BLOCKS[name]
         Hu, st, cert, info = _certified_sos2(As, Qs, blk)
-        statuses.append(st)
-        infos[name] = info
         if Hu is None:
+            if joint is None:
+                joint = _certified_sos2(As, Qs, QUAT_BLOCKS["joint"])
+                statuses.append(f"joint:{joint[1]}")
+            if joint[0] is not None:
+                Hj_inv = np.linalg.inv(joint[0])
+                Hblk = np.linalg.inv(Hj_inv[np.ix_(blk, blk)])
+                Hblk = 0.5 * (Hblk + Hblk.T)
+                for pm in POLISH_MARGINS:
+                    rep = _sos2_polish(As, Qs, blk, Hblk, pm)
+                    if rep is not None and _verify(rep[1], rep[0], blk, As, Qs)[0]:
+                        Hu, cert = rep
+                        st += f"|joint-shape polish(m={pm:g}) ok"
+                        break
+        statuses.append(f"{name}:{st}")
+        infos[name] = info
+        if Hu is not None:
+            sc = QUAT_SCALES[blk]
+            pieces.append({"block": name, "H": (Hu / np.outer(sc, sc)).tolist(), "certificate": cert})
+        elif joint is not None and joint[0] is not None:
+            if not any(pc["block"] == "joint" for pc in pieces):
+                pieces.append({"block": "joint", "H": (joint[0] / np.outer(QUAT_SCALES, QUAT_SCALES)).tolist(),
+                               "certificate": joint[2]})
+        else:
             return None, "|".join(statuses), infos
-        sc = QUAT_SCALES[blk]
-        pieces.append({"block": name, "H": (Hu / np.outer(sc, sc)).tolist(), "certificate": cert})
     return {"representation": "quat", "pieces": pieces}, "|".join(statuses), infos

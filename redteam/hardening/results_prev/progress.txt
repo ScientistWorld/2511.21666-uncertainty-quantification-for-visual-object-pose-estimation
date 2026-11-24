@@ -1,0 +1,6 @@
+[13:20:35] start; nproc=8
+numpy 2.2.6 scipy 1.15.3 cvxpy 1.7.5 ['CLARABEL', 'ECOS', 'ECOS_BB', 'OSQP', 'SCIPY', 'SCS']
+[13:21:46] unit tests rc=0 (64s): 0 failure(s): []
+[13:25:45] smoke gate passed (239s)
+[13:36:26] reference train rc=0 (641s)
+[13:57:57] reference test rc=0 (1291s)

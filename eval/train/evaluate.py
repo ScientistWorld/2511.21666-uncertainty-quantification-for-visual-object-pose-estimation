@@ -778,9 +778,11 @@ def parse_bound(bound, prob, ctx):
         if Hr_inv is not None:
             if rep == "rm":
                 r_cands.append(_theta_from_rm_inverse(Hr_inv, R_bar))
-                # ||R - R_bar||_F^2 = 4 (1 - cos theta): the omega*sin(theta) marginal bounds the angle
-                # only if the rotation block itself keeps theta <= 90 deg (max ||dr||^2 <= 4).
-                r_beyond.append(float(np.max(np.linalg.eigvalsh(0.5 * (Hr_inv + Hr_inv.T)))) > 4.0)
+                # <R - R_bar, R_bar>_F = r_bar' dr = 2 (cos theta - 1): the omega*sin(theta) marginal bounds
+                # the angle only if the rotation block itself keeps theta <= 90 deg, i.e. the ellipsoid's
+                # support in the r_bar direction is at most 2 (r_bar' Hr^{-1} r_bar <= 4).
+                r_bar = R_bar.reshape(-1, order="F")
+                r_beyond.append(float(r_bar @ Hr_inv @ r_bar) > 4.0)
             else:
                 r_cands.append(_theta_from_quat_inverse(Hr_inv, R_bar))
                 r_beyond.append(False)
@@ -806,6 +808,17 @@ def parse_bound(bound, prob, ctx):
             "certified": all(v[0] for v in verdicts), "cert_info": [v[1] for v in verdicts]}
 
 
+def canonical_rotvec(phi):
+    """The same rotation with |phi| <= pi (the local searches can wander past pi)."""
+    phi = np.asarray(phi, dtype=float)
+    th = float(np.linalg.norm(phi))
+    if th < 1e-12:
+        return phi
+    th_mod = math.fmod(th, 2.0 * math.pi)
+    axis = phi / th
+    return -axis * (2.0 * math.pi - th_mod) if th_mod > math.pi else axis * th_mod
+
+
 def xi_of(phi, param):
     th = float(np.linalg.norm(phi))
     if th < 1e-12:
@@ -819,7 +832,7 @@ def value_t(v, Ht, t_bar):
 
 
 def value_r(v, Hth, param):
-    phi = np.asarray(v[:3])
+    phi = canonical_rotvec(v[:3])
     if param == "sin" and np.linalg.norm(phi) > math.pi / 2:
         return 1e6  # outside the 90-degree domain of the omega*sin(theta) parameterisation
     xi = xi_of(phi, param)
@@ -853,7 +866,7 @@ class ProblemContext:
 
 
 # ---------------------------------------------------------------- evaluator-owned baselines
-def _first_order(As, Qs, n, block, kind):
+def _first_order(As, Qs, n, block, kind, margin=BASELINE_MARGIN):
     """First-order certificate SDP: max log det (or scale) of the block ellipsoid s.t.
     M = sum lam_i A_i + sum eta_j Q_j + E00 - P Hb P' >= margin I, lam >= 0."""
     import cvxpy as cp
@@ -875,7 +888,7 @@ def _first_order(As, Qs, n, block, kind):
         mu = cp.Variable(nonneg=True)
         Hemb, objective = mu * (P @ P.T), cp.Maximize(mu)
     M = cp.reshape(Acal @ lam + Bcal @ eta, (m, m), order="F") + E00 - Hemb
-    prob = cp.Problem(objective, [0.5 * (M + M.T) - BASELINE_MARGIN * np.eye(m) >> 0])
+    prob = cp.Problem(objective, [0.5 * (M + M.T) - margin * np.eye(m) >> 0])
     try:
         prob.solve(solver=cp.CLARABEL)
     except Exception:
@@ -896,6 +909,60 @@ def _first_order(As, Qs, n, block, kind):
     return Hv, cert
 
 
+def _first_order_polish(As, Qs, n, block, Hshape, margin):
+    """Shape fixed: max t s.t. sum lam_i A_i + sum eta_j Q_j + E00 - t P Hshape P' >= margin I (linear SDP)."""
+    import cvxpy as cp
+
+    m, d = n + 1, len(block)
+    Acal = np.stack([A.reshape(-1, order="F") for A in As], axis=1)
+    Bcal = np.stack([Q.reshape(-1, order="F") for Q in Qs], axis=1)
+    P = np.zeros((m, d))
+    for k, idx in enumerate(block):
+        P[1 + idx, k] = 1.0
+    E00 = np.zeros((m, m))
+    E00[0, 0] = 1.0
+    lam = cp.Variable(len(As), nonneg=True)
+    eta = cp.Variable(len(Qs))
+    t = cp.Variable(nonneg=True)
+    M = cp.reshape(Acal @ lam + Bcal @ eta, (m, m), order="F") + E00 - t * (P @ Hshape @ P.T)
+    prob = cp.Problem(cp.Maximize(t), [0.5 * (M + M.T) - margin * np.eye(m) >> 0])
+    try:
+        prob.solve(solver=cp.CLARABEL)
+    except Exception:
+        return None
+    if prob.status not in ("optimal", "optimal_inaccurate") or t.value is None or float(t.value) <= 0:
+        return None
+    tv = float(t.value)
+    lam_v = np.maximum(np.asarray(lam.value, dtype=float), 0.0)
+    eta_v = np.asarray(eta.value, dtype=float)
+    Mv = (Acal @ lam_v + Bcal @ eta_v).reshape(m, m, order="F") + E00 - tv * (P @ Hshape @ P.T)
+    Mv = 0.5 * (Mv + Mv.T)
+    cert = {"order": 1, "gram": Mv.tolist(),
+            "terms": [{"constraints": [i], "gram": [[float(lam_v[i])]]} for i in range(len(As)) if lam_v[i] > 0],
+            "equalities": [{"constraint": j, "gram": [[float(-eta_v[j])]]} for j in range(len(Qs))]}
+    return tv * Hshape, cert
+
+
+def _certified_first_order(As, Qs, block, kind):
+    """Evaluator baseline solve: margin, then no margin; a certificate that fails the check is polished."""
+    shape = None
+    for margin in (BASELINE_MARGIN, 0.0):
+        res = _first_order(As, Qs, 12, block, kind, margin=margin)
+        if res is None:
+            continue
+        shape = res[0]
+        if verify_certificate(res[1], res[0], block, As, Qs)[0]:
+            return res
+        break
+    if shape is None:
+        return None
+    for pm in (BASELINE_MARGIN, 1e-5):
+        res = _first_order_polish(As, Qs, 12, block, shape, pm)
+        if res is not None and verify_certificate(res[1], res[0], block, As, Qs)[0]:
+            return res
+    return None
+
+
 def baseline_bounds(prob, ctx):
     """First-order S-lemma bounds on P_inf (rotation-matrix form, paper constraint set incl. the
     pairwise backprojection products, tbound = 100): the joint ellipsoid (SLUE-1) and the
@@ -903,11 +970,11 @@ def baseline_bounds(prob, ctx):
     As, Qs = ctx.constraints("rm")
     scales = REPRESENTATIONS["rm"][1]
     out = {}
-    res = _first_order(As, Qs, 12, list(range(12)), "psd")
+    res = _certified_first_order(As, Qs, list(range(12)), "psd")
     out["slue_rm_order1"] = None if res is None else {"representation": "rm", "pieces": [
         {"block": "joint", "H": (res[0] / np.outer(scales, scales)).tolist(), "certificate": res[1]}]}
-    rr = _first_order(As, Qs, 12, list(range(9)), "sphere")
-    rt = _first_order(As, Qs, 12, [9, 10, 11], "sphere")
+    rr = _certified_first_order(As, Qs, list(range(9)), "sphere")
+    rt = _certified_first_order(As, Qs, [9, 10, 11], "sphere")
     out["spherical_baseline"] = None if (rr is None or rt is None) else {"representation": "rm", "pieces": [
         {"block": "rotation", "H": rr[0].tolist(), "certificate": rr[1]},
         {"block": "translation", "H": (rt[0] / 0.01).tolist(), "certificate": rt[1]}]}

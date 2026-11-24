@@ -60,6 +60,21 @@ def paired(ref, other, entry_ref=ENTRY, entry_other=ENTRY):
     return out
 
 
+def paired_raw(ref, other, entry=ENTRY):
+    out = []
+    for exp, block in other.get("experiments", {}).items():
+        rb = ref.get("experiments", {}).get(exp, {}).get("_diagnostics", {}).get(entry, {})
+        ob = block.get("_diagnostics", {}).get(entry, {})
+        for key, label in (("per_problem_raw_log10_translation_volume", "raw log10 Vt"),
+                           ("per_problem_raw_log10_rotation_volume", "raw log10 Vr")):
+            a, b = np.array(rb.get(key, []), dtype=float), np.array(ob.get(key, []), dtype=float)
+            if len(a) == 0 or len(a) != len(b):
+                continue
+            d = b - a
+            out.append(f"| {short(exp)} | {label} | {float(np.nanmean(d)):+.2e} | {float(np.nanmax(np.abs(d))):.2e} |")
+    return out
+
+
 def raw_means(scores, entry=ENTRY):
     out = []
     for exp, block in scores.get("experiments", {}).items():
@@ -108,6 +123,13 @@ def main():
             print(f"| **{p.name}** | | | | | |")
             for row in paired(ref, s):
                 print(row)
+    prev = load(RES.parent / "results_prev" / "reference" / "scores_test.json")
+    if prev is not None:
+        print("\n## Determinism: this reference run minus the previous job's reference run (same code path)\n")
+        print("| exp | metric | mean diff | max abs diff |")
+        print("|---|---|---|---|")
+        for row in paired_raw(prev, ref):
+            print(row)
     print("\n## Raw (pre-validity) mean volumes of uncertified outputs (lower-limit estimates)\n")
     print("| exp | raw mean log10 Vt | raw mean log10 Vr | certified rate | points-check rate | coverage |")
     print("|---|---|---|---|---|---|")

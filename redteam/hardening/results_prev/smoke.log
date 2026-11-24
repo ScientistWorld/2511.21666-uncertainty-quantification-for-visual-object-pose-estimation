@@ -1,0 +1,190 @@
+
+===== synthetic_pose_uncertainty_alpha01: built 2/2 problems in 0.7s radii=[9.84, 8.94, 10.44, 9.85, 9.36, 9.33, 9.37, 9.8]
+P_inf points: [24, 26] gt_in=[False, True] (0.3s)
+/usr/local/lib/python3.10/dist-packages/cvxpy/problems/problem.py:1539: UserWarning: Solution may be inaccurate. Try another solver, adjusting the solver settings, or solve with verbose=True for more information.
+  warnings.warn(
+  sos2: status=CLARABEL(m=1e-05):optimal_inaccurate:9.6s|uncertified(slack=-3.433335999824606e-06)|polish(m=1e-05):ok(slack=9.995223618264735e-06):11.4s time=21.11s
+  sos2: status=CLARABEL(m=1e-05):optimal_inaccurate:8.8s|uncertified(slack=-1.0868494149860508e-06)|polish(m=1e-05):ok(slack=9.992135854027125e-06):11.1s time=19.94s
+  order1: status=CLARABEL(m=1e-06):optimal:3.3s time=3.48s
+  order1: status=CLARABEL(m=1e-06):optimal:4.3s time=4.47s
+  order1_noprod: status=CLARABEL(m=1e-06):error:SolverError:0.4s|CLARABEL(m=0):error:SolverError:0.4s time=0.78s
+  order1_noprod: status=CLARABEL(m=1e-06):error:SolverError:0.5s|CLARABEL(m=0):error:SolverError:0.5s time=1.03s
+  sos2_split: status=CLARABEL(m=1e-05):optimal_inaccurate:5.8s|uncertified(slack=-1.2627845926148399e-05)|polish(m=1e-05):ok(slack=9.992293420940243e-06):6.9s|CLARABEL(m=1e-05):optimal_inaccurate:6.0s|uncertified(slack=-6.043419405657358e-07)|polish(m=1e-05):ok(slack=9.995065850671294e-06):6.8s time=25.47s
+  sos2_split: status=CLARABEL(m=1e-05):error:SolverError:2.0s|CLARABEL(m=0):error:SolverError:2.1s time=4.12s
+  evaluator baselines: 5.3s for 2 problems
+  SCORE sos2: {'log10_translation_volume': -3.556655124419185, 'log10_rotation_volume': 4.040374824254297, 'valid_bound_rate': 1.0} coverage=1.0 certified=1.0 points_ok=1.0 null=0 failed=None
+     raw log10Vt=[-3.608, -3.505]
+     raw log10Vr=[4.158, 3.922]
+     cert slack=[9.995223618263829e-06, 9.992135854017345e-06] err=['', '']
+     max v_t=[0.5095, 0.4747] max v_r=[0.5474, 0.5415] (0.2s)
+  SCORE order1: {'log10_translation_volume': -2.0949117013051386, 'log10_rotation_volume': 6.484816137620409, 'valid_bound_rate': 1.0} coverage=1.0 certified=1.0 points_ok=1.0 null=0 failed=None
+     raw log10Vt=[-2.087, -2.103]
+     raw log10Vr=[6.485, 6.485]
+     cert slack=[9.835446912490722e-07, 9.807568290793636e-07] err=['', '']
+     max v_t=[0.4026, 0.3321] max v_r=[0.0, 0.0] (0.3s)
+  SCORE order1_noprod: {'log10_translation_volume': 3.6220886093024336, 'log10_rotation_volume': 6.484816137620409, 'valid_bound_rate': 0.0} coverage=0.0 certified=0.0 points_ok=0.0 null=2 failed=valid-bound rate 0.000 < 0.95
+     raw log10Vt=[nan, nan]
+     raw log10Vr=[nan, nan]
+     cert slack=[nan, nan] err=['null bound', 'null bound']
+     max v_t=[nan, nan] max v_r=[nan, nan] (0.0s)
+  SCORE sos2_split: {'log10_translation_volume': 3.6220886093024336, 'log10_rotation_volume': 6.484816137620409, 'valid_bound_rate': 0.0} coverage=0.5 certified=0.5 points_ok=0.5 null=1 failed=valid-bound rate 0.500 < 0.95
+     raw log10Vt=[-3.906, nan]
+     raw log10Vr=[3.976, nan]
+     cert slack=[9.992293420940247e-06, nan] err=['', 'null bound']
+     max v_t=[0.9605, nan] max v_r=[0.6862, nan] (0.1s)
+  SCORE eval:slue_rm_order1: {'log10_translation_volume': -2.0949117013051386, 'log10_rotation_volume': 6.484816137620409, 'valid_bound_rate': 1.0} coverage=1.0 certified=1.0 points_ok=1.0 null=0 failed=None
+     raw log10Vt=[-2.087, -2.103]
+     raw log10Vr=[6.485, 6.485]
+     cert slack=[9.835446912490722e-07, 9.807568290793636e-07] err=['', '']
+     max v_t=[0.4026, 0.3321] max v_r=[0.0, 0.0] (0.3s)
+  SCORE eval:spherical_baseline: {'log10_translation_volume': 0.8916684171166704, 'log10_rotation_volume': 6.484816137620409, 'valid_bound_rate': 1.0} coverage=1.0 certified=1.0 points_ok=1.0 null=0 failed=None
+     raw log10Vt=[0.809, 0.975]
+     raw log10Vr=[6.485, 6.485]
+     cert slack=[9.987634290801444e-07, 9.982819939596073e-07] err=['', '']
+     max v_t=[0.0078, 0.0063] max v_r=[0.0328, 0.0] (0.5s)
+
+===== synthetic_pose_uncertainty_alpha04: built 2/4 problems in 0.2s radii=[5.52, 5.72, 5.18, 5.55, 6.72, 5.69, 6.07, 6.35]
+P_inf points: [25, 25] gt_in=[False, False] (0.3s)
+  sos2: status=CLARABEL(m=1e-05):optimal:7.4s time=7.40s
+  sos2: status=CLARABEL(m=1e-05):optimal_inaccurate:10.4s time=10.48s
+  order1: status=CLARABEL(m=1e-06):optimal:1.6s time=1.75s
+  order1: status=CLARABEL(m=1e-06):optimal:2.1s time=2.20s
+  order1_noprod: status=CLARABEL(m=1e-06):optimal_inaccurate:0.4s|uncertified(slack=-9.269359694720995e-06)|polish(m=1e-05):ok:0.0s time=0.47s
+  order1_noprod: status=CLARABEL(m=1e-06):optimal_inaccurate:0.4s|uncertified(slack=-3.584869264550051e-06)|polish(m=1e-05):ok:0.0s time=0.50s
+  sos2_split: status=CLARABEL(m=1e-05):optimal_inaccurate:7.7s|CLARABEL(m=1e-05):optimal:6.7s time=14.47s
+  sos2_split: status=CLARABEL(m=1e-05):optimal:10.4s|CLARABEL(m=1e-05):optimal:8.0s time=18.44s
+  evaluator baselines: 4.2s for 2 problems
+  SCORE sos2: {'log10_translation_volume': -5.666388829872128, 'log10_rotation_volume': 1.8659513795620786, 'valid_bound_rate': 1.0} coverage=0.0 certified=1.0 points_ok=1.0 null=0 failed=None
+     raw log10Vt=[-4.956, -6.377]
+     raw log10Vr=[2.128, 1.604]
+     cert slack=[8.77289237521241e-06, 4.732238958804416e-06] err=['', '']
+     max v_t=[0.6104, 0.6686] max v_r=[0.7597, 0.7156] (0.1s)
+  SCORE order1: {'log10_translation_volume': -3.3117564911205086, 'log10_rotation_volume': 4.9803870299507915, 'valid_bound_rate': 1.0} coverage=1.0 certified=1.0 points_ok=1.0 null=0 failed=None
+     raw log10Vt=[-2.767, -3.857]
+     raw log10Vr=[6.485, 3.476]
+     cert slack=[9.671454028533204e-07, 7.870696739579883e-07] err=['', '']
+     max v_t=[0.1037, 0.1499] max v_r=[0.0, 0.0829] (0.3s)
+  SCORE order1_noprod: {'log10_translation_volume': 3.6220886093024336, 'log10_rotation_volume': 6.484816137620409, 'valid_bound_rate': 1.0} coverage=1.0 certified=1.0 points_ok=1.0 null=0 failed=None
+     raw log10Vt=[3.622, 3.622]
+     raw log10Vr=[6.485, 6.485]
+     cert slack=[9.999944166638909e-06, 9.999695473727987e-06] err=['', '']
+     max v_t=[0.0, 0.0] max v_r=[0.0, 0.0] (0.0s)
+  SCORE sos2_split: {'log10_translation_volume': -5.991029463988852, 'log10_rotation_volume': 1.6619944483517495, 'valid_bound_rate': 1.0} coverage=0.0 certified=1.0 points_ok=1.0 null=0 failed=None
+     raw log10Vt=[-5.298, -6.684]
+     raw log10Vr=[1.904, 1.42]
+     cert slack=[8.826424023684915e-06, 6.647574846697078e-06] err=['', '']
+     max v_t=[0.9379, 0.9639] max v_r=[0.9429, 0.851] (0.1s)
+  SCORE eval:slue_rm_order1: {'log10_translation_volume': -3.3117564911205086, 'log10_rotation_volume': 4.9803870299507915, 'valid_bound_rate': 1.0} coverage=1.0 certified=1.0 points_ok=1.0 null=0 failed=None
+     raw log10Vt=[-2.767, -3.857]
+     raw log10Vr=[6.485, 3.476]
+     cert slack=[9.671454028533204e-07, 7.870696739579883e-07] err=['', '']
+     max v_t=[0.1037, 0.1499] max v_r=[0.0, 0.0829] (0.3s)
+  SCORE eval:spherical_baseline: {'log10_translation_volume': -0.41820403545037876, 'log10_rotation_volume': 5.2989468348643385, 'valid_bound_rate': 1.0} coverage=1.0 certified=1.0 points_ok=1.0 null=0 failed=None
+     raw log10Vt=[0.471, -1.308]
+     raw log10Vr=[6.173, 4.425]
+     cert slack=[9.915374034933099e-07, 8.491263331792387e-07] err=['', '']
+     max v_t=[0.0046, 0.0016] max v_r=[0.005, 0.0316] (0.5s)
+
+===== evaluator subprocess path (train module, N=2)
+[synthetic_pose_uncertainty_alpha01] running scripts/predict.sh on 2 problems
+/usr/local/lib/python3.10/dist-packages/cvxpy/problems/problem.py:1539: UserWarning: Solution may be inaccurate. Try another solver, adjusting the solver settings, or solve with verbose=True for more information.
+  warnings.warn(
+[sos2] alpha=0.1 1/2 status=CLARABEL(m=1e-05):optimal_inaccurate:13.5s|uncertified(slack=-3.433335999824606e-06)|polish(m=1e-05):ok(slack=9.995223618264735e-06):6.0s time=19.48s
+[sos2] alpha=0.1 2/2 status=CLARABEL(m=1e-05):optimal_inaccurate:5.4s|uncertified(slack=-1.0868494149860508e-06)|polish(m=1e-05):ok(slack=9.992135854027125e-06):6.5s time=11.89s
+[sos2] wrote 2/2 bounds, median solve 15.69s
+[synthetic_pose_uncertainty_alpha01] evaluator baselines solved in 4s
+[synthetic_pose_uncertainty_alpha01] slue_quat_order2: {'log10_translation_volume': -3.556655124419185, 'log10_rotation_volume': 4.040374824254297, 'valid_bound_rate': 1.0} (0s)
+[synthetic_pose_uncertainty_alpha01] slue_rm_order1 (evaluator baseline): {'log10_translation_volume': -2.0949117013051386, 'log10_rotation_volume': 6.484816137620409, 'valid_bound_rate': 1.0}
+[synthetic_pose_uncertainty_alpha01] spherical_baseline (evaluator baseline): {'log10_translation_volume': 0.8916684171166704, 'log10_rotation_volume': 6.484816137620409, 'valid_bound_rate': 1.0}
+{
+ "results": {
+  "slue_rm_order1": {
+   "log10_translation_volume": -2.0949117013051386,
+   "log10_rotation_volume": 6.484816137620409,
+   "valid_bound_rate": 1.0
+  },
+  "spherical_baseline": {
+   "log10_translation_volume": 0.8916684171166704,
+   "log10_rotation_volume": 6.484816137620409,
+   "valid_bound_rate": 1.0
+  },
+  "slue_quat_order2": {
+   "log10_translation_volume": -3.556655124419185,
+   "log10_rotation_volume": 4.040374824254297,
+   "valid_bound_rate": 1.0
+  }
+ },
+ "_problems": {
+  "accepted": 2,
+  "tried": 2,
+  "radii": [
+   9.842160960208945,
+   8.937344524633382,
+   10.440832909768476,
+   9.852634410528578,
+   9.359382033779253,
+   9.329761064468059,
+   9.369731774763904,
+   9.799673121110523
+  ],
+  "gt_in_pinf_rate": 0.5,
+  "mean_known_pinf_points": 25.0
+ },
+ "_method_run": {
+  "returncode": 0,
+  "seconds": 35.9
+ }
+} 
+(49.6s)
+[synthetic_pose_uncertainty_alpha04] running scripts/predict.sh on 2 problems
+[sos2] alpha=0.4 1/2 status=CLARABEL(m=1e-05):optimal:14.8s time=14.80s
+/usr/local/lib/python3.10/dist-packages/cvxpy/problems/problem.py:1539: UserWarning: Solution may be inaccurate. Try another solver, adjusting the solver settings, or solve with verbose=True for more information.
+  warnings.warn(
+[sos2] alpha=0.4 2/2 status=CLARABEL(m=1e-05):optimal_inaccurate:10.0s time=10.01s
+[sos2] wrote 2/2 bounds, median solve 12.41s
+[synthetic_pose_uncertainty_alpha04] evaluator baselines solved in 4s
+[synthetic_pose_uncertainty_alpha04] slue_quat_order2: {'log10_translation_volume': -5.666388829872128, 'log10_rotation_volume': 1.8659513795620786, 'valid_bound_rate': 1.0} (0s)
+[synthetic_pose_uncertainty_alpha04] slue_rm_order1 (evaluator baseline): {'log10_translation_volume': -3.3117564911205086, 'log10_rotation_volume': 4.9803870299507915, 'valid_bound_rate': 1.0}
+[synthetic_pose_uncertainty_alpha04] spherical_baseline (evaluator baseline): {'log10_translation_volume': -0.41820403545037876, 'log10_rotation_volume': 5.2989468348643385, 'valid_bound_rate': 1.0}
+{
+ "results": {
+  "slue_rm_order1": {
+   "log10_translation_volume": -3.3117564911205086,
+   "log10_rotation_volume": 4.9803870299507915,
+   "valid_bound_rate": 1.0
+  },
+  "spherical_baseline": {
+   "log10_translation_volume": -0.41820403545037876,
+   "log10_rotation_volume": 5.2989468348643385,
+   "valid_bound_rate": 1.0
+  },
+  "slue_quat_order2": {
+   "log10_translation_volume": -5.666388829872128,
+   "log10_rotation_volume": 1.8659513795620786,
+   "valid_bound_rate": 1.0
+  }
+ },
+ "_problems": {
+  "accepted": 2,
+  "tried": 4,
+  "radii": [
+   5.52256170468691,
+   5.7243788994492775,
+   5.180983696741364,
+   5.550004999520125,
+   6.717834796761758,
+   5.693555575005538,
+   6.068040284255494,
+   6.35381642922577
+  ],
+  "gt_in_pinf_rate": 0.0,
+  "mean_known_pinf_points": 25.0
+ },
+ "_method_run": {
+  "returncode": 0,
+  "seconds": 30.9
+ }
+} 
+(37.2s)
+
+reference certified on 4 smoke problems
