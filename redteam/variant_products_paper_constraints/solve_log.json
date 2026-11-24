@@ -1,0 +1,194 @@
+{
+  "args": {
+    "methods": "rm1,split",
+    "products": true,
+    "no_keypoints": false,
+    "radii_scale": 1.0,
+    "tbound": 4.0,
+    "engine": "vectorized",
+    "solvers": "CLARABEL,SCS",
+    "log": "/home/user/redteam/variant_products_paper_constraints/solve_log.json"
+  },
+  "tags": {
+    "alpha01": {
+      "rm1": {
+        "statuses": [
+          "optimal_inaccurate",
+          "optimal_inaccurate",
+          "optimal_inaccurate",
+          "optimal_inaccurate",
+          "optimal_inaccurate",
+          "optimal_inaccurate",
+          "optimal_inaccurate",
+          "optimal_inaccurate",
+          "optimal_inaccurate",
+          "optimal_inaccurate",
+          "optimal_inaccurate",
+          "optimal_inaccurate"
+        ],
+        "solvers": [
+          "CLARABEL",
+          "CLARABEL",
+          "CLARABEL",
+          "CLARABEL",
+          "SCS",
+          "SCS",
+          "SCS",
+          "CLARABEL",
+          "CLARABEL",
+          "CLARABEL",
+          "SCS",
+          "CLARABEL"
+        ],
+        "times": [
+          6.8687215079553425,
+          2.6677415270823985,
+          2.465637366985902,
+          3.1932347929105163,
+          20.744013097137213,
+          35.05195607803762,
+          28.286543417023495,
+          3.516014515887946,
+          2.890054970048368,
+          2.655600229045376,
+          25.47379242721945,
+          3.5384313829708844
+        ]
+      },
+      "split": {
+        "rotation_statuses": [
+          "optimal_inaccurate",
+          "optimal_inaccurate",
+          "optimal_inaccurate",
+          "optimal_inaccurate",
+          "optimal_inaccurate",
+          "optimal_inaccurate",
+          "optimal_inaccurate",
+          "optimal_inaccurate",
+          "optimal_inaccurate",
+          "optimal_inaccurate",
+          "optimal_inaccurate",
+          "optimal_inaccurate"
+        ],
+        "translation_statuses": [
+          "optimal_inaccurate",
+          "optimal_inaccurate",
+          "optimal",
+          "optimal_inaccurate",
+          "optimal_inaccurate",
+          "optimal_inaccurate",
+          "optimal_inaccurate",
+          "optimal_inaccurate",
+          "optimal_inaccurate",
+          "optimal",
+          "optimal_inaccurate",
+          "optimal_inaccurate"
+        ],
+        "times": [
+          25.213207504944876,
+          8.377481068018824,
+          2.9602388059720397,
+          21.702724664006382,
+          8.876195028191432,
+          20.575347846839577,
+          13.041031342931092,
+          12.929756143828854,
+          0.40569277689792216,
+          2.136114352848381,
+          8.783636871026829,
+          13.136766673997045
+        ]
+      }
+    },
+    "alpha04": {
+      "rm1": {
+        "statuses": [
+          "optimal_inaccurate",
+          "optimal_inaccurate",
+          "optimal_inaccurate",
+          "optimal_inaccurate",
+          "optimal_inaccurate",
+          "optimal_inaccurate",
+          "optimal_inaccurate",
+          "optimal_inaccurate",
+          "optimal_inaccurate",
+          "optimal_inaccurate",
+          "optimal_inaccurate",
+          "optimal_inaccurate"
+        ],
+        "solvers": [
+          "SCS",
+          "CLARABEL",
+          "SCS",
+          "SCS",
+          "CLARABEL",
+          "SCS",
+          "SCS",
+          "SCS",
+          "CLARABEL",
+          "CLARABEL",
+          "SCS",
+          "SCS"
+        ],
+        "times": [
+          18.49625884112902,
+          2.90837624296546,
+          18.035826915875077,
+          18.513590677874163,
+          3.1616330319084227,
+          17.889466403983533,
+          17.11658060713671,
+          17.480143490014598,
+          3.0202277791686356,
+          2.9448531998787075,
+          17.969947515055537,
+          18.134290006943047
+        ]
+      },
+      "split": {
+        "rotation_statuses": [
+          "optimal_inaccurate",
+          "optimal_inaccurate",
+          "optimal_inaccurate",
+          "optimal_inaccurate",
+          "optimal_inaccurate",
+          "optimal_inaccurate",
+          "optimal_inaccurate",
+          "optimal_inaccurate",
+          "optimal_inaccurate",
+          "optimal_inaccurate",
+          "optimal_inaccurate",
+          "optimal_inaccurate"
+        ],
+        "translation_statuses": [
+          "optimal_inaccurate",
+          "optimal_inaccurate",
+          "optimal",
+          "optimal_inaccurate",
+          "optimal_inaccurate",
+          "optimal",
+          "optimal_inaccurate",
+          "optimal",
+          "optimal",
+          "optimal",
+          "optimal_inaccurate",
+          "optimal_inaccurate"
+        ],
+        "times": [
+          20.419887844007462,
+          20.36312407301739,
+          13.405424952041358,
+          19.46681548189372,
+          19.29909958690405,
+          17.038138651056215,
+          11.678311433875933,
+          13.42446475289762,
+          18.933701511006802,
+          12.711804148973897,
+          19.5070935129188,
+          0.37631211895495653
+        ]
+      }
+    }
+  }
+}

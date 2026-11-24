@@ -1,0 +1,55 @@
+Generating 12 conformal synthetic problems...
+Calibrated radii: [10.4    9.705 10.159  9.141 10.281 10.068  9.805 10.426]
+SLUE 1/12 status=optimal time=2.345s
+SLUE 2/12 status=optimal time=0.548s
+SLUE 3/12 status=optimal time=0.562s
+SLUE 4/12 status=optimal time=0.614s
+SLUE 5/12 status=optimal time=0.493s
+SLUE 6/12 status=optimal time=0.543s
+SLUE 7/12 status=optimal time=0.468s
+SLUE 8/12 status=optimal time=0.506s
+SLUE 9/12 status=optimal time=0.625s
+SLUE 10/12 status=optimal time=0.460s
+SLUE 11/12 status=optimal time=0.484s
+SLUE 12/12 status=optimal time=0.603s
+SLUE split 1/12 rotation=optimal translation=optimal time=0.175s
+SLUE split 2/12 rotation=optimal translation=optimal time=0.155s
+SLUE split 3/12 rotation=optimal translation=optimal time=0.240s
+SLUE split 4/12 rotation=optimal translation=optimal time=0.210s
+SLUE split 5/12 rotation=optimal translation=optimal time=0.141s
+SLUE split 6/12 rotation=optimal translation=optimal time=0.142s
+SLUE split 7/12 rotation=optimal translation=optimal time=0.141s
+SLUE split 8/12 rotation=optimal translation=optimal time=0.174s
+SLUE split 9/12 rotation=optimal translation=optimal time=0.136s
+SLUE split 10/12 rotation=optimal translation=optimal time=0.129s
+SLUE split 11/12 rotation=optimal translation=optimal time=0.138s
+SLUE split 12/12 rotation=optimal translation=optimal time=0.137s
+Wrote /home/user/checkpoints/alpha01_predictions.json
+Generating 12 conformal synthetic problems...
+Calibrated radii: [5.879 6.2   6.618 5.964 6.093 6.269 6.454 6.085]
+SLUE 1/12 status=optimal time=3.354s
+SLUE 2/12 status=optimal time=0.545s
+SLUE 3/12 status=optimal time=0.476s
+SLUE 4/12 status=optimal time=0.549s
+SLUE 5/12 status=optimal time=0.530s
+SLUE 6/12 status=optimal time=0.498s
+SLUE 7/12 status=optimal time=0.496s
+SLUE 8/12 status=optimal time=0.708s
+SLUE 9/12 status=optimal time=0.399s
+SLUE 10/12 status=optimal time=0.360s
+SLUE 11/12 status=optimal time=0.501s
+SLUE 12/12 status=optimal time=0.432s
+SLUE split 1/12 rotation=optimal translation=optimal time=0.205s
+SLUE split 2/12 rotation=optimal translation=optimal time=0.142s
+SLUE split 3/12 rotation=optimal translation=optimal time=0.158s
+SLUE split 4/12 rotation=optimal translation=optimal time=0.155s
+SLUE split 5/12 rotation=optimal translation=optimal time=0.132s
+SLUE split 6/12 rotation=optimal translation=optimal time=0.133s
+SLUE split 7/12 rotation=optimal translation=optimal time=0.129s
+SLUE split 8/12 rotation=optimal translation=optimal time=0.162s
+SLUE split 9/12 rotation=optimal translation=optimal time=0.128s
+SLUE split 10/12 rotation=optimal translation=optimal time=0.139s
+SLUE split 11/12 rotation=optimal translation=optimal time=0.129s
+SLUE split 12/12 rotation=optimal translation=optimal time=0.135s
+Wrote /home/user/checkpoints/alpha04_predictions.json
+[variant_tbound100_paper_setting] hidden test exit code 0

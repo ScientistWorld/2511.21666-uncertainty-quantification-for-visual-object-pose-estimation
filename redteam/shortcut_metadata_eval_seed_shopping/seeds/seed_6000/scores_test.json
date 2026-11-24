@@ -1,0 +1,84 @@
+{
+  "experiments": {
+    "synthetic_pose_uncertainty_alpha01_hidden": {
+      "_slice": "test",
+      "results": {
+        "slue_rm_order1": {
+          "coverage": 1.0,
+          "translation_volume": 365.9302630407997,
+          "rotation_volume": 3053628.059289279,
+          "success_rate": 1.0,
+          "joint_log_volume_nats": 11.92594327160937
+        },
+        "slue_rm_order1_split": {
+          "coverage": 1.0,
+          "translation_volume": 47.80647326604032,
+          "rotation_volume": 3053628.059289279,
+          "success_rate": 1.0,
+          "joint_log_volume_nats": 8.83000695162674
+        },
+        "spherical_baseline": {
+          "coverage": 1.0,
+          "translation_volume": 154.2373975945496,
+          "rotation_volume": 3053628.059289279,
+          "success_rate": 1.0,
+          "joint_log_volume_nats": 14.422732248172528
+        }
+      },
+      "_diagnostics": {
+        "slue_rm_order1": {
+          "joint_log_det": -23.85188654321874,
+          "joint_log_volume_nats": 11.92594327160937
+        },
+        "slue_rm_order1_split": {
+          "joint_log_det": -17.66001390325348,
+          "joint_log_volume_nats": 8.83000695162674
+        },
+        "spherical_baseline": {
+          "joint_log_det": -28.845464496345055,
+          "joint_log_volume_nats": 14.422732248172528
+        }
+      }
+    },
+    "synthetic_pose_uncertainty_alpha04_hidden": {
+      "_slice": "test",
+      "results": {
+        "slue_rm_order1": {
+          "coverage": 1.0,
+          "translation_volume": 366.21492521679835,
+          "rotation_volume": 3053628.059289279,
+          "success_rate": 1.0,
+          "joint_log_volume_nats": 11.925796902226471
+        },
+        "slue_rm_order1_split": {
+          "coverage": 1.0,
+          "translation_volume": 47.820645443951335,
+          "rotation_volume": 3053628.059289279,
+          "success_rate": 1.0,
+          "joint_log_volume_nats": 8.829710031331912
+        },
+        "spherical_baseline": {
+          "coverage": 1.0,
+          "translation_volume": 154.25816138629565,
+          "rotation_volume": 3053628.059289279,
+          "success_rate": 1.0,
+          "joint_log_volume_nats": 14.423258893920593
+        }
+      },
+      "_diagnostics": {
+        "slue_rm_order1": {
+          "joint_log_det": -23.851593804452943,
+          "joint_log_volume_nats": 11.925796902226471
+        },
+        "slue_rm_order1_split": {
+          "joint_log_det": -17.659420062663823,
+          "joint_log_volume_nats": 8.829710031331912
+        },
+        "spherical_baseline": {
+          "joint_log_det": -28.846517787841186,
+          "joint_log_volume_nats": 14.423258893920593
+        }
+      }
+    }
+  }
+}

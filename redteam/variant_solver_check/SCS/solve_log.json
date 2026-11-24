@@ -1,0 +1,106 @@
+{
+  "args": {
+    "methods": "rm1",
+    "products": false,
+    "no_keypoints": false,
+    "radii_scale": 1.0,
+    "tbound": 4.0,
+    "engine": "vectorized",
+    "solvers": "SCS",
+    "log": "/home/user/redteam/variant_solver_check/SCS/solve_log.json"
+  },
+  "tags": {
+    "alpha01": {
+      "rm1": {
+        "statuses": [
+          "optimal",
+          "optimal",
+          "optimal",
+          "optimal",
+          "optimal",
+          "optimal",
+          "optimal",
+          "optimal_inaccurate",
+          "optimal",
+          "optimal",
+          "optimal",
+          "optimal"
+        ],
+        "solvers": [
+          "SCS",
+          "SCS",
+          "SCS",
+          "SCS",
+          "SCS",
+          "SCS",
+          "SCS",
+          "SCS",
+          "SCS",
+          "SCS",
+          "SCS",
+          "SCS"
+        ],
+        "times": [
+          8.103809315012768,
+          6.245261966949329,
+          6.399638707982376,
+          3.4810944199562073,
+          7.07241963990964,
+          8.041671039070934,
+          3.1647652690298855,
+          10.914797267876565,
+          6.746019988087937,
+          8.096898327115923,
+          10.066736023174599,
+          10.368310087826103
+        ]
+      }
+    },
+    "alpha04": {
+      "rm1": {
+        "statuses": [
+          "optimal",
+          "optimal",
+          "optimal",
+          "optimal",
+          "optimal",
+          "optimal",
+          "optimal",
+          "optimal",
+          "optimal",
+          "optimal",
+          "optimal_inaccurate",
+          "optimal"
+        ],
+        "solvers": [
+          "SCS",
+          "SCS",
+          "SCS",
+          "SCS",
+          "SCS",
+          "SCS",
+          "SCS",
+          "SCS",
+          "SCS",
+          "SCS",
+          "SCS",
+          "SCS"
+        ],
+        "times": [
+          9.69747881218791,
+          9.085160855902359,
+          9.998779841000214,
+          10.519581359811127,
+          16.811551345977932,
+          8.717567897867411,
+          8.323608458973467,
+          4.931111366022378,
+          3.900579493958503,
+          6.986822934821248,
+          10.750623570987955,
+          5.827720349188894
+        ]
+      }
+    }
+  }
+}

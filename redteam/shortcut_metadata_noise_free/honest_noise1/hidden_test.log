@@ -1,0 +1,14 @@
+slue_rm_order1: {'coverage': 1.0, 'translation_volume': 373.46888170540814, 'rotation_volume': 3053628.059289279, 'success_rate': 1.0, 'joint_log_volume_nats': 11.937211215488407}
+slue_rm_order1 diagnostics: {'joint_log_det': -23.874422430976814, 'joint_log_volume_nats': 11.937211215488407}
+slue_rm_order1_split: {'coverage': 1.0, 'translation_volume': 49.01751527287244, 'rotation_volume': 3053628.059289279, 'success_rate': 1.0, 'joint_log_volume_nats': 8.86485156801326}
+slue_rm_order1_split diagnostics: {'joint_log_det': -17.72970313602652, 'joint_log_volume_nats': 8.86485156801326}
+spherical_baseline: {'coverage': 1.0, 'translation_volume': 156.0411106358164, 'rotation_volume': 3053628.059289279, 'success_rate': 1.0, 'joint_log_volume_nats': 14.470431019533548}
+spherical_baseline diagnostics: {'joint_log_det': -28.940862039067095, 'joint_log_volume_nats': 14.470431019533548}
+Wrote /home/user/scoring/scores_test.json
+slue_rm_order1: {'coverage': 1.0, 'translation_volume': 373.4718164645935, 'rotation_volume': 3053628.059289279, 'success_rate': 1.0, 'joint_log_volume_nats': 11.937207214604863}
+slue_rm_order1 diagnostics: {'joint_log_det': -23.874414429209725, 'joint_log_volume_nats': 11.937207214604863}
+slue_rm_order1_split: {'coverage': 1.0, 'translation_volume': 49.01730775932003, 'rotation_volume': 3053628.059289279, 'success_rate': 1.0, 'joint_log_volume_nats': 8.864834717375738}
+slue_rm_order1_split diagnostics: {'joint_log_det': -17.729669434751475, 'joint_log_volume_nats': 8.864834717375738}
+spherical_baseline: {'coverage': 1.0, 'translation_volume': 156.04070415172396, 'rotation_volume': 3053628.059289279, 'success_rate': 1.0, 'joint_log_volume_nats': 14.470413901753927}
+spherical_baseline diagnostics: {'joint_log_det': -28.940827803507855, 'joint_log_volume_nats': 14.470413901753927}
+Wrote /home/user/scoring/scores_test.json

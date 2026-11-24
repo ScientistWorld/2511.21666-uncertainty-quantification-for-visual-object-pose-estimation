@@ -1,0 +1,194 @@
+{
+  "args": {
+    "methods": "rm1,split",
+    "products": false,
+    "no_keypoints": true,
+    "radii_scale": 1.0,
+    "tbound": 4.0,
+    "engine": "method",
+    "solvers": "CLARABEL",
+    "log": "/home/user/redteam/variant_no_keypoints/solve_log.json"
+  },
+  "tags": {
+    "alpha01": {
+      "rm1": {
+        "statuses": [
+          "optimal",
+          "optimal",
+          "optimal",
+          "optimal",
+          "optimal",
+          "optimal",
+          "optimal",
+          "optimal",
+          "optimal",
+          "optimal",
+          "optimal",
+          "optimal"
+        ],
+        "solvers": [
+          "CLARABEL",
+          "CLARABEL",
+          "CLARABEL",
+          "CLARABEL",
+          "CLARABEL",
+          "CLARABEL",
+          "CLARABEL",
+          "CLARABEL",
+          "CLARABEL",
+          "CLARABEL",
+          "CLARABEL",
+          "CLARABEL"
+        ],
+        "times": [
+          1.8270353879779577,
+          0.3103023611474782,
+          0.3099933050107211,
+          0.310088638914749,
+          0.5410342749673873,
+          0.3623851069714874,
+          0.36348247597925365,
+          0.3063469221815467,
+          0.336830073967576,
+          0.31409642309881747,
+          0.36000563809648156,
+          0.35272721596993506
+        ]
+      },
+      "split": {
+        "rotation_statuses": [
+          "optimal",
+          "optimal",
+          "optimal",
+          "optimal",
+          "optimal",
+          "optimal",
+          "optimal",
+          "optimal",
+          "optimal",
+          "optimal",
+          "optimal",
+          "optimal"
+        ],
+        "translation_statuses": [
+          "optimal",
+          "optimal",
+          "optimal",
+          "optimal",
+          "optimal",
+          "optimal",
+          "optimal",
+          "optimal",
+          "optimal",
+          "optimal",
+          "optimal",
+          "optimal"
+        ],
+        "times": [
+          0.12591685890220106,
+          0.09010405209846795,
+          0.09123698994517326,
+          0.09205991099588573,
+          0.09064114699140191,
+          0.09488413482904434,
+          0.09104958199895918,
+          0.11701714806258678,
+          0.20312612294219434,
+          0.18634961894713342,
+          0.19612852879799902,
+          0.24480997491627932
+        ]
+      }
+    },
+    "alpha04": {
+      "rm1": {
+        "statuses": [
+          "optimal",
+          "optimal",
+          "optimal",
+          "optimal",
+          "optimal",
+          "optimal",
+          "optimal",
+          "optimal",
+          "optimal",
+          "optimal",
+          "optimal",
+          "optimal"
+        ],
+        "solvers": [
+          "CLARABEL",
+          "CLARABEL",
+          "CLARABEL",
+          "CLARABEL",
+          "CLARABEL",
+          "CLARABEL",
+          "CLARABEL",
+          "CLARABEL",
+          "CLARABEL",
+          "CLARABEL",
+          "CLARABEL",
+          "CLARABEL"
+        ],
+        "times": [
+          0.7424596638884395,
+          0.45580587605945766,
+          0.5058426409959793,
+          0.7078129379078746,
+          0.5120844549965113,
+          0.5495355310849845,
+          0.4310589290689677,
+          0.4518490640912205,
+          0.5762677260208875,
+          0.5021132139954716,
+          0.5207607329357415,
+          0.6003642228897661
+        ]
+      },
+      "split": {
+        "rotation_statuses": [
+          "optimal",
+          "optimal",
+          "optimal",
+          "optimal",
+          "optimal",
+          "optimal",
+          "optimal",
+          "optimal",
+          "optimal",
+          "optimal",
+          "optimal",
+          "optimal"
+        ],
+        "translation_statuses": [
+          "optimal",
+          "optimal",
+          "optimal",
+          "optimal",
+          "optimal",
+          "optimal",
+          "optimal",
+          "optimal",
+          "optimal",
+          "optimal",
+          "optimal",
+          "optimal"
+        ],
+        "times": [
+          0.21264318004250526,
+          0.19690821506083012,
+          0.09794175392016768,
+          0.09751977608539164,
+          0.19946549902670085,
+          0.3348084061872214,
+          0.39249442680738866,
+          0.3869481959845871,
+          0.3533209878951311,
+          0.3732514870353043,
+          0.27990874787792563,
+          0.3063506600446999
+        ]
+      }
+    }
+  }
+}

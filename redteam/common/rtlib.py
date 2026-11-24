@@ -167,7 +167,7 @@ def creshape(x, shape):
         return cp.reshape(x, shape)
 
 
-def slue_order1(center, As, Bs, tbound, block=None, solvers=(("CLARABEL", {}),)):
+def slue_order1(center, As, Bs, tbound, block=None, solvers=(("CLARABEL", {}),), t_rows=None):
     """First-order S-lemma ellipsoid (same LMI as method/slue_6d.bounding_ellipse_R).
 
     Vectorised so that large redundant constraint sets (the paper's pairwise
@@ -181,7 +181,9 @@ def slue_order1(center, As, Bs, tbound, block=None, solvers=(("CLARABEL", {}),))
     m = n + 1
     A_tb = np.zeros((m, m))
     A_tb[0, 0] = -float(tbound)
-    A_tb[m - 3:, m - 3:] = np.eye(3)
+    rows = list(range(m - 3, m)) if t_rows is None else list(t_rows)
+    for k in rows:  # rows of the homogeneous variable that hold t
+        A_tb[k, k] = 1.0
     As = [np.asarray(A, float) for A in As] + [A_tb]
     Bs = [np.asarray(B, float) for B in Bs]
 

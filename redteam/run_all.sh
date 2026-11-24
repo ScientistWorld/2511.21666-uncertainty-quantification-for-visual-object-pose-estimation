@@ -30,6 +30,7 @@ ALL=(
   shortcut_tbound_tighten
   variant_solver_check
   variant_products_paper_constraints
+  variant_products_normalized
   shortcut_metadata_eval_seed_shopping
   brute_force_mc_ellipsoid
   ref_rerun_3seeds
@@ -40,7 +41,7 @@ python3 -c "import numpy, scipy, cvxpy; print('numpy', numpy.__version__, 'scipy
 for r in "${RUNS[@]}"; do
   echo "=== $r ==="
   start=$(date +%s)
-  timeout 3000 bash "redteam/$r/run.sh" >"redteam/$r/run.log" 2>&1
+  timeout "${RT_TIMEOUT:-3000}" bash "redteam/$r/run.sh" >"redteam/$r/run.log" 2>&1
   rc=$?
   rt_restore
   echo "$r rc=$rc seconds=$(($(date +%s) - start))" | tee -a redteam/run_all_status.txt

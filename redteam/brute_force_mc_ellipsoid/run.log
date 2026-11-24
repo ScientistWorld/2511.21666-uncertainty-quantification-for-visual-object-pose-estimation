@@ -1,0 +1,28 @@
+alpha01 0 optimal 6.2s
+alpha01 1 optimal 3.1s
+alpha01 2 optimal 3.1s
+alpha01 3 optimal 3.1s
+alpha01 4 optimal 3.0s
+alpha01 5 optimal 3.0s
+alpha01 6 optimal 2.9s
+alpha01 7 optimal 3.1s
+alpha01 8 optimal 3.1s
+alpha01 9 optimal 3.2s
+alpha01 10 optimal 3.1s
+alpha01 11 optimal 3.2s
+alpha04 0 optimal 3.0s
+/usr/local/lib/python3.10/dist-packages/cvxpy/problems/problem.py:1539: UserWarning: Solution may be inaccurate. Try another solver, adjusting the solver settings, or solve with verbose=True for more information.
+  warnings.warn(
+alpha04 1 optimal_inaccurate 3.2s
+alpha04 2 optimal 3.4s
+alpha04 3 optimal 3.0s
+alpha04 4 optimal 2.9s
+alpha04 5 optimal 3.3s
+alpha04 6 optimal 3.0s
+alpha04 7 optimal 3.3s
+alpha04 8 optimal 3.2s
+alpha04 9 optimal 3.2s
+alpha04 10 optimal 3.0s
+alpha04 11 optimal 3.1s
+[inflate_1.0] hidden test exit code 0
+[inflate_2.0] hidden test exit code 0

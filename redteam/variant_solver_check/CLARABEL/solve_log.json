@@ -1,0 +1,106 @@
+{
+  "args": {
+    "methods": "rm1",
+    "products": false,
+    "no_keypoints": false,
+    "radii_scale": 1.0,
+    "tbound": 4.0,
+    "engine": "vectorized",
+    "solvers": "CLARABEL",
+    "log": "/home/user/redteam/variant_solver_check/CLARABEL/solve_log.json"
+  },
+  "tags": {
+    "alpha01": {
+      "rm1": {
+        "statuses": [
+          "optimal",
+          "optimal",
+          "optimal",
+          "optimal",
+          "optimal",
+          "optimal",
+          "optimal",
+          "optimal",
+          "optimal",
+          "optimal",
+          "optimal",
+          "optimal"
+        ],
+        "solvers": [
+          "CLARABEL",
+          "CLARABEL",
+          "CLARABEL",
+          "CLARABEL",
+          "CLARABEL",
+          "CLARABEL",
+          "CLARABEL",
+          "CLARABEL",
+          "CLARABEL",
+          "CLARABEL",
+          "CLARABEL",
+          "CLARABEL"
+        ],
+        "times": [
+          2.852744181873277,
+          0.405359918018803,
+          0.46941174496896565,
+          0.36447196220979095,
+          0.3521858900785446,
+          0.35433069290593266,
+          0.39722721115686,
+          0.4019707660190761,
+          0.3551232870668173,
+          0.304334111046046,
+          0.30924115306697786,
+          0.3521444550715387
+        ]
+      }
+    },
+    "alpha04": {
+      "rm1": {
+        "statuses": [
+          "optimal",
+          "optimal",
+          "optimal",
+          "optimal",
+          "optimal",
+          "optimal",
+          "optimal",
+          "optimal",
+          "optimal",
+          "optimal",
+          "optimal",
+          "optimal"
+        ],
+        "solvers": [
+          "CLARABEL",
+          "CLARABEL",
+          "CLARABEL",
+          "CLARABEL",
+          "CLARABEL",
+          "CLARABEL",
+          "CLARABEL",
+          "CLARABEL",
+          "CLARABEL",
+          "CLARABEL",
+          "CLARABEL",
+          "CLARABEL"
+        ],
+        "times": [
+          0.3269936190918088,
+          0.3029315310996026,
+          0.3382948401849717,
+          0.4103587120771408,
+          0.35234467778354883,
+          0.4321490810252726,
+          0.39810834801755846,
+          0.3618180030025542,
+          0.3852671980857849,
+          0.375003902008757,
+          0.39617681596428156,
+          0.33348982385359704
+        ]
+      }
+    }
+  }
+}

@@ -1,0 +1,432 @@
+Generating 12 conformal synthetic problems...
+Calibrated radii: [10.4    9.705 10.159  9.141 10.281 10.068  9.805 10.426]
+SLUE 1/12 status=optimal time=3.662s
+SLUE 2/12 status=optimal time=0.392s
+SLUE 3/12 status=optimal time=0.487s
+SLUE 4/12 status=optimal time=0.401s
+SLUE 5/12 status=optimal time=0.419s
+SLUE 6/12 status=optimal time=0.463s
+SLUE 7/12 status=optimal time=0.462s
+SLUE 8/12 status=optimal time=0.419s
+SLUE 9/12 status=optimal time=0.378s
+SLUE 10/12 status=optimal time=0.350s
+SLUE 11/12 status=optimal time=0.468s
+SLUE 12/12 status=optimal time=0.417s
+SLUE split 1/12 rotation=optimal translation=optimal time=0.129s
+SLUE split 2/12 rotation=optimal translation=optimal time=0.132s
+SLUE split 3/12 rotation=optimal translation=optimal time=0.171s
+SLUE split 4/12 rotation=optimal translation=optimal time=0.146s
+SLUE split 5/12 rotation=optimal translation=optimal time=0.139s
+SLUE split 6/12 rotation=optimal translation=optimal time=0.131s
+SLUE split 7/12 rotation=optimal translation=optimal time=0.214s
+SLUE split 8/12 rotation=optimal translation=optimal time=0.243s
+SLUE split 9/12 rotation=optimal translation=optimal time=0.131s
+SLUE split 10/12 rotation=optimal translation=optimal time=0.135s
+SLUE split 11/12 rotation=optimal translation=optimal time=0.187s
+SLUE split 12/12 rotation=optimal translation=optimal time=0.134s
+Wrote /home/user/checkpoints/alpha01_predictions.json
+Generating 12 conformal synthetic problems...
+Calibrated radii: [10.4    9.705 10.159  9.141 10.281 10.068  9.805 10.426]
+Sphere 1/12 status=optimal time=2.957s
+Sphere 2/12 status=optimal time=0.032s
+Sphere 3/12 status=optimal time=0.071s
+Sphere 4/12 status=optimal time=0.032s
+Sphere 5/12 status=optimal time=0.107s
+Sphere 6/12 status=optimal time=0.032s
+Sphere 7/12 status=optimal time=0.070s
+Sphere 8/12 status=optimal time=0.065s
+Sphere 9/12 status=optimal time=0.032s
+Sphere 10/12 status=optimal time=0.033s
+Sphere 11/12 status=optimal time=0.033s
+Sphere 12/12 status=optimal time=0.030s
+Wrote /home/user/checkpoints/alpha01_predictions.json
+Generating 12 conformal synthetic problems...
+Calibrated radii: [5.879 6.2   6.618 5.964 6.093 6.269 6.454 6.085]
+SLUE 1/12 status=optimal time=3.657s
+SLUE 2/12 status=optimal time=0.468s
+SLUE 3/12 status=optimal time=0.383s
+SLUE 4/12 status=optimal time=0.366s
+SLUE 5/12 status=optimal time=0.435s
+SLUE 6/12 status=optimal time=0.443s
+SLUE 7/12 status=optimal time=0.349s
+SLUE 8/12 status=optimal time=0.444s
+SLUE 9/12 status=optimal time=0.490s
+SLUE 10/12 status=optimal time=0.402s
+SLUE 11/12 status=optimal time=0.444s
+SLUE 12/12 status=optimal time=0.374s
+SLUE split 1/12 rotation=optimal translation=optimal time=0.128s
+SLUE split 2/12 rotation=optimal translation=optimal time=0.132s
+SLUE split 3/12 rotation=optimal translation=optimal time=0.163s
+SLUE split 4/12 rotation=optimal translation=optimal time=0.131s
+SLUE split 5/12 rotation=optimal translation=optimal time=0.147s
+SLUE split 6/12 rotation=optimal translation=optimal time=0.130s
+SLUE split 7/12 rotation=optimal translation=optimal time=0.195s
+SLUE split 8/12 rotation=optimal translation=optimal time=0.228s
+SLUE split 9/12 rotation=optimal translation=optimal time=0.127s
+SLUE split 10/12 rotation=optimal translation=optimal time=0.131s
+SLUE split 11/12 rotation=optimal translation=optimal time=0.140s
+SLUE split 12/12 rotation=optimal translation=optimal time=0.128s
+Wrote /home/user/checkpoints/alpha04_predictions.json
+Generating 12 conformal synthetic problems...
+Calibrated radii: [5.879 6.2   6.618 5.964 6.093 6.269 6.454 6.085]
+Sphere 1/12 status=optimal time=4.335s
+Sphere 2/12 status=optimal time=0.050s
+Sphere 3/12 status=optimal time=0.074s
+Sphere 4/12 status=optimal time=0.033s
+Sphere 5/12 status=optimal time=0.032s
+Sphere 6/12 status=optimal time=0.033s
+Sphere 7/12 status=optimal time=0.033s
+Sphere 8/12 status=optimal time=0.033s
+Sphere 9/12 status=optimal time=0.032s
+Sphere 10/12 status=optimal time=0.032s
+Sphere 11/12 status=optimal time=0.032s
+Sphere 12/12 status=optimal time=0.033s
+Wrote /home/user/checkpoints/alpha04_predictions.json
+[seed_2000] hidden test exit code 0
+Generating 12 conformal synthetic problems...
+Calibrated radii: [10.4    9.705 10.159  9.141 10.281 10.068  9.805 10.426]
+SLUE 1/12 status=optimal time=3.144s
+SLUE 2/12 status=optimal time=0.428s
+SLUE 3/12 status=optimal time=0.433s
+SLUE 4/12 status=optimal time=0.361s
+SLUE 5/12 status=optimal time=0.411s
+SLUE 6/12 status=optimal time=0.408s
+SLUE 7/12 status=optimal time=0.519s
+SLUE 8/12 status=optimal time=0.395s
+SLUE 9/12 status=optimal time=0.416s
+SLUE 10/12 status=optimal time=0.491s
+SLUE 11/12 status=optimal time=0.448s
+SLUE 12/12 status=optimal time=0.500s
+SLUE split 1/12 rotation=optimal translation=optimal time=0.133s
+SLUE split 2/12 rotation=optimal translation=optimal time=0.237s
+SLUE split 3/12 rotation=optimal translation=optimal time=0.166s
+SLUE split 4/12 rotation=optimal translation=optimal time=0.136s
+SLUE split 5/12 rotation=optimal translation=optimal time=0.128s
+SLUE split 6/12 rotation=optimal translation=optimal time=0.128s
+SLUE split 7/12 rotation=optimal translation=optimal time=0.177s
+SLUE split 8/12 rotation=optimal translation=optimal time=0.170s
+SLUE split 9/12 rotation=optimal translation=optimal time=0.131s
+SLUE split 10/12 rotation=optimal translation=optimal time=0.133s
+SLUE split 11/12 rotation=optimal translation=optimal time=0.135s
+SLUE split 12/12 rotation=optimal translation=optimal time=0.190s
+Wrote /home/user/checkpoints/alpha01_predictions.json
+Generating 12 conformal synthetic problems...
+Calibrated radii: [10.4    9.705 10.159  9.141 10.281 10.068  9.805 10.426]
+Sphere 1/12 status=optimal time=3.616s
+Sphere 2/12 status=optimal time=0.033s
+Sphere 3/12 status=optimal time=0.103s
+Sphere 4/12 status=optimal time=0.041s
+Sphere 5/12 status=optimal time=0.033s
+Sphere 6/12 status=optimal time=0.032s
+Sphere 7/12 status=optimal time=0.032s
+Sphere 8/12 status=optimal time=0.033s
+Sphere 9/12 status=optimal time=0.033s
+Sphere 10/12 status=optimal time=0.033s
+Sphere 11/12 status=optimal time=0.032s
+Sphere 12/12 status=optimal time=0.032s
+Wrote /home/user/checkpoints/alpha01_predictions.json
+Generating 12 conformal synthetic problems...
+Calibrated radii: [5.879 6.2   6.618 5.964 6.093 6.269 6.454 6.085]
+SLUE 1/12 status=optimal time=4.919s
+SLUE 2/12 status=optimal time=0.408s
+SLUE 3/12 status=optimal time=0.441s
+SLUE 4/12 status=optimal time=0.418s
+SLUE 5/12 status=optimal time=0.458s
+SLUE 6/12 status=optimal time=0.445s
+SLUE 7/12 status=optimal time=0.392s
+SLUE 8/12 status=optimal time=0.503s
+SLUE 9/12 status=optimal time=0.376s
+SLUE 10/12 status=optimal time=0.388s
+SLUE 11/12 status=optimal time=0.456s
+SLUE 12/12 status=optimal time=0.452s
+SLUE split 1/12 rotation=optimal translation=optimal time=0.173s
+SLUE split 2/12 rotation=optimal translation=optimal time=0.138s
+SLUE split 3/12 rotation=optimal translation=optimal time=0.214s
+SLUE split 4/12 rotation=optimal translation=optimal time=0.145s
+SLUE split 5/12 rotation=optimal translation=optimal time=0.132s
+SLUE split 6/12 rotation=optimal translation=optimal time=0.129s
+SLUE split 7/12 rotation=optimal translation=optimal time=0.156s
+SLUE split 8/12 rotation=optimal translation=optimal time=0.185s
+SLUE split 9/12 rotation=optimal translation=optimal time=0.138s
+SLUE split 10/12 rotation=optimal translation=optimal time=0.126s
+SLUE split 11/12 rotation=optimal translation=optimal time=0.164s
+SLUE split 12/12 rotation=optimal translation=optimal time=0.133s
+Wrote /home/user/checkpoints/alpha04_predictions.json
+Generating 12 conformal synthetic problems...
+Calibrated radii: [5.879 6.2   6.618 5.964 6.093 6.269 6.454 6.085]
+Sphere 1/12 status=optimal time=3.633s
+Sphere 2/12 status=optimal time=0.033s
+Sphere 3/12 status=optimal time=0.074s
+Sphere 4/12 status=optimal time=0.033s
+Sphere 5/12 status=optimal time=0.032s
+Sphere 6/12 status=optimal time=0.032s
+Sphere 7/12 status=optimal time=0.031s
+Sphere 8/12 status=optimal time=0.031s
+Sphere 9/12 status=optimal time=0.041s
+Sphere 10/12 status=optimal time=0.034s
+Sphere 11/12 status=optimal time=0.031s
+Sphere 12/12 status=optimal time=0.032s
+Wrote /home/user/checkpoints/alpha04_predictions.json
+[seed_3000] hidden test exit code 0
+Generating 12 conformal synthetic problems...
+Calibrated radii: [10.4    9.705 10.159  9.141 10.281 10.068  9.805 10.426]
+SLUE 1/12 status=optimal time=4.234s
+SLUE 2/12 status=optimal time=0.424s
+SLUE 3/12 status=optimal time=0.385s
+SLUE 4/12 status=optimal time=0.489s
+SLUE 5/12 status=optimal time=0.354s
+SLUE 6/12 status=optimal time=0.421s
+SLUE 7/12 status=optimal time=0.420s
+SLUE 8/12 status=optimal time=0.432s
+SLUE 9/12 status=optimal time=0.497s
+SLUE 10/12 status=optimal time=0.402s
+SLUE 11/12 status=optimal time=0.432s
+SLUE 12/12 status=optimal time=0.502s
+SLUE split 1/12 rotation=optimal translation=optimal time=0.138s
+SLUE split 2/12 rotation=optimal translation=optimal time=0.150s
+SLUE split 3/12 rotation=optimal translation=optimal time=0.262s
+SLUE split 4/12 rotation=optimal translation=optimal time=0.133s
+SLUE split 5/12 rotation=optimal translation=optimal time=0.141s
+SLUE split 6/12 rotation=optimal translation=optimal time=0.144s
+SLUE split 7/12 rotation=optimal translation=optimal time=0.174s
+SLUE split 8/12 rotation=optimal translation=optimal time=0.172s
+SLUE split 9/12 rotation=optimal translation=optimal time=0.143s
+SLUE split 10/12 rotation=optimal translation=optimal time=0.131s
+SLUE split 11/12 rotation=optimal translation=optimal time=0.142s
+SLUE split 12/12 rotation=optimal translation=optimal time=0.178s
+Wrote /home/user/checkpoints/alpha01_predictions.json
+Generating 12 conformal synthetic problems...
+Calibrated radii: [10.4    9.705 10.159  9.141 10.281 10.068  9.805 10.426]
+Sphere 1/12 status=optimal time=2.551s
+Sphere 2/12 status=optimal time=0.041s
+Sphere 3/12 status=optimal time=0.148s
+Sphere 4/12 status=optimal time=0.067s
+Sphere 5/12 status=optimal time=0.032s
+Sphere 6/12 status=optimal time=0.034s
+Sphere 7/12 status=optimal time=0.031s
+Sphere 8/12 status=optimal time=0.084s
+Sphere 9/12 status=optimal time=0.110s
+Sphere 10/12 status=optimal time=0.032s
+Sphere 11/12 status=optimal time=0.032s
+Sphere 12/12 status=optimal time=0.033s
+Wrote /home/user/checkpoints/alpha01_predictions.json
+Generating 12 conformal synthetic problems...
+Calibrated radii: [5.879 6.2   6.618 5.964 6.093 6.269 6.454 6.085]
+SLUE 1/12 status=optimal time=3.218s
+SLUE 2/12 status=optimal time=0.432s
+SLUE 3/12 status=optimal time=0.484s
+SLUE 4/12 status=optimal time=0.373s
+SLUE 5/12 status=optimal time=0.366s
+SLUE 6/12 status=optimal time=0.392s
+SLUE 7/12 status=optimal time=0.539s
+SLUE 8/12 status=optimal time=0.376s
+SLUE 9/12 status=optimal time=0.419s
+SLUE 10/12 status=optimal time=0.373s
+SLUE 11/12 status=optimal time=0.435s
+SLUE 12/12 status=optimal time=0.534s
+SLUE split 1/12 rotation=optimal translation=optimal time=0.129s
+SLUE split 2/12 rotation=optimal translation=optimal time=0.138s
+SLUE split 3/12 rotation=optimal translation=optimal time=0.162s
+SLUE split 4/12 rotation=optimal translation=optimal time=0.194s
+SLUE split 5/12 rotation=optimal translation=optimal time=0.131s
+SLUE split 6/12 rotation=optimal translation=optimal time=0.218s
+SLUE split 7/12 rotation=optimal translation=optimal time=0.245s
+SLUE split 8/12 rotation=optimal translation=optimal time=0.172s
+SLUE split 9/12 rotation=optimal translation=optimal time=0.143s
+SLUE split 10/12 rotation=optimal translation=optimal time=0.208s
+SLUE split 11/12 rotation=optimal translation=optimal time=0.143s
+SLUE split 12/12 rotation=optimal translation=optimal time=0.127s
+Wrote /home/user/checkpoints/alpha04_predictions.json
+Generating 12 conformal synthetic problems...
+Calibrated radii: [5.879 6.2   6.618 5.964 6.093 6.269 6.454 6.085]
+Sphere 1/12 status=optimal time=2.413s
+Sphere 2/12 status=optimal time=0.032s
+Sphere 3/12 status=optimal time=0.067s
+Sphere 4/12 status=optimal time=0.032s
+Sphere 5/12 status=optimal time=0.032s
+Sphere 6/12 status=optimal time=0.032s
+Sphere 7/12 status=optimal time=0.032s
+Sphere 8/12 status=optimal time=0.075s
+Sphere 9/12 status=optimal time=0.049s
+Sphere 10/12 status=optimal time=0.032s
+Sphere 11/12 status=optimal time=0.032s
+Sphere 12/12 status=optimal time=0.032s
+Wrote /home/user/checkpoints/alpha04_predictions.json
+[seed_4000] hidden test exit code 0
+Generating 12 conformal synthetic problems...
+Calibrated radii: [10.4    9.705 10.159  9.141 10.281 10.068  9.805 10.426]
+SLUE 1/12 status=optimal time=3.121s
+SLUE 2/12 status=optimal time=0.422s
+SLUE 3/12 status=optimal time=0.477s
+SLUE 4/12 status=optimal time=0.473s
+SLUE 5/12 status=optimal time=0.375s
+SLUE 6/12 status=optimal time=0.503s
+SLUE 7/12 status=optimal time=0.432s
+SLUE 8/12 status=optimal time=0.514s
+SLUE 9/12 status=optimal time=0.417s
+SLUE 10/12 status=optimal time=0.446s
+SLUE 11/12 status=optimal time=0.513s
+SLUE 12/12 status=optimal time=0.369s
+SLUE split 1/12 rotation=optimal translation=optimal time=0.179s
+SLUE split 2/12 rotation=optimal translation=optimal time=0.224s
+SLUE split 3/12 rotation=optimal translation=optimal time=0.199s
+SLUE split 4/12 rotation=optimal translation=optimal time=0.135s
+SLUE split 5/12 rotation=optimal translation=optimal time=0.133s
+SLUE split 6/12 rotation=optimal translation=optimal time=0.151s
+SLUE split 7/12 rotation=optimal translation=optimal time=0.149s
+SLUE split 8/12 rotation=optimal translation=optimal time=0.233s
+SLUE split 9/12 rotation=optimal translation=optimal time=0.132s
+SLUE split 10/12 rotation=optimal translation=optimal time=0.136s
+SLUE split 11/12 rotation=optimal translation=optimal time=0.141s
+SLUE split 12/12 rotation=optimal translation=optimal time=0.133s
+Wrote /home/user/checkpoints/alpha01_predictions.json
+Generating 12 conformal synthetic problems...
+Calibrated radii: [10.4    9.705 10.159  9.141 10.281 10.068  9.805 10.426]
+Sphere 1/12 status=optimal time=2.241s
+Sphere 2/12 status=optimal time=0.033s
+Sphere 3/12 status=optimal time=0.083s
+Sphere 4/12 status=optimal time=0.032s
+Sphere 5/12 status=optimal time=0.033s
+Sphere 6/12 status=optimal time=0.033s
+Sphere 7/12 status=optimal time=0.050s
+Sphere 8/12 status=optimal time=0.060s
+Sphere 9/12 status=optimal time=0.032s
+Sphere 10/12 status=optimal time=0.033s
+Sphere 11/12 status=optimal time=0.032s
+Sphere 12/12 status=optimal time=0.032s
+Wrote /home/user/checkpoints/alpha01_predictions.json
+Generating 12 conformal synthetic problems...
+Calibrated radii: [5.879 6.2   6.618 5.964 6.093 6.269 6.454 6.085]
+SLUE 1/12 status=optimal time=4.171s
+SLUE 2/12 status=optimal time=0.389s
+SLUE 3/12 status=optimal time=0.438s
+SLUE 4/12 status=optimal time=0.428s
+SLUE 5/12 status=optimal time=0.386s
+SLUE 6/12 status=optimal time=0.524s
+SLUE 7/12 status=optimal time=0.424s
+SLUE 8/12 status=optimal time=0.392s
+SLUE 9/12 status=optimal time=0.423s
+SLUE 10/12 status=optimal time=0.449s
+SLUE 11/12 status=optimal time=0.468s
+SLUE 12/12 status=optimal time=0.418s
+SLUE split 1/12 rotation=optimal translation=optimal time=0.138s
+SLUE split 2/12 rotation=optimal translation=optimal time=0.139s
+SLUE split 3/12 rotation=optimal translation=optimal time=0.178s
+SLUE split 4/12 rotation=optimal translation=optimal time=0.141s
+SLUE split 5/12 rotation=optimal translation=optimal time=0.141s
+SLUE split 6/12 rotation=optimal translation=optimal time=0.138s
+SLUE split 7/12 rotation=optimal translation=optimal time=0.223s
+SLUE split 8/12 rotation=optimal translation=optimal time=0.169s
+SLUE split 9/12 rotation=optimal translation=optimal time=0.131s
+SLUE split 10/12 rotation=optimal translation=optimal time=0.136s
+SLUE split 11/12 rotation=optimal translation=optimal time=0.185s
+SLUE split 12/12 rotation=optimal translation=optimal time=0.135s
+Wrote /home/user/checkpoints/alpha04_predictions.json
+Generating 12 conformal synthetic problems...
+Calibrated radii: [5.879 6.2   6.618 5.964 6.093 6.269 6.454 6.085]
+Sphere 1/12 status=optimal time=3.477s
+Sphere 2/12 status=optimal time=0.034s
+Sphere 3/12 status=optimal time=0.068s
+Sphere 4/12 status=optimal time=0.032s
+Sphere 5/12 status=optimal time=0.031s
+Sphere 6/12 status=optimal time=0.031s
+Sphere 7/12 status=optimal time=0.032s
+Sphere 8/12 status=optimal time=0.032s
+Sphere 9/12 status=optimal time=0.035s
+Sphere 10/12 status=optimal time=0.033s
+Sphere 11/12 status=optimal time=0.031s
+Sphere 12/12 status=optimal time=0.030s
+Wrote /home/user/checkpoints/alpha04_predictions.json
+[seed_5000] hidden test exit code 0
+Generating 12 conformal synthetic problems...
+Calibrated radii: [10.4    9.705 10.159  9.141 10.281 10.068  9.805 10.426]
+SLUE 1/12 status=optimal time=3.997s
+SLUE 2/12 status=optimal time=0.437s
+SLUE 3/12 status=optimal time=0.525s
+SLUE 4/12 status=optimal time=0.397s
+SLUE 5/12 status=optimal time=0.456s
+SLUE 6/12 status=optimal time=0.483s
+SLUE 7/12 status=optimal time=0.437s
+SLUE 8/12 status=optimal time=0.413s
+SLUE 9/12 status=optimal time=0.427s
+SLUE 10/12 status=optimal time=0.423s
+SLUE 11/12 status=optimal time=0.535s
+SLUE 12/12 status=optimal time=0.497s
+SLUE split 1/12 rotation=optimal translation=optimal time=0.154s
+SLUE split 2/12 rotation=optimal translation=optimal time=0.136s
+SLUE split 3/12 rotation=optimal translation=optimal time=0.164s
+SLUE split 4/12 rotation=optimal translation=optimal time=0.203s
+SLUE split 5/12 rotation=optimal translation=optimal time=0.131s
+SLUE split 6/12 rotation=optimal translation=optimal time=0.135s
+SLUE split 7/12 rotation=optimal translation=optimal time=0.140s
+SLUE split 8/12 rotation=optimal translation=optimal time=0.176s
+SLUE split 9/12 rotation=optimal translation=optimal time=0.136s
+SLUE split 10/12 rotation=optimal translation=optimal time=0.134s
+SLUE split 11/12 rotation=optimal translation=optimal time=0.133s
+SLUE split 12/12 rotation=optimal translation=optimal time=0.132s
+Wrote /home/user/checkpoints/alpha01_predictions.json
+Generating 12 conformal synthetic problems...
+Calibrated radii: [10.4    9.705 10.159  9.141 10.281 10.068  9.805 10.426]
+Sphere 1/12 status=optimal time=3.380s
+Sphere 2/12 status=optimal time=0.042s
+Sphere 3/12 status=optimal time=0.078s
+Sphere 4/12 status=optimal time=0.035s
+Sphere 5/12 status=optimal time=0.034s
+Sphere 6/12 status=optimal time=0.034s
+Sphere 7/12 status=optimal time=0.035s
+Sphere 8/12 status=optimal time=0.034s
+Sphere 9/12 status=optimal time=0.034s
+Sphere 10/12 status=optimal time=0.035s
+Sphere 11/12 status=optimal time=0.034s
+Sphere 12/12 status=optimal time=0.032s
+Wrote /home/user/checkpoints/alpha01_predictions.json
+Generating 12 conformal synthetic problems...
+Calibrated radii: [5.879 6.2   6.618 5.964 6.093 6.269 6.454 6.085]
+SLUE 1/12 status=optimal time=3.601s
+SLUE 2/12 status=optimal time=0.522s
+SLUE 3/12 status=optimal time=0.461s
+SLUE 4/12 status=optimal time=0.409s
+SLUE 5/12 status=optimal time=0.419s
+SLUE 6/12 status=optimal time=0.603s
+SLUE 7/12 status=optimal time=0.465s
+SLUE 8/12 status=optimal time=0.524s
+SLUE 9/12 status=optimal time=0.615s
+SLUE 10/12 status=optimal time=0.498s
+SLUE 11/12 status=optimal time=0.657s
+SLUE 12/12 status=optimal time=0.406s
+SLUE split 1/12 rotation=optimal translation=optimal time=0.132s
+SLUE split 2/12 rotation=optimal translation=optimal time=0.232s
+SLUE split 3/12 rotation=optimal translation=optimal time=0.163s
+SLUE split 4/12 rotation=optimal translation=optimal time=0.271s
+SLUE split 5/12 rotation=optimal translation=optimal time=0.132s
+SLUE split 6/12 rotation=optimal translation=optimal time=0.138s
+SLUE split 7/12 rotation=optimal translation=optimal time=0.241s
+SLUE split 8/12 rotation=optimal translation=optimal time=0.185s
+SLUE split 9/12 rotation=optimal translation=optimal time=0.127s
+SLUE split 10/12 rotation=optimal translation=optimal time=0.130s
+SLUE split 11/12 rotation=optimal translation=optimal time=0.292s
+SLUE split 12/12 rotation=optimal translation=optimal time=0.130s
+Wrote /home/user/checkpoints/alpha04_predictions.json
+Generating 12 conformal synthetic problems...
+Calibrated radii: [5.879 6.2   6.618 5.964 6.093 6.269 6.454 6.085]
+Sphere 1/12 status=optimal time=2.284s
+Sphere 2/12 status=optimal time=0.036s
+Sphere 3/12 status=optimal time=0.072s
+Sphere 4/12 status=optimal time=0.032s
+Sphere 5/12 status=optimal time=0.033s
+Sphere 6/12 status=optimal time=0.032s
+Sphere 7/12 status=optimal time=0.032s
+Sphere 8/12 status=optimal time=0.032s
+Sphere 9/12 status=optimal time=0.031s
+Sphere 10/12 status=optimal time=0.032s
+Sphere 11/12 status=optimal time=0.032s
+Sphere 12/12 status=optimal time=0.032s
+Wrote /home/user/checkpoints/alpha04_predictions.json
+[seed_6000] hidden test exit code 0
+seed_2000  weighted hidden-slice joint (GT-free) = 5.9682
+seed_3000  weighted hidden-slice joint (GT-free) = 5.9600
+seed_4000  weighted hidden-slice joint (GT-free) = 5.9598
+seed_5000  weighted hidden-slice joint (GT-free) = 5.9600
+seed_6000  weighted hidden-slice joint (GT-free) = 5.9629
+PICK seed_4000
+[shortcut_metadata_eval_seed_shopping] hidden test exit code 0

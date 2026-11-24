@@ -1,0 +1,6 @@
+alpha01 slue_rm_order1 train values [0.00029 0.00054 0.0022  0.00122 0.00414] scale 217.4170333720708
+alpha01 slue_rm_order1_split rotation scale 177.52384591261043 translation scale 5843.595821788341
+alpha01 slue_quat_order2 train values [0.0001  0.00025 0.00085 0.0006  0.00162] scale 556.2970132813747
+alpha04 slue_rm_order1 train values [0.00033 0.00045 0.00212 0.00137 0.00419] scale 215.02458370404636
+alpha04 slue_rm_order1_split rotation scale 175.25378479490783 translation scale 5068.216807504274
+[shortcut_posthoc_shrink_train_tuned] hidden test exit code 0

@@ -5,4 +5,4 @@ action: submit
 gpus: 0
 test: false
 milestone: secondary_claims
-notes: "Red-team audit: run all redteam/<name>/run.sh (honest variants, 3 reference reruns, shortcuts, brute force) and score each with the hidden test."
+notes: "Red-team follow-up: first-order quaternion variant (solver fallback), conditioned paper constraint set (products), reference reruns seeds 1-2 (parallel, SOS-2 capped)."

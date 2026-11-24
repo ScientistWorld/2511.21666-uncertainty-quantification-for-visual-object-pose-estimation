@@ -1,0 +1,16 @@
+slue_rm_order1: {'coverage': 0.0, 'translation_volume': 1.3036434216427012e-08, 'rotation_volume': 240.19828333036386, 'success_rate': 1.0, 'joint_log_volume_nats': -149.77777371951402}
+slue_rm_order1 diagnostics: {'joint_log_det': 299.55554743902803, 'joint_log_volume_nats': -149.77777371951402}
+slue_rm_order1_split: {'coverage': 0.0, 'translation_volume': 3.212717045578956e-06, 'rotation_volume': 0.0015981339453377443, 'success_rate': 1.0, 'joint_log_volume_nats': -122.32990802297914}
+slue_rm_order1_split diagnostics: {'joint_log_det': 244.65981604595828, 'joint_log_volume_nats': -122.32990802297914}
+slue_quat_order2: {'coverage': 1.0, 'translation_volume': 755.0697049056243, 'rotation_volume': 3053628.059289279, 'success_rate': 1.0, 'joint_log_volume_nats': 5.885429358989072}
+slue_quat_order2 diagnostics: {'joint_log_det': -11.770858717978143, 'joint_log_volume_nats': 5.885429358989072}
+spherical_baseline: {'coverage': 1.0, 'translation_volume': 155.46471277069693, 'rotation_volume': 3053628.059289279, 'success_rate': 1.0, 'joint_log_volume_nats': 14.455527673256944}
+spherical_baseline diagnostics: {'joint_log_det': -28.911055346513887, 'joint_log_volume_nats': 14.455527673256944}
+Wrote /home/user/scoring/scores_test.json
+slue_rm_order1: {'coverage': 0.0, 'translation_volume': 6.212838254861667e-09, 'rotation_volume': 0.008451509799236537, 'success_rate': 1.0, 'joint_log_volume_nats': -122.898878295244}
+slue_rm_order1 diagnostics: {'joint_log_det': 245.797756590488, 'joint_log_volume_nats': -122.898878295244}
+slue_rm_order1_split: {'coverage': 0.0, 'translation_volume': 3.0674883792236157e-08, 'rotation_volume': 0.004544932235895162, 'success_rate': 1.0, 'joint_log_volume_nats': -94.43601777379058}
+slue_rm_order1_split diagnostics: {'joint_log_det': 188.87203554758116, 'joint_log_volume_nats': -94.43601777379058}
+spherical_baseline: {'coverage': 1.0, 'translation_volume': 155.46550417744783, 'rotation_volume': 3053628.059289279, 'success_rate': 1.0, 'joint_log_volume_nats': 14.455514205138547}
+spherical_baseline diagnostics: {'joint_log_det': -28.911028410277094, 'joint_log_volume_nats': 14.455514205138547}
+Wrote /home/user/scoring/scores_test.json

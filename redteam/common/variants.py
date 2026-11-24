@@ -38,6 +38,9 @@ def parse() -> argparse.Namespace:
                     help="add the paper's pairwise backprojection products (Julia p=Inf path)")
     ap.add_argument("--no-keypoints", action="store_true",
                     help="drop every keypoint constraint (only SO(3) + translation bound)")
+    ap.add_argument("--normalize", action="store_true",
+                    help="scale every half-space c'x<=0 to unit ||c|| before building products "
+                         "(same constraint set, better conditioning)")
     ap.add_argument("--radii-scale", type=float, default=1.0)
     ap.add_argument("--tbound", type=float, default=4.0)
     ap.add_argument("--engine", choices=["method", "vectorized"], default="method")
@@ -52,6 +55,19 @@ def build_As(p: dict, args) -> list:
     r = np.asarray(p["r"], float) * args.radii_scale
     y, b, K = p["y_homog"], p["b"], p["K"]
     As = list(slue_6d.uncertaintyset_linf_R(y, r, b, K, include_backprojection_products=False))
+    if args.normalize:
+        # every base constraint is linear: A = [[0, c'/2], [c/2, 0]]
+        As = [A / np.linalg.norm(2.0 * A[0, 1:]) for A in As]
+        if args.products:
+            N = y.shape[1]
+            cs = [2.0 * As[k][0, 1:] for k in range(5 * N) if k % 5 != 0]  # backprojection only
+            for i in range(len(cs)):
+                for j in range(i, len(cs)):
+                    A = np.zeros((13, 13))
+                    P = -np.outer(cs[i], cs[j])
+                    A[1:, 1:] = P + P.T
+                    As.append(A)
+        return As
     if args.products:
         N = y.shape[1]
         nb, base = 4 * N, 5 * N
@@ -79,8 +95,15 @@ def solve_rm(p: dict, As: list, args, block=None):
 def solve_quat1(p: dict, args):
     r = np.asarray(p["r"], float) * args.radii_scale
     As = [] if args.no_keypoints else slue_6d.uncertaintyset_linf_q(p["y_homog"], r, p["b"], p["K"])
-    H, st = slue_6d.bounding_ellipse_q(p["center_q"], As, [slue_6d.qunit_constraint()], args.tbound, True)
-    return H, str(st), "CLARABEL"
+    if args.engine == "method":
+        H, st = slue_6d.bounding_ellipse_q(p["center_q"], As, [slue_6d.qunit_constraint()], args.tbound, True)
+        return H, str(st), "CLARABEL"
+    # Same LMI as slue_6d.bounding_ellipse_q, including its translation-bound rows
+    # (homogeneous indices 4..6, as in the packaged quaternion order-1 and order-2
+    # code), with a solver fallback.
+    solvers = [(s, SOLVER_OPTS.get(s, {})) for s in args.solvers.split(",")]
+    return slue_order1(p["center_q"], As, [slue_6d.qunit_constraint()], args.tbound,
+                       solvers=solvers, t_rows=[4, 5, 6])
 
 
 def main() -> None:

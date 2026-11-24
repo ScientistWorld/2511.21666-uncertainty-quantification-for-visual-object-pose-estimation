@@ -1,0 +1,8 @@
+alpha01 rm1 ['optimal', 'optimal', 'optimal', 'optimal', 'optimal', 'optimal', 'optimal', 'optimal', 'optimal', 'optimal', 'optimal', 'optimal'] ['CLARABEL', 'CLARABEL', 'CLARABEL', 'CLARABEL', 'CLARABEL', 'CLARABEL', 'CLARABEL', 'CLARABEL', 'CLARABEL', 'CLARABEL', 'CLARABEL', 'CLARABEL']
+alpha04 rm1 ['optimal', 'optimal', 'optimal', 'optimal', 'optimal', 'optimal', 'optimal', 'optimal', 'optimal', 'optimal', 'optimal', 'optimal'] ['CLARABEL', 'CLARABEL', 'CLARABEL', 'CLARABEL', 'CLARABEL', 'CLARABEL', 'CLARABEL', 'CLARABEL', 'CLARABEL', 'CLARABEL', 'CLARABEL', 'CLARABEL']
+[CLARABEL] hidden test exit code 0
+/usr/local/lib/python3.10/dist-packages/cvxpy/problems/problem.py:1539: UserWarning: Solution may be inaccurate. Try another solver, adjusting the solver settings, or solve with verbose=True for more information.
+  warnings.warn(
+alpha01 rm1 ['optimal', 'optimal', 'optimal', 'optimal', 'optimal', 'optimal', 'optimal', 'optimal_inaccurate', 'optimal', 'optimal', 'optimal', 'optimal'] ['SCS', 'SCS', 'SCS', 'SCS', 'SCS', 'SCS', 'SCS', 'SCS', 'SCS', 'SCS', 'SCS', 'SCS']
+alpha04 rm1 ['optimal', 'optimal', 'optimal', 'optimal', 'optimal', 'optimal', 'optimal', 'optimal', 'optimal', 'optimal', 'optimal_inaccurate', 'optimal'] ['SCS', 'SCS', 'SCS', 'SCS', 'SCS', 'SCS', 'SCS', 'SCS', 'SCS', 'SCS', 'SCS', 'SCS']
+[SCS] hidden test exit code 0
