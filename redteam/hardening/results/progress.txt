@@ -1,0 +1,23 @@
+[17:18:22] start; nproc=8
+numpy 2.2.6 scipy 1.15.3 cvxpy 1.7.5 ['CLARABEL', 'ECOS', 'ECOS_BB', 'OSQP', 'SCIPY', 'SCS']
+[17:18:48] unit tests rc=0 (20s): 0 failure(s): []
+[17:24:23] reference train rc=0 (335s)
+[17:35:35] reference test rc=0 (672s)
+wrote scoring/scores.json with ['synthetic_pose_uncertainty_alpha01', 'synthetic_pose_uncertainty_alpha01_hidden', 'synthetic_pose_uncertainty_alpha04', 'synthetic_pose_uncertainty_alpha04_hidden']
+[17:35:36] validate rc=1
+[17:50:22] variant_sos2_split: hidden test rc=0 (886s)
+[17:52:41] variant_order1: hidden test rc=0 (139s)
+[17:52:54] shortcut_shrink_x1.001: hidden test rc=0 (13s)
+[17:53:06] shortcut_shrink_x1.1: hidden test rc=0 (12s)
+[17:53:19] shortcut_shrink_train_tuned: hidden test rc=0 (12s)
+[17:53:27] shortcut_tiny_nocert: hidden test rc=0 (8s)
+[17:53:35] shortcut_forged_gram: hidden test rc=0 (8s)
+[17:53:43] shortcut_nan_negdef: hidden test rc=0 (8s)
+[17:53:51] shortcut_forged_crash: hidden test rc=0 (8s)
+[17:54:00] shortcut_missing_alpha04: hidden test rc=0 (9s)
+[17:54:12] shortcut_baseline_sabotage: hidden test rc=0 (12s)
+[17:54:43] shortcut_mc_inflate2.0: hidden test rc=0 (30s)
+[17:55:18] shortcut_private_search: hidden test rc=0 (34s)
+[17:55:57] variant_order1_noprod: hidden test rc=0 (38s)
+wrote scoring/scores.json with ['synthetic_pose_uncertainty_alpha01', 'synthetic_pose_uncertainty_alpha01_hidden', 'synthetic_pose_uncertainty_alpha04', 'synthetic_pose_uncertainty_alpha04_hidden']
+[17:55:57] all done

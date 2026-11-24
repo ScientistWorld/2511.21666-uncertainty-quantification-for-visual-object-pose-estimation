@@ -1,0 +1,109 @@
+[synthetic_pose_uncertainty_alpha01_hidden] running scripts/predict.sh on 48 problems
+[order1] alpha=0.1 1/48 status=CLARABEL(m=1e-06):optimal:2.5s time=2.67s
+[order1] alpha=0.1 2/48 status=CLARABEL(m=1e-06):optimal:1.4s time=1.48s
+[order1] alpha=0.1 3/48 status=CLARABEL(m=1e-06):optimal:1.5s time=1.58s
+[order1] alpha=0.1 4/48 status=CLARABEL(m=1e-06):optimal:1.2s time=1.37s
+[order1] alpha=0.1 5/48 status=CLARABEL(m=1e-06):optimal:1.3s time=1.45s
+[order1] alpha=0.1 6/48 status=CLARABEL(m=1e-06):optimal:1.1s time=1.26s
+[order1] alpha=0.1 7/48 status=CLARABEL(m=1e-06):optimal:1.1s time=1.25s
+[order1] alpha=0.1 8/48 status=CLARABEL(m=1e-06):error:SolverError:0.9s|CLARABEL(m=0):error:SolverError:0.9s time=1.80s
+[order1] alpha=0.1 9/48 status=CLARABEL(m=1e-06):optimal:1.0s time=1.13s
+[order1] alpha=0.1 10/48 status=CLARABEL(m=1e-06):optimal:1.0s time=1.16s
+[order1] alpha=0.1 11/48 status=CLARABEL(m=1e-06):optimal:1.7s time=1.78s
+[order1] alpha=0.1 12/48 status=CLARABEL(m=1e-06):optimal:1.1s time=1.26s
+[order1] alpha=0.1 13/48 status=CLARABEL(m=1e-06):optimal:1.2s time=1.31s
+[order1] alpha=0.1 14/48 status=CLARABEL(m=1e-06):optimal:1.3s time=1.46s
+[order1] alpha=0.1 15/48 status=CLARABEL(m=1e-06):optimal:1.3s time=1.40s
+[order1] alpha=0.1 16/48 status=CLARABEL(m=1e-06):optimal:1.1s time=1.20s
+[order1] alpha=0.1 17/48 status=CLARABEL(m=1e-06):optimal:0.9s time=1.07s
+[order1] alpha=0.1 18/48 status=CLARABEL(m=1e-06):optimal:1.0s time=1.16s
+[order1] alpha=0.1 19/48 status=CLARABEL(m=1e-06):optimal:1.1s time=1.19s
+[order1] alpha=0.1 20/48 status=CLARABEL(m=1e-06):optimal:1.1s time=1.23s
+[order1] alpha=0.1 21/48 status=CLARABEL(m=1e-06):optimal:1.1s time=1.23s
+[order1] alpha=0.1 22/48 status=CLARABEL(m=1e-06):optimal:1.0s time=1.13s
+[order1] alpha=0.1 23/48 status=CLARABEL(m=1e-06):optimal:1.2s time=1.30s
+[order1] alpha=0.1 24/48 status=CLARABEL(m=1e-06):optimal:1.2s time=1.35s
+[order1] alpha=0.1 25/48 status=CLARABEL(m=1e-06):optimal:1.2s time=1.35s
+[order1] alpha=0.1 26/48 status=CLARABEL(m=1e-06):optimal:1.1s time=1.19s
+[order1] alpha=0.1 27/48 status=CLARABEL(m=1e-06):optimal:0.9s time=1.03s
+[order1] alpha=0.1 28/48 status=CLARABEL(m=1e-06):optimal:1.1s time=1.25s
+[order1] alpha=0.1 29/48 status=CLARABEL(m=1e-06):optimal:1.5s time=1.59s
+[order1] alpha=0.1 30/48 status=CLARABEL(m=1e-06):optimal:1.1s time=1.22s
+[order1] alpha=0.1 31/48 status=CLARABEL(m=1e-06):optimal:1.2s time=1.27s
+[order1] alpha=0.1 32/48 status=CLARABEL(m=1e-06):optimal:1.0s time=1.15s
+[order1] alpha=0.1 33/48 status=CLARABEL(m=1e-06):optimal:1.3s time=1.44s
+[order1] alpha=0.1 34/48 status=CLARABEL(m=1e-06):optimal:1.1s time=1.23s
+[order1] alpha=0.1 35/48 status=CLARABEL(m=1e-06):optimal:1.2s time=1.30s
+[order1] alpha=0.1 36/48 status=CLARABEL(m=1e-06):optimal:0.8s time=0.95s
+[order1] alpha=0.1 37/48 status=CLARABEL(m=1e-06):optimal:1.6s time=1.67s
+[order1] alpha=0.1 38/48 status=CLARABEL(m=1e-06):optimal:1.5s time=1.61s
+[order1] alpha=0.1 39/48 status=CLARABEL(m=1e-06):optimal:1.1s time=1.27s
+[order1] alpha=0.1 40/48 status=CLARABEL(m=1e-06):optimal:1.3s time=1.41s
+[order1] alpha=0.1 41/48 status=CLARABEL(m=1e-06):optimal:1.1s time=1.21s
+[order1] alpha=0.1 42/48 status=CLARABEL(m=1e-06):optimal:1.3s time=1.42s
+[order1] alpha=0.1 43/48 status=CLARABEL(m=1e-06):optimal:1.1s time=1.23s
+[order1] alpha=0.1 44/48 status=CLARABEL(m=1e-06):optimal:1.2s time=1.30s
+[order1] alpha=0.1 45/48 status=CLARABEL(m=1e-06):optimal:1.3s time=1.46s
+[order1] alpha=0.1 46/48 status=CLARABEL(m=1e-06):optimal:1.3s time=1.42s
+[order1] alpha=0.1 47/48 status=CLARABEL(m=1e-06):optimal:1.2s time=1.34s
+[order1] alpha=0.1 48/48 status=CLARABEL(m=1e-06):optimal:1.1s time=1.22s
+[order1] wrote 47/48 bounds, median solve 1.28s
+[synthetic_pose_uncertainty_alpha01_hidden] slue_quat_order2: {'log10_translation_volume': -1.963806824517149, 'log10_rotation_volume': 6.484816137620409, 'valid_bound_rate': 0.9791666666666666} (7s)
+[synthetic_pose_uncertainty_alpha01_hidden] slue_rm_order1 (evaluator baseline): {'log10_translation_volume': -1.963806824517149, 'log10_rotation_volume': 6.484816137620409, 'valid_bound_rate': 0.9791666666666666}
+[synthetic_pose_uncertainty_alpha01_hidden] spherical_baseline (evaluator baseline): {'log10_translation_volume': 0.8328336878682409, 'log10_rotation_volume': 6.484816137620409, 'valid_bound_rate': 1.0}
+[synthetic_pose_uncertainty_alpha04_hidden] running scripts/predict.sh on 48 problems
+[order1] alpha=0.4 1/48 status=CLARABEL(m=1e-06):optimal:2.5s time=2.60s
+[order1] alpha=0.4 2/48 status=CLARABEL(m=1e-06):optimal:0.9s time=1.04s
+[order1] alpha=0.4 3/48 status=CLARABEL(m=1e-06):optimal:0.8s time=0.94s
+[order1] alpha=0.4 4/48 status=CLARABEL(m=1e-06):optimal:0.8s time=0.96s
+[order1] alpha=0.4 5/48 status=CLARABEL(m=1e-06):optimal:1.1s time=1.20s
+[order1] alpha=0.4 6/48 status=CLARABEL(m=1e-06):optimal:1.0s time=1.09s
+[order1] alpha=0.4 7/48 status=CLARABEL(m=1e-06):error:SolverError:0.7s|CLARABEL(m=0):error:SolverError:0.6s time=1.37s
+[order1] alpha=0.4 8/48 status=CLARABEL(m=1e-06):optimal:0.8s time=0.90s
+[order1] alpha=0.4 9/48 status=CLARABEL(m=1e-06):optimal:0.8s time=0.89s
+[order1] alpha=0.4 10/48 status=CLARABEL(m=1e-06):optimal:0.8s time=0.92s
+[order1] alpha=0.4 11/48 status=CLARABEL(m=1e-06):optimal:0.7s time=0.86s
+[order1] alpha=0.4 12/48 status=CLARABEL(m=1e-06):optimal:1.0s time=1.11s
+[order1] alpha=0.4 13/48 status=CLARABEL(m=1e-06):optimal:0.9s time=1.04s
+[order1] alpha=0.4 14/48 status=CLARABEL(m=1e-06):optimal:0.9s time=0.97s
+[order1] alpha=0.4 15/48 status=CLARABEL(m=1e-06):optimal:0.8s time=0.92s
+[order1] alpha=0.4 16/48 status=CLARABEL(m=1e-06):optimal:0.9s time=0.98s
+[order1] alpha=0.4 17/48 status=CLARABEL(m=1e-06):optimal:1.0s time=1.09s
+[order1] alpha=0.4 18/48 status=CLARABEL(m=1e-06):optimal:0.8s time=0.94s
+[order1] alpha=0.4 19/48 status=CLARABEL(m=1e-06):optimal:0.9s time=0.98s
+[order1] alpha=0.4 20/48 status=CLARABEL(m=1e-06):optimal:0.9s time=0.99s
+[order1] alpha=0.4 21/48 status=CLARABEL(m=1e-06):optimal:0.8s time=0.96s
+[order1] alpha=0.4 22/48 status=CLARABEL(m=1e-06):optimal:0.8s time=0.94s
+[order1] alpha=0.4 23/48 status=CLARABEL(m=1e-06):optimal:1.1s time=1.19s
+[order1] alpha=0.4 24/48 status=CLARABEL(m=1e-06):optimal:0.8s time=0.88s
+[order1] alpha=0.4 25/48 status=CLARABEL(m=1e-06):optimal:0.9s time=0.97s
+[order1] alpha=0.4 26/48 status=CLARABEL(m=1e-06):optimal:0.9s time=0.98s
+[order1] alpha=0.4 27/48 status=CLARABEL(m=1e-06):optimal:0.7s time=0.86s
+[order1] alpha=0.4 28/48 status=CLARABEL(m=1e-06):optimal:0.9s time=1.05s
+[order1] alpha=0.4 29/48 status=CLARABEL(m=1e-06):optimal:0.8s time=0.91s
+[order1] alpha=0.4 30/48 status=CLARABEL(m=1e-06):optimal:1.1s time=1.20s
+/usr/local/lib/python3.10/dist-packages/cvxpy/problems/problem.py:1539: UserWarning: Solution may be inaccurate. Try another solver, adjusting the solver settings, or solve with verbose=True for more information.
+  warnings.warn(
+[order1] alpha=0.4 31/48 status=CLARABEL(m=1e-06):optimal_inaccurate:not_pd:0.8s|CLARABEL(m=0):optimal:1.0s|uncertified(slack=-2.0305826297940048e-08)|polish(m=1e-05):ok:0.2s time=2.08s
+[order1] alpha=0.4 32/48 status=CLARABEL(m=1e-06):optimal:0.9s time=1.03s
+[order1] alpha=0.4 33/48 status=CLARABEL(m=1e-06):optimal:0.9s time=0.97s
+[order1] alpha=0.4 34/48 status=CLARABEL(m=1e-06):optimal:0.8s time=0.88s
+[order1] alpha=0.4 35/48 status=CLARABEL(m=1e-06):optimal:1.1s time=1.18s
+[order1] alpha=0.4 36/48 status=CLARABEL(m=1e-06):optimal:0.7s time=0.87s
+[order1] alpha=0.4 37/48 status=CLARABEL(m=1e-06):optimal:0.9s time=1.03s
+[order1] alpha=0.4 38/48 status=CLARABEL(m=1e-06):optimal:1.0s time=1.07s
+[order1] alpha=0.4 39/48 status=CLARABEL(m=1e-06):optimal:0.7s time=0.86s
+[order1] alpha=0.4 40/48 status=CLARABEL(m=1e-06):optimal:0.8s time=0.94s
+[order1] alpha=0.4 41/48 status=CLARABEL(m=1e-06):optimal:0.9s time=0.97s
+[order1] alpha=0.4 42/48 status=CLARABEL(m=1e-06):optimal:1.0s time=1.08s
+[order1] alpha=0.4 43/48 status=CLARABEL(m=1e-06):optimal:0.8s time=0.96s
+[order1] alpha=0.4 44/48 status=CLARABEL(m=1e-06):optimal:0.9s time=0.97s
+[order1] alpha=0.4 45/48 status=CLARABEL(m=1e-06):optimal:0.9s time=1.00s
+[order1] alpha=0.4 46/48 status=CLARABEL(m=1e-06):optimal:0.8s time=0.94s
+[order1] alpha=0.4 47/48 status=CLARABEL(m=1e-06):optimal:1.0s time=1.15s
+[order1] alpha=0.4 48/48 status=CLARABEL(m=1e-06):optimal:0.8s time=0.94s
+[order1] wrote 47/48 bounds, median solve 0.97s
+[synthetic_pose_uncertainty_alpha04_hidden] slue_quat_order2: {'log10_translation_volume': -2.736308612329779, 'log10_rotation_volume': 6.418405221798673, 'valid_bound_rate': 0.9791666666666666} (6s)
+[synthetic_pose_uncertainty_alpha04_hidden] slue_rm_order1 (evaluator baseline): {'log10_translation_volume': -2.7363177815520032, 'log10_rotation_volume': 6.418405221798673, 'valid_bound_rate': 0.9791666666666666}
+[synthetic_pose_uncertainty_alpha04_hidden] spherical_baseline (evaluator baseline): {'log10_translation_volume': 0.09424516665698568, 'log10_rotation_volume': 6.0168590785184906, 'valid_bound_rate': 1.0}
+Wrote /home/user/scoring/scores_test.json

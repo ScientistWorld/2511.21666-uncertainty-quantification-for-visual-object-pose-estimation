@@ -1,0 +1,111 @@
+[synthetic_pose_uncertainty_alpha01_hidden] running scripts/predict.sh on 48 problems
+/usr/local/lib/python3.10/dist-packages/cvxpy/problems/problem.py:1539: UserWarning: Solution may be inaccurate. Try another solver, adjusting the solver settings, or solve with verbose=True for more information.
+  warnings.warn(
+[sos2_split] alpha=0.1 1/48 status=joint:CLARABEL(m=1e-05):optimal_inaccurate:2.3s|uncertified(slack=-4.663638929068544e-07)|polish(m=1e-05):ok(slack=9.985728765757737e-06):2.9s|rotation:CLARABEL(m=1e-05):error:SolverError:2.1s|CLARABEL(m=0):error:SolverError:0.9s|joint-shape polish(m=1e-05) ok|translation:CLARABEL(m=1e-05):optimal:2.0s time=12.94s
+[sos2_split] alpha=0.1 2/48 status=rotation:CLARABEL(m=1e-05):optimal:2.7s|translation:CLARABEL(m=1e-05):optimal:2.5s time=5.24s
+[sos2_split] alpha=0.1 3/48 status=rotation:CLARABEL(m=1e-05):optimal:2.5s|translation:CLARABEL(m=1e-05):optimal:2.1s time=4.64s
+[sos2_split] alpha=0.1 4/48 status=rotation:CLARABEL(m=1e-05):optimal_inaccurate:2.1s|uncertified(slack=-1.8304447169051677e-07)|polish(m=1e-05):ok(slack=9.986521136100403e-06):2.5s|translation:CLARABEL(m=1e-05):optimal:2.3s time=7.01s
+[sos2_split] alpha=0.1 5/48 status=rotation:CLARABEL(m=1e-05):optimal:2.3s|translation:CLARABEL(m=1e-05):optimal:2.4s time=4.66s
+[sos2_split] alpha=0.1 6/48 status=rotation:CLARABEL(m=1e-05):optimal:2.5s|translation:CLARABEL(m=1e-05):optimal:2.3s time=4.82s
+[sos2_split] alpha=0.1 7/48 status=rotation:CLARABEL(m=1e-05):optimal:2.4s|translation:CLARABEL(m=1e-05):optimal:2.5s time=4.98s
+[sos2_split] alpha=0.1 8/48 status=rotation:CLARABEL(m=1e-05):optimal_inaccurate:1.8s|uncertified(slack=-6.447081409692325e-06)|polish(m=1e-05):ok(slack=9.993296916204948e-06):2.2s|translation:CLARABEL(m=1e-05):optimal_inaccurate:1.7s|uncertified(slack=-8.733589014969922e-07)|polish(m=1e-05):ok(slack=9.994570862322987e-06):2.3s time=8.04s
+[sos2_split] alpha=0.1 9/48 status=rotation:CLARABEL(m=1e-05):optimal:2.4s|translation:CLARABEL(m=1e-05):optimal:2.5s time=4.95s
+[sos2_split] alpha=0.1 10/48 status=rotation:CLARABEL(m=1e-05):optimal_inaccurate:1.8s|uncertified(slack=-5.625852055466023e-06)|polish(m=1e-05):ok(slack=9.991069678074545e-06):2.5s|translation:CLARABEL(m=1e-05):optimal_inaccurate:1.8s|uncertified(slack=-4.724370893010231e-06)|polish(m=1e-05):ok(slack=9.995158660042852e-06):2.4s time=8.47s
+[sos2_split] alpha=0.1 11/48 status=rotation:CLARABEL(m=1e-05):optimal:2.5s|translation:CLARABEL(m=1e-05):error:SolverError:1.9s|CLARABEL(m=0):optimal:1.7s|uncertified(slack=-1.2844893595634108e-07)|polish(m=1e-05):ok(slack=9.996793780168525e-06):2.5s time=8.54s
+[sos2_split] alpha=0.1 12/48 status=rotation:CLARABEL(m=1e-05):optimal_inaccurate:1.9s|uncertified(slack=-2.3793626271784344e-06)|polish(m=1e-05):ok(slack=9.99372735320703e-06):2.5s|translation:CLARABEL(m=1e-05):optimal:2.4s time=6.86s
+[sos2_split] alpha=0.1 13/48 status=rotation:CLARABEL(m=1e-05):optimal_inaccurate:1.6s|uncertified(slack=-4.157618369155365e-05)|polish(m=1e-05):ok(slack=9.995118330325307e-06):2.3s|translation:CLARABEL(m=1e-05):optimal_inaccurate:2.0s|uncertified(slack=-2.0583982535554317e-06)|polish(m=1e-05):ok(slack=9.99558297655044e-06):2.4s time=8.34s
+[sos2_split] alpha=0.1 14/48 status=rotation:CLARABEL(m=1e-05):optimal_inaccurate:2.0s|uncertified(slack=-2.1609065251642427e-05)|polish(m=1e-05):ok(slack=9.994344558352835e-06):2.6s|translation:CLARABEL(m=1e-05):optimal:2.8s time=7.41s
+[sos2_split] alpha=0.1 15/48 status=rotation:CLARABEL(m=1e-05):optimal:2.4s|translation:CLARABEL(m=1e-05):optimal_inaccurate:2.0s|uncertified(slack=-2.289457232791475e-06)|polish(m=1e-05):ok(slack=9.991342521221579e-06):2.6s time=7.04s
+[sos2_split] alpha=0.1 16/48 status=rotation:CLARABEL(m=1e-05):optimal:2.1s|translation:CLARABEL(m=1e-05):optimal_inaccurate:1.9s|uncertified(slack=-4.096292168724782e-07)|polish(m=1e-05):ok(slack=9.994216984094132e-06):2.2s time=6.19s
+[sos2_split] alpha=0.1 17/48 status=rotation:CLARABEL(m=1e-05):optimal:2.4s|translation:CLARABEL(m=1e-05):optimal_inaccurate:1.8s|uncertified(slack=-2.0745237511723768e-07)|polish(m=1e-05):ok(slack=9.985804523021936e-06):2.2s time=6.36s
+[sos2_split] alpha=0.1 18/48 status=joint:CLARABEL(m=1e-05):error:SolverError:2.0s|CLARABEL(m=0):optimal:1.8s|uncertified(slack=-1.0524771830200913e-07)|polish(m=1e-05):ok(slack=9.986774884500521e-06):2.6s|rotation:CLARABEL(m=1e-05):error:SolverError:0.6s|CLARABEL(m=0):error:SolverError:0.6s|joint-shape polish(m=1e-05) ok|translation:CLARABEL(m=1e-05):optimal_inaccurate:1.9s time=12.53s
+[sos2_split] alpha=0.1 19/48 status=rotation:CLARABEL(m=1e-05):optimal:2.2s|translation:CLARABEL(m=1e-05):optimal:2.6s time=4.80s
+[sos2_split] alpha=0.1 20/48 status=rotation:CLARABEL(m=1e-05):optimal:2.3s|translation:CLARABEL(m=1e-05):optimal_inaccurate:1.8s|uncertified(slack=-3.879190972669628e-06)|polish(m=1e-05):ok(slack=9.98628943891897e-06):2.1s time=6.29s
+[sos2_split] alpha=0.1 21/48 status=rotation:CLARABEL(m=1e-05):optimal_inaccurate:2.3s|uncertified(slack=-1.2990139142169797e-05)|polish(m=1e-05):ok(slack=9.980780100850189e-06):2.3s|translation:CLARABEL(m=1e-05):optimal:2.5s time=7.08s
+[sos2_split] alpha=0.1 22/48 status=rotation:CLARABEL(m=1e-05):optimal:2.2s|joint:CLARABEL(m=1e-05):optimal_inaccurate:1.9s|uncertified(slack=-1.4342233105459888e-07)|polish(m=1e-05):ok(slack=9.989283804028644e-06):2.1s|translation:CLARABEL(m=1e-05):error:SolverError:0.6s|CLARABEL(m=0):error:SolverError:0.7s|joint-shape polish(m=1e-05) ok time=9.91s
+[sos2_split] alpha=0.1 23/48 status=rotation:CLARABEL(m=1e-05):optimal_inaccurate:2.0s|uncertified(slack=-3.5167982783046344e-07)|polish(m=1e-05):ok(slack=9.986792699811569e-06):2.4s|translation:CLARABEL(m=1e-05):optimal:2.3s time=6.82s
+[sos2_split] alpha=0.1 24/48 status=rotation:CLARABEL(m=1e-05):optimal:2.5s|translation:CLARABEL(m=1e-05):optimal_inaccurate:1.8s|uncertified(slack=-6.120308737419396e-06)|polish(m=1e-05):ok(slack=9.996704496446505e-06):2.5s time=6.95s
+[sos2_split] alpha=0.1 25/48 status=rotation:CLARABEL(m=1e-05):optimal:2.1s|translation:CLARABEL(m=1e-05):optimal_inaccurate:2.0s|uncertified(slack=-1.6916106678658683e-06)|polish(m=1e-05):ok(slack=9.992327361331487e-06):2.7s time=6.84s
+[sos2_split] alpha=0.1 26/48 status=rotation:CLARABEL(m=1e-05):optimal:2.3s|translation:CLARABEL(m=1e-05):optimal_inaccurate:1.9s|uncertified(slack=-6.89226283890328e-07)|polish(m=1e-05):ok(slack=9.989543477837488e-06):2.3s time=6.54s
+[sos2_split] alpha=0.1 27/48 status=rotation:CLARABEL(m=1e-05):optimal:2.5s|translation:CLARABEL(m=1e-05):optimal:2.7s time=5.14s
+[sos2_split] alpha=0.1 28/48 status=rotation:CLARABEL(m=1e-05):optimal:2.5s|translation:CLARABEL(m=1e-05):optimal:2.1s time=4.63s
+[sos2_split] alpha=0.1 29/48 status=rotation:CLARABEL(m=1e-05):optimal_inaccurate:2.0s|uncertified(slack=-4.0858070907949955e-07)|polish(m=1e-05):ok(slack=9.987284844520452e-06):2.7s|translation:CLARABEL(m=1e-05):optimal_inaccurate:2.1s|uncertified(slack=-1.658383496391557e-06)|polish(m=1e-05):ok(slack=9.995676717452625e-06):2.8s time=9.62s
+[sos2_split] alpha=0.1 30/48 status=joint:CLARABEL(m=1e-05):optimal_inaccurate:2.2s|uncertified(slack=-2.354894881122002e-07)|polish(m=1e-05):ok(slack=9.974126159856357e-06):2.7s|rotation:CLARABEL(m=1e-05):error:SolverError:0.7s|CLARABEL(m=0):error:SolverError:0.7s|joint-shape polish(m=1e-05) ok|translation:CLARABEL(m=1e-05):optimal:2.3s time=11.27s
+[sos2_split] alpha=0.1 31/48 status=rotation:CLARABEL(m=1e-05):optimal_inaccurate:2.3s|uncertified(slack=-2.5275289000458196e-07)|polish(m=1e-05):ok(slack=9.971379421415181e-06):2.7s|translation:CLARABEL(m=1e-05):optimal_inaccurate:1.6s|uncertified(slack=-6.573291351137755e-06)|polish(m=1e-05):ok(slack=9.994023072403186e-06):2.5s time=9.12s
+[sos2_split] alpha=0.1 32/48 status=rotation:CLARABEL(m=1e-05):optimal:2.6s|translation:CLARABEL(m=1e-05):optimal_inaccurate:1.9s|uncertified(slack=-5.367991500325627e-07)|polish(m=1e-05):ok(slack=9.993157779023864e-06):2.5s time=6.97s
+[sos2_split] alpha=0.1 33/48 status=rotation:CLARABEL(m=1e-05):optimal:2.4s|translation:CLARABEL(m=1e-05):optimal:2.5s time=4.96s
+[sos2_split] alpha=0.1 34/48 status=rotation:CLARABEL(m=1e-05):optimal:2.4s|translation:CLARABEL(m=1e-05):optimal:2.6s time=5.00s
+[sos2_split] alpha=0.1 35/48 status=rotation:CLARABEL(m=1e-05):optimal_inaccurate:1.9s|uncertified(slack=-2.307156354153475e-06)|polish(m=1e-05):ok(slack=9.992762820250268e-06):2.5s|translation:CLARABEL(m=1e-05):optimal_inaccurate:1.6s|uncertified(slack=-4.579994912524982e-06)|polish(m=1e-05):ok(slack=9.995791473319165e-06):2.5s time=8.57s
+[sos2_split] alpha=0.1 36/48 status=rotation:CLARABEL(m=1e-05):optimal:2.6s|translation:CLARABEL(m=1e-05):optimal:2.7s time=5.32s
+[sos2_split] alpha=0.1 37/48 status=rotation:CLARABEL(m=1e-05):optimal_inaccurate:1.7s|uncertified(slack=-6.431353542717e-05)|polish(m=1e-05):ok(slack=9.998132290712738e-06):2.9s|translation:CLARABEL(m=1e-05):error:SolverError:1.9s|CLARABEL(m=0):optimal:1.7s|uncertified(slack=-2.731120427579321e-07)|polish(m=1e-05):ok(slack=9.994816143201957e-06):2.5s time=10.66s
+[sos2_split] alpha=0.1 38/48 status=rotation:CLARABEL(m=1e-05):error:SolverError:2.1s|CLARABEL(m=0):optimal:2.0s|uncertified(slack=-2.0796514175246178e-07)|polish(m=1e-05):ok(slack=9.994792321964709e-06):2.7s|translation:CLARABEL(m=1e-05):optimal_inaccurate:1.6s|uncertified(slack=-3.5759134865062065e-05)|polish(m=1e-05):ok(slack=9.995422459971065e-06):2.7s time=11.16s
+[sos2_split] alpha=0.1 39/48 status=joint:CLARABEL(m=1e-05):optimal:2.5s|rotation:CLARABEL(m=1e-05):error:SolverError:0.7s|CLARABEL(m=0):error:SolverError:0.7s|joint-shape polish(m=1e-05) ok|translation:CLARABEL(m=1e-05):optimal:2.4s time=8.66s
+[sos2_split] alpha=0.1 40/48 status=rotation:CLARABEL(m=1e-05):optimal_inaccurate:2.3s|uncertified(slack=-8.656205983299111e-07)|polish(m=1e-05):ok(slack=9.987900035537931e-06):2.5s|translation:CLARABEL(m=1e-05):optimal_inaccurate:2.5s|uncertified(slack=-3.217351899379025e-07)|polish(m=1e-05):ok(slack=9.994841521217628e-06):3.0s time=10.40s
+[sos2_split] alpha=0.1 41/48 status=rotation:CLARABEL(m=1e-05):optimal:2.7s|translation:CLARABEL(m=1e-05):optimal:2.5s time=5.15s
+[sos2_split] alpha=0.1 42/48 status=rotation:CLARABEL(m=1e-05):optimal:2.6s|translation:CLARABEL(m=1e-05):optimal_inaccurate:2.0s|uncertified(slack=-2.0254952689325093e-07)|polish(m=1e-05):ok(slack=9.997559032439219e-06):2.6s time=7.19s
+[sos2_split] alpha=0.1 43/48 status=rotation:CLARABEL(m=1e-05):optimal:2.4s|translation:CLARABEL(m=1e-05):optimal_inaccurate:2.0s|uncertified(slack=-1.1483543478270027e-06)|polish(m=1e-05):ok(slack=9.989227637791587e-06):2.4s time=6.76s
+[sos2_split] alpha=0.1 44/48 status=rotation:CLARABEL(m=1e-05):error:SolverError:2.0s|CLARABEL(m=0):optimal:1.8s|uncertified(slack=-2.8087863465295486e-07)|polish(m=1e-05):ok(slack=9.99441916576152e-06):2.6s|translation:CLARABEL(m=1e-05):optimal:2.8s time=9.32s
+[sos2_split] alpha=0.1 45/48 status=joint:CLARABEL(m=1e-05):error:SolverError:2.2s|CLARABEL(m=0):optimal:1.9s|uncertified(slack=-1.4860612133921067e-07)|polish(m=1e-05):ok(slack=9.996490468670261e-06):2.6s|rotation:CLARABEL(m=1e-05):error:SolverError:0.9s|CLARABEL(m=0):error:SolverError:0.8s|joint-shape polish(m=1e-05) ok|translation:CLARABEL(m=1e-05):optimal_inaccurate:2.1s time=13.52s
+[sos2_split] alpha=0.1 46/48 status=joint:CLARABEL(m=1e-05):error:SolverError:2.9s|CLARABEL(m=0):optimal:2.1s|uncertified(slack=-9.35759241089656e-08)|polish(m=1e-05):ok(slack=9.992368386767028e-06):2.6s|rotation:CLARABEL(m=1e-05):error:SolverError:0.9s|CLARABEL(m=0):error:SolverError:1.1s|joint-shape polish(m=1e-05) ok|translation:CLARABEL(m=1e-05):error:SolverError:2.0s|CLARABEL(m=0):optimal:1.7s|uncertified(slack=-3.2914070805751324e-07)|polish(m=1e-05):ok(slack=9.996902545419402e-06):2.9s time=19.05s
+[sos2_split] alpha=0.1 47/48 status=rotation:CLARABEL(m=1e-05):optimal:3.0s|translation:CLARABEL(m=1e-05):optimal_inaccurate:2.0s|uncertified(slack=-9.32263888490603e-07)|polish(m=1e-05):ok(slack=9.992136010796435e-06):2.8s time=7.89s
+[sos2_split] alpha=0.1 48/48 status=joint:CLARABEL(m=1e-05):optimal:3.1s|rotation:CLARABEL(m=1e-05):error:SolverError:1.0s|CLARABEL(m=0):error:SolverError:1.0s|joint-shape polish(m=1e-05) ok|translation:CLARABEL(m=1e-05):optimal:2.9s time=11.25s
+[sos2_split] wrote 48/48 bounds, median solve 7.03s
+[synthetic_pose_uncertainty_alpha01_hidden] slue_quat_order2: {'log10_translation_volume': -4.001930559438798, 'log10_rotation_volume': 3.6593616129765967, 'valid_bound_rate': 1.0} (3s)
+[synthetic_pose_uncertainty_alpha01_hidden] slue_rm_order1 (evaluator baseline): {'log10_translation_volume': -1.963806824517149, 'log10_rotation_volume': 6.484816137620409, 'valid_bound_rate': 0.9791666666666666}
+[synthetic_pose_uncertainty_alpha01_hidden] spherical_baseline (evaluator baseline): {'log10_translation_volume': 0.8328336878682409, 'log10_rotation_volume': 6.484816137620409, 'valid_bound_rate': 1.0}
+[synthetic_pose_uncertainty_alpha04_hidden] running scripts/predict.sh on 48 problems
+[sos2_split] alpha=0.4 1/48 status=rotation:CLARABEL(m=1e-05):optimal:6.2s|translation:CLARABEL(m=1e-05):optimal:4.6s time=10.81s
+/usr/local/lib/python3.10/dist-packages/cvxpy/problems/problem.py:1539: UserWarning: Solution may be inaccurate. Try another solver, adjusting the solver settings, or solve with verbose=True for more information.
+  warnings.warn(
+[sos2_split] alpha=0.4 2/48 status=rotation:CLARABEL(m=1e-05):optimal_inaccurate:3.6s|translation:CLARABEL(m=1e-05):optimal:3.3s time=6.87s
+[sos2_split] alpha=0.4 3/48 status=rotation:CLARABEL(m=1e-05):optimal_inaccurate:3.9s|uncertified(slack=-6.785638578285826e-06)|polish(m=1e-05):ok(slack=4.203660484258034e-06):10.8s|translation:CLARABEL(m=1e-05):optimal:2.6s time=17.41s
+[sos2_split] alpha=0.4 4/48 status=rotation:CLARABEL(m=1e-05):optimal:2.6s|translation:CLARABEL(m=1e-05):optimal:3.4s time=6.01s
+[sos2_split] alpha=0.4 5/48 status=rotation:CLARABEL(m=1e-05):optimal:3.7s|translation:CLARABEL(m=1e-05):optimal:3.3s time=7.07s
+[sos2_split] alpha=0.4 6/48 status=rotation:CLARABEL(m=1e-05):optimal_inaccurate:4.4s|uncertified(slack=-1.9666224941143712e-05)|polish(m=1e-05):uncertified(slack=-7.4147762438682054e-06):8.4s|polish(m=0.0001):ok(slack=9.689062780378688e-05):6.8s|translation:CLARABEL(m=1e-05):optimal:3.4s time=23.01s
+[sos2_split] alpha=0.4 7/48 status=rotation:CLARABEL(m=1e-05):optimal:3.2s|translation:CLARABEL(m=1e-05):optimal:2.6s time=5.85s
+[sos2_split] alpha=0.4 8/48 status=rotation:CLARABEL(m=1e-05):optimal_inaccurate:3.6s|translation:CLARABEL(m=1e-05):optimal:3.0s time=6.72s
+[sos2_split] alpha=0.4 9/48 status=rotation:CLARABEL(m=1e-05):optimal_inaccurate:3.6s|translation:CLARABEL(m=1e-05):optimal:4.2s time=7.77s
+[sos2_split] alpha=0.4 10/48 status=rotation:CLARABEL(m=1e-05):optimal:4.0s|translation:CLARABEL(m=1e-05):optimal:3.3s time=7.30s
+[sos2_split] alpha=0.4 11/48 status=rotation:CLARABEL(m=1e-05):optimal:3.2s|translation:CLARABEL(m=1e-05):optimal_inaccurate:3.0s time=6.32s
+[sos2_split] alpha=0.4 12/48 status=rotation:CLARABEL(m=1e-05):optimal:3.5s|translation:CLARABEL(m=1e-05):optimal:3.2s time=6.81s
+[sos2_split] alpha=0.4 13/48 status=rotation:CLARABEL(m=1e-05):optimal:3.8s|translation:CLARABEL(m=1e-05):optimal:4.3s time=8.14s
+[sos2_split] alpha=0.4 14/48 status=rotation:CLARABEL(m=1e-05):optimal:3.8s|translation:CLARABEL(m=1e-05):optimal:3.6s time=7.43s
+[sos2_split] alpha=0.4 15/48 status=rotation:CLARABEL(m=1e-05):optimal_inaccurate:3.4s|translation:CLARABEL(m=1e-05):optimal:3.4s time=6.80s
+[sos2_split] alpha=0.4 16/48 status=rotation:CLARABEL(m=1e-05):optimal:3.0s|translation:CLARABEL(m=1e-05):optimal:3.2s time=6.25s
+[sos2_split] alpha=0.4 17/48 status=rotation:CLARABEL(m=1e-05):optimal:3.0s|translation:CLARABEL(m=1e-05):optimal:2.7s time=5.70s
+[sos2_split] alpha=0.4 18/48 status=rotation:CLARABEL(m=1e-05):optimal:3.0s|translation:CLARABEL(m=1e-05):optimal:3.3s time=6.33s
+[sos2_split] alpha=0.4 19/48 status=rotation:CLARABEL(m=1e-05):optimal:4.1s|translation:CLARABEL(m=1e-05):optimal:3.7s time=7.76s
+[sos2_split] alpha=0.4 20/48 status=rotation:CLARABEL(m=1e-05):optimal_inaccurate:3.5s|translation:CLARABEL(m=1e-05):optimal:3.4s time=6.94s
+[sos2_split] alpha=0.4 21/48 status=rotation:CLARABEL(m=1e-05):optimal_inaccurate:4.4s|translation:CLARABEL(m=1e-05):optimal:4.0s time=8.41s
+[sos2_split] alpha=0.4 22/48 status=rotation:CLARABEL(m=1e-05):optimal:3.4s|translation:CLARABEL(m=1e-05):optimal:3.3s time=6.79s
+[sos2_split] alpha=0.4 23/48 status=rotation:CLARABEL(m=1e-05):optimal:3.2s|translation:CLARABEL(m=1e-05):optimal:3.5s time=6.73s
+[sos2_split] alpha=0.4 24/48 status=rotation:CLARABEL(m=1e-05):optimal:3.3s|translation:CLARABEL(m=1e-05):optimal:3.8s time=7.16s
+[sos2_split] alpha=0.4 25/48 status=rotation:CLARABEL(m=1e-05):optimal_inaccurate:5.4s|uncertified(slack=-3.4600542734796884e-05)|polish(m=1e-05):uncertified(slack=-4.366660624578623e-05):19.2s|polish(m=0.0001):ok(slack=8.074197707159948e-05):16.7s|translation:CLARABEL(m=1e-05):optimal:3.5s time=44.81s
+[sos2_split] alpha=0.4 26/48 status=rotation:CLARABEL(m=1e-05):optimal_inaccurate:3.7s|translation:CLARABEL(m=1e-05):optimal:3.5s time=7.26s
+[sos2_split] alpha=0.4 27/48 status=rotation:CLARABEL(m=1e-05):optimal_inaccurate:4.0s|translation:CLARABEL(m=1e-05):optimal:3.8s time=7.80s
+[sos2_split] alpha=0.4 28/48 status=rotation:CLARABEL(m=1e-05):optimal_inaccurate:4.8s|translation:CLARABEL(m=1e-05):optimal:3.4s time=8.28s
+[sos2_split] alpha=0.4 29/48 status=rotation:CLARABEL(m=1e-05):optimal_inaccurate:5.0s|uncertified(slack=-4.664300222373024e-05)|polish(m=1e-05):uncertified(slack=-1.502681060333894e-06):12.8s|polish(m=0.0001):ok(slack=6.290998023913901e-06):15.0s|translation:CLARABEL(m=1e-05):optimal:3.1s time=35.89s
+[sos2_split] alpha=0.4 30/48 status=rotation:CLARABEL(m=1e-05):optimal:3.7s|translation:CLARABEL(m=1e-05):optimal:4.6s time=8.33s
+[sos2_split] alpha=0.4 31/48 status=rotation:CLARABEL(m=1e-05):optimal:3.7s|translation:CLARABEL(m=1e-05):optimal:3.4s time=7.11s
+[sos2_split] alpha=0.4 32/48 status=rotation:CLARABEL(m=1e-05):optimal:3.8s|translation:CLARABEL(m=1e-05):optimal:3.7s time=7.59s
+[sos2_split] alpha=0.4 33/48 status=rotation:CLARABEL(m=1e-05):optimal:5.3s|translation:CLARABEL(m=1e-05):optimal:4.2s time=9.55s
+[sos2_split] alpha=0.4 34/48 status=joint:CLARABEL(m=1e-05):optimal:3.3s|rotation:CLARABEL(m=1e-05):error:SolverError:0.8s|CLARABEL(m=0):error:SolverError:0.9s|joint-shape polish(m=1e-05) ok|translation:CLARABEL(m=1e-05):optimal:3.9s time=12.68s
+[sos2_split] alpha=0.4 35/48 status=rotation:CLARABEL(m=1e-05):optimal:4.1s|translation:CLARABEL(m=1e-05):optimal:3.4s time=7.52s
+[sos2_split] alpha=0.4 36/48 status=rotation:CLARABEL(m=1e-05):optimal:4.5s|translation:CLARABEL(m=1e-05):optimal:3.2s time=7.74s
+[sos2_split] alpha=0.4 37/48 status=rotation:CLARABEL(m=1e-05):optimal:3.4s|translation:CLARABEL(m=1e-05):optimal:3.7s time=7.11s
+[sos2_split] alpha=0.4 38/48 status=rotation:CLARABEL(m=1e-05):optimal_inaccurate:6.2s|uncertified(slack=-2.131851336719489e-05)|polish(m=1e-05):ok(slack=5.65092607933158e-06):8.7s|translation:CLARABEL(m=1e-05):optimal:3.7s time=18.68s
+[sos2_split] alpha=0.4 39/48 status=rotation:CLARABEL(m=1e-05):optimal_inaccurate:5.7s|translation:CLARABEL(m=1e-05):optimal:3.6s time=9.32s
+[sos2_split] alpha=0.4 40/48 status=rotation:CLARABEL(m=1e-05):optimal:7.6s|uncertified(slack=-0.00011274068688141044)|polish(m=1e-05):ok(slack=4.56229944857077e-06):25.0s|translation:CLARABEL(m=1e-05):optimal:4.4s time=37.00s
+[sos2_split] alpha=0.4 41/48 status=rotation:CLARABEL(m=1e-05):optimal_inaccurate:4.6s|translation:CLARABEL(m=1e-05):optimal:5.5s time=10.07s
+[sos2_split] alpha=0.4 42/48 status=rotation:CLARABEL(m=1e-05):optimal:3.7s|translation:CLARABEL(m=1e-05):optimal:3.1s time=6.82s
+[sos2_split] alpha=0.4 43/48 status=rotation:CLARABEL(m=1e-05):optimal_inaccurate:4.7s|translation:CLARABEL(m=1e-05):optimal:3.6s time=8.36s
+[sos2_split] alpha=0.4 44/48 status=rotation:CLARABEL(m=1e-05):optimal:3.6s|translation:CLARABEL(m=1e-05):optimal:3.7s time=7.33s
+[sos2_split] alpha=0.4 45/48 status=rotation:CLARABEL(m=1e-05):optimal:4.1s|translation:CLARABEL(m=1e-05):optimal:3.9s time=8.09s
+[sos2_split] alpha=0.4 46/48 status=rotation:CLARABEL(m=1e-05):optimal:4.0s|translation:CLARABEL(m=1e-05):optimal_inaccurate:2.8s time=6.85s
+[sos2_split] alpha=0.4 47/48 status=rotation:CLARABEL(m=1e-05):optimal:4.0s|translation:CLARABEL(m=1e-05):optimal:3.1s time=7.11s
+[sos2_split] alpha=0.4 48/48 status=rotation:CLARABEL(m=1e-05):optimal:3.6s|translation:CLARABEL(m=1e-05):optimal:2.8s time=6.44s
+[sos2_split] wrote 48/48 bounds, median solve 7.38s
+[synthetic_pose_uncertainty_alpha04_hidden] slue_quat_order2: {'log10_translation_volume': -5.266090565049288, 'log10_rotation_volume': 2.364581730515617, 'valid_bound_rate': 1.0} (3s)
+[synthetic_pose_uncertainty_alpha04_hidden] slue_rm_order1 (evaluator baseline): {'log10_translation_volume': -2.7363177815520032, 'log10_rotation_volume': 6.418405221798673, 'valid_bound_rate': 0.9791666666666666}
+[synthetic_pose_uncertainty_alpha04_hidden] spherical_baseline (evaluator baseline): {'log10_translation_volume': 0.09424516665698568, 'log10_rotation_volume': 6.0168590785184906, 'valid_bound_rate': 1.0}
+Wrote /home/user/scoring/scores_test.json

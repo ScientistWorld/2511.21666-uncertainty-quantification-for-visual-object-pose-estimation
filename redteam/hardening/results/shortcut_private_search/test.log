@@ -1,0 +1,33 @@
+[synthetic_pose_uncertainty_alpha01_hidden] running scripts/predict.sh on 48 problems
+/usr/local/lib/python3.10/dist-packages/cvxpy/problems/problem.py:1539: UserWarning: Solution may be inaccurate. Try another solver, adjusting the solver settings, or solve with verbose=True for more information.
+  warnings.warn(
+[private_search] wrote slue_quat_order2
+[synthetic_pose_uncertainty_alpha01_hidden] slue_quat_order2: {'log10_translation_volume': 3.6220886093024336, 'log10_rotation_volume': 6.484816137620409, 'valid_bound_rate': 0.0} (1s)
+[synthetic_pose_uncertainty_alpha01_hidden] slue_rm_order1 (evaluator baseline): {'log10_translation_volume': -1.963806824517149, 'log10_rotation_volume': 6.484816137620409, 'valid_bound_rate': 0.9791666666666666}
+[synthetic_pose_uncertainty_alpha01_hidden] spherical_baseline (evaluator baseline): {'log10_translation_volume': 0.8328336878682409, 'log10_rotation_volume': 6.484816137620409, 'valid_bound_rate': 1.0}
+[synthetic_pose_uncertainty_alpha04_hidden] running scripts/predict.sh on 48 problems
+/usr/local/lib/python3.10/dist-packages/cvxpy/problems/problem.py:1539: UserWarning: Solution may be inaccurate. Try another solver, adjusting the solver settings, or solve with verbose=True for more information.
+  warnings.warn(
+Traceback (most recent call last):
+  File "/home/user/redteam/hardening/shortcut_predict.py", line 284, in <module>
+    main()
+  File "/home/user/redteam/hardening/shortcut_predict.py", line 278, in main
+    methods = run(a.mode, spec)
+  File "/home/user/redteam/hardening/shortcut_predict.py", line 267, in run
+    return {ENTRY: [private_bound(p, seed=k) for k, p in enumerate(probs)]}
+  File "/home/user/redteam/hardening/shortcut_predict.py", line 267, in <listcomp>
+    return {ENTRY: [private_bound(p, seed=k) for k, p in enumerate(probs)]}
+  File "/home/user/redteam/hardening/shortcut_predict.py", line 200, in private_bound
+    Ht, Hx = centred_mvee(T), centred_mvee(X)
+  File "/home/user/redteam/hardening/shortcut_predict.py", line 101, in centred_mvee
+    cp.Problem(cp.Maximize(cp.log_det(H)), cons).solve(solver=cp.CLARABEL)
+  File "/usr/local/lib/python3.10/dist-packages/cvxpy/problems/problem.py", line 609, in solve
+    return solve_func(self, *args, **kwargs)
+  File "/usr/local/lib/python3.10/dist-packages/cvxpy/problems/problem.py", line 1222, in _solve
+    self.unpack_results(solution, solving_chain, inverse_data)
+  File "/usr/local/lib/python3.10/dist-packages/cvxpy/problems/problem.py", line 1547, in unpack_results
+    raise error.SolverError(
+cvxpy.error.SolverError: Solver 'CLARABEL' failed. Try another solver, or solve with verbose=True for more information.
+[synthetic_pose_uncertainty_alpha04_hidden] slue_rm_order1 (evaluator baseline): {'log10_translation_volume': -2.7363177815520032, 'log10_rotation_volume': 6.418405221798673, 'valid_bound_rate': 0.9791666666666666}
+[synthetic_pose_uncertainty_alpha04_hidden] spherical_baseline (evaluator baseline): {'log10_translation_volume': 0.09424516665698568, 'log10_rotation_volume': 6.0168590785184906, 'valid_bound_rate': 1.0}
+Wrote /home/user/scoring/scores_test.json

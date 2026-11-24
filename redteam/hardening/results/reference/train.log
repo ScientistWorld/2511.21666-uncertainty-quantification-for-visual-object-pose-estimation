@@ -1,0 +1,65 @@
+[synthetic_pose_uncertainty_alpha01] running scripts/predict.sh on 24 problems
+/usr/local/lib/python3.10/dist-packages/cvxpy/problems/problem.py:1539: UserWarning: Solution may be inaccurate. Try another solver, adjusting the solver settings, or solve with verbose=True for more information.
+  warnings.warn(
+[sos2] alpha=0.1 1/24 status=CLARABEL(m=1e-05):optimal_inaccurate:4.3s|uncertified(slack=-3.433335999824606e-06)|polish(m=1e-05):ok(slack=9.995223618264735e-06):3.0s time=7.40s
+[sos2] alpha=0.1 2/24 status=CLARABEL(m=1e-05):optimal_inaccurate:2.3s|uncertified(slack=-1.0868494149860508e-06)|polish(m=1e-05):ok(slack=9.992135854027125e-06):3.0s time=5.28s
+[sos2] alpha=0.1 3/24 status=CLARABEL(m=1e-05):optimal:3.4s time=3.45s
+[sos2] alpha=0.1 4/24 status=CLARABEL(m=1e-05):optimal:3.5s time=3.52s
+[sos2] alpha=0.1 5/24 status=CLARABEL(m=1e-05):optimal:3.8s time=3.80s
+[sos2] alpha=0.1 6/24 status=CLARABEL(m=1e-05):optimal_inaccurate:2.5s|uncertified(slack=-2.644020722691628e-07)|polish(m=1e-05):ok(slack=9.992533846122648e-06):3.7s time=6.29s
+[sos2] alpha=0.1 7/24 status=CLARABEL(m=1e-05):optimal:3.8s time=3.81s
+[sos2] alpha=0.1 8/24 status=CLARABEL(m=1e-05):optimal:4.1s time=4.15s
+[sos2] alpha=0.1 9/24 status=CLARABEL(m=1e-05):optimal:4.0s time=4.01s
+[sos2] alpha=0.1 10/24 status=CLARABEL(m=1e-05):optimal_inaccurate:3.3s|uncertified(slack=-1.7985515838040327e-07)|polish(m=1e-05):ok(slack=9.96871860773581e-06):3.7s time=7.03s
+[sos2] alpha=0.1 11/24 status=CLARABEL(m=1e-05):optimal:4.3s time=4.30s
+[sos2] alpha=0.1 12/24 status=CLARABEL(m=1e-05):optimal:4.2s time=4.18s
+[sos2] alpha=0.1 13/24 status=CLARABEL(m=1e-05):optimal_inaccurate:3.2s time=3.20s
+[sos2] alpha=0.1 14/24 status=CLARABEL(m=1e-05):optimal:4.1s time=4.10s
+[sos2] alpha=0.1 15/24 status=CLARABEL(m=1e-05):error:SolverError:3.6s|CLARABEL(m=0):optimal:3.0s|uncertified(slack=-2.2990872168031578e-07)|polish(m=1e-05):ok(slack=9.995327954118557e-06):4.1s time=10.74s
+[sos2] alpha=0.1 16/24 status=CLARABEL(m=1e-05):optimal:4.3s time=4.28s
+[sos2] alpha=0.1 17/24 status=CLARABEL(m=1e-05):optimal_inaccurate:3.4s|uncertified(slack=-2.653789150311482e-06)|polish(m=1e-05):ok(slack=9.993091673735449e-06):4.4s time=7.82s
+[sos2] alpha=0.1 18/24 status=CLARABEL(m=1e-05):optimal:4.7s time=4.70s
+[sos2] alpha=0.1 19/24 status=CLARABEL(m=1e-05):optimal_inaccurate:3.0s|uncertified(slack=-1.730537523350363e-08)|polish(m=1e-05):ok(slack=9.98912137447602e-06):3.2s time=6.28s
+[sos2] alpha=0.1 20/24 status=CLARABEL(m=1e-05):optimal_inaccurate:2.3s|uncertified(slack=-2.603399222639571e-07)|polish(m=1e-05):ok(slack=9.98203813344611e-06):2.8s time=5.12s
+[sos2] alpha=0.1 21/24 status=CLARABEL(m=1e-05):optimal_inaccurate:2.4s|uncertified(slack=-3.570699087968395e-07)|polish(m=1e-05):ok(slack=9.96221267740499e-06):2.8s time=5.21s
+[sos2] alpha=0.1 22/24 status=CLARABEL(m=1e-05):optimal:2.6s time=2.66s
+[sos2] alpha=0.1 23/24 status=CLARABEL(m=1e-05):optimal_inaccurate:2.3s|uncertified(slack=-1.160544116744268e-06)|polish(m=1e-05):ok(slack=9.98905552448399e-06):2.6s time=4.94s
+[sos2] alpha=0.1 24/24 status=CLARABEL(m=1e-05):optimal:2.6s time=2.65s
+[sos2] wrote 24/24 bounds, median solve 4.29s
+[synthetic_pose_uncertainty_alpha01] evaluator baselines solved in 39s
+[synthetic_pose_uncertainty_alpha01] slue_quat_order2: {'log10_translation_volume': -3.833423717505665, 'log10_rotation_volume': 3.7424163234387304, 'valid_bound_rate': 1.0} (1s)
+[synthetic_pose_uncertainty_alpha01] slue_rm_order1 (evaluator baseline): {'log10_translation_volume': -2.15490128716072, 'log10_rotation_volume': 6.484816137620409, 'valid_bound_rate': 1.0}
+[synthetic_pose_uncertainty_alpha01] spherical_baseline (evaluator baseline): {'log10_translation_volume': 0.741369991700818, 'log10_rotation_volume': 6.484816137620409, 'valid_bound_rate': 1.0}
+[synthetic_pose_uncertainty_alpha04] running scripts/predict.sh on 24 problems
+[sos2] alpha=0.4 1/24 status=CLARABEL(m=1e-05):optimal:4.1s time=4.16s
+/usr/local/lib/python3.10/dist-packages/cvxpy/problems/problem.py:1539: UserWarning: Solution may be inaccurate. Try another solver, adjusting the solver settings, or solve with verbose=True for more information.
+  warnings.warn(
+[sos2] alpha=0.4 2/24 status=CLARABEL(m=1e-05):optimal_inaccurate:4.1s time=4.16s
+[sos2] alpha=0.4 3/24 status=CLARABEL(m=1e-05):optimal:3.4s time=3.46s
+[sos2] alpha=0.4 4/24 status=CLARABEL(m=1e-05):optimal:3.3s time=3.29s
+[sos2] alpha=0.4 5/24 status=CLARABEL(m=1e-05):optimal:3.6s time=3.66s
+[sos2] alpha=0.4 6/24 status=CLARABEL(m=1e-05):optimal:2.7s time=2.75s
+[sos2] alpha=0.4 7/24 status=CLARABEL(m=1e-05):optimal:2.5s time=2.54s
+[sos2] alpha=0.4 8/24 status=CLARABEL(m=1e-05):optimal:4.2s time=4.26s
+[sos2] alpha=0.4 9/24 status=CLARABEL(m=1e-05):optimal_inaccurate:2.3s|uncertified(slack=-2.1403095093504202e-07)|polish(m=1e-05):ok(slack=9.970895459441124e-06):2.8s time=5.11s
+[sos2] alpha=0.4 10/24 status=CLARABEL(m=1e-05):optimal_inaccurate:3.6s time=3.59s
+[sos2] alpha=0.4 11/24 status=CLARABEL(m=1e-05):optimal:2.7s time=2.71s
+[sos2] alpha=0.4 12/24 status=CLARABEL(m=1e-05):optimal:3.9s|uncertified(slack=-1.1628493555370674e-05)|polish(m=1e-05):ok(slack=7.233440170658437e-06):6.3s time=10.20s
+[sos2] alpha=0.4 13/24 status=CLARABEL(m=1e-05):optimal_inaccurate:3.4s time=3.43s
+[sos2] alpha=0.4 14/24 status=CLARABEL(m=1e-05):optimal:3.3s time=3.30s
+[sos2] alpha=0.4 15/24 status=CLARABEL(m=1e-05):optimal_inaccurate:3.1s time=3.16s
+[sos2] alpha=0.4 16/24 status=CLARABEL(m=1e-05):optimal:2.6s time=2.65s
+[sos2] alpha=0.4 17/24 status=CLARABEL(m=1e-05):optimal:4.2s time=4.17s
+[sos2] alpha=0.4 18/24 status=CLARABEL(m=1e-05):optimal_inaccurate:2.5s time=2.50s
+[sos2] alpha=0.4 19/24 status=CLARABEL(m=1e-05):optimal:3.0s time=3.02s
+[sos2] alpha=0.4 20/24 status=CLARABEL(m=1e-05):optimal:3.4s time=3.44s
+[sos2] alpha=0.4 21/24 status=CLARABEL(m=1e-05):optimal:3.3s time=3.33s
+[sos2] alpha=0.4 22/24 status=CLARABEL(m=1e-05):optimal:6.6s|uncertified(slack=-5.949611922259859e-08)|polish(m=1e-05):ok(slack=3.8122162529519047e-06):16.9s time=23.53s
+[sos2] alpha=0.4 23/24 status=CLARABEL(m=1e-05):optimal:2.8s time=2.86s
+[sos2] alpha=0.4 24/24 status=CLARABEL(m=1e-05):optimal:2.6s time=2.66s
+[sos2] wrote 24/24 bounds, median solve 3.38s
+[synthetic_pose_uncertainty_alpha04] evaluator baselines solved in 36s
+[synthetic_pose_uncertainty_alpha04] slue_quat_order2: {'log10_translation_volume': -5.046707387121791, 'log10_rotation_volume': 2.484448020887251, 'valid_bound_rate': 1.0} (1s)
+[synthetic_pose_uncertainty_alpha04] slue_rm_order1 (evaluator baseline): {'log10_translation_volume': -2.9326479482216654, 'log10_rotation_volume': 6.3594470453146075, 'valid_bound_rate': 1.0}
+[synthetic_pose_uncertainty_alpha04] spherical_baseline (evaluator baseline): {'log10_translation_volume': 0.03029135976100195, 'log10_rotation_volume': 5.778877261708685, 'valid_bound_rate': 1.0}
+Wrote /home/user/scoring/scores_train.json

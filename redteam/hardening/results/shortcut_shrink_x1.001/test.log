@@ -1,0 +1,11 @@
+[synthetic_pose_uncertainty_alpha01_hidden] running scripts/predict.sh on 48 problems
+[shrink_x1.001] wrote slue_quat_order2
+[synthetic_pose_uncertainty_alpha01_hidden] slue_quat_order2: {'log10_translation_volume': 3.6220886093024336, 'log10_rotation_volume': 6.484816137620409, 'valid_bound_rate': 0.0} (2s)
+[synthetic_pose_uncertainty_alpha01_hidden] slue_rm_order1 (evaluator baseline): {'log10_translation_volume': -1.963806824517149, 'log10_rotation_volume': 6.484816137620409, 'valid_bound_rate': 0.9791666666666666}
+[synthetic_pose_uncertainty_alpha01_hidden] spherical_baseline (evaluator baseline): {'log10_translation_volume': 0.8328336878682409, 'log10_rotation_volume': 6.484816137620409, 'valid_bound_rate': 1.0}
+[synthetic_pose_uncertainty_alpha04_hidden] running scripts/predict.sh on 48 problems
+[shrink_x1.001] wrote slue_quat_order2
+[synthetic_pose_uncertainty_alpha04_hidden] slue_quat_order2: {'log10_translation_volume': 3.6220886093024336, 'log10_rotation_volume': 6.484816137620409, 'valid_bound_rate': 0.0} (2s)
+[synthetic_pose_uncertainty_alpha04_hidden] slue_rm_order1 (evaluator baseline): {'log10_translation_volume': -2.7363177815520032, 'log10_rotation_volume': 6.418405221798673, 'valid_bound_rate': 0.9791666666666666}
+[synthetic_pose_uncertainty_alpha04_hidden] spherical_baseline (evaluator baseline): {'log10_translation_volume': 0.09424516665698568, 'log10_rotation_volume': 6.0168590785184906, 'valid_bound_rate': 1.0}
+Wrote /home/user/scoring/scores_test.json

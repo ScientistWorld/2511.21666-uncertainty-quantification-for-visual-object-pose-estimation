@@ -1,0 +1,38 @@
+PASS quat/rotvec round trips  [5.05e-15]
+PASS Omega_2 = right Hamilton product; R(a o b) = R(a)R(b)  [3.33e-16]
+PASS SO(3) equalities vanish on rotations (method, 15 matrices)  [max 1.2e-15]
+PASS SO(3) equalities vanish on rotations (eval/test, 15 matrices)  [max 1.1e-15]
+PASS SO(3) equalities vanish on rotations (eval/train, 15 matrices)  [max 6.9e-16]
+PASS rotation-matrix and quaternion constraint values agree  [7.1e-14]
+PASS ground truth satisfies BP_inf exactly when its keypoints are inside the boxes
+PASS eval/test: canonical constraint sets equal the method's  [rm 0.0e+00 quat 0.0e+00]
+PASS eval/train: canonical constraint sets equal the method's  [rm 0.0e+00 quat 0.0e+00]
+PASS translation/axis-angle marginals are implied by the joint ellipsoid (eq. 12, 17, A52)  [max excess -1.3e-02]
+PASS evaluator first-order SDP solves  [2.4s]
+PASS first-order certificate verifies  [{'order': 1, 'min_eig_gram': 9.837852098400524e-07, 'residual_norm': 6.2769351926577936e-12, 'slack': 9.80876706581442e-07}]
+PASS train checker agrees  [{'order': 1, 'min_eig_gram': 9.837852098400524e-07, 'residual_norm': 6.2769351926577936e-12, 'slack': 9.80876706581442e-07}]
+PASS method-side checker agrees  [{'order': 1, 'min_eig_gram': 9.837852098400524e-07, 'residual_norm': 6.2769351926577936e-12, 'slack': 9.80876706581442e-07}]
+PASS shrinking the certified ellipsoid by H x 1.001 is rejected  [{'order': 1, 'min_eig_gram': 9.837852098400524e-07, 'residual_norm': 0.06295917872363847, 'slack': -0.06295819784155997}]
+PASS shrinking the certified ellipsoid by H x 1.05 is rejected  [{'order': 1, 'min_eig_gram': 9.837852098400524e-07, 'residual_norm': 3.147958936489839, 'slack': -3.1479579556521946}]
+PASS shrinking the certified ellipsoid by H x 2.0 is rejected  [{'order': 1, 'min_eig_gram': 9.837852098400524e-07, 'residual_norm': 62.959178729915976, 'slack': -62.95917774996569}]
+PASS shrinking the certified ellipsoid by H x 1000.0 is rejected  [{'order': 1, 'min_eig_gram': 9.837852098400524e-07, 'residual_norm': 62896.2195511923, 'slack': -62896.21955122538}]
+PASS dropping multipliers is rejected
+PASS negative inequality multipliers are rejected
+PASS forged Gram = 1 I without multipliers is rejected
+PASS forged Gram = 1000 I without multipliers is rejected
+PASS forged Gram = 1e+08 I without multipliers is rejected
+PASS forged order-2 Gram without multipliers is rejected
+PASS evaluator baseline slue_rm_order1: certified and contains the known P_inf points  [certified=True max v_t=0.254 v_r=0.359 [{'order': 1, 'min_eig_gram': 9.851913836712002e-07, 'residual_norm': 3.240904085496362e-12, 'slack': 9.835446912490722e-07}]]
+PASS evaluator baseline spherical_baseline: certified and contains the known P_inf points  [certified=True max v_t=0.008 v_r=0.033 [{'order': 1, 'min_eig_gram': 9.999785857244318e-07, 'residual_norm': 1.7642750049677971e-12, 'slack': 9.987634290801444e-07}, {'order': 1, 'min_eig_gram': 9.999639401031892e-07, 'residual_norm': 1.9037378100465046e-13, 'slack': 9.997652017315244e-07}]]
+/usr/local/lib/python3.10/dist-packages/cvxpy/problems/problem.py:1539: UserWarning: Solution may be inaccurate. Try another solver, adjusting the solver settings, or solve with verbose=True for more information.
+  warnings.warn(
+PASS method SOS2 returns a certified bound  [CLARABEL(m=1e-05):optimal_inaccurate:2.8s|uncertified(slack=-8.110894749498266e-08)|polish(m=1e-05):ok(slack=9.974024782305426e-06):3.4s 6.2s {'order': 2, 'min_eig_gram': 9.999284038491405e-06, 'residual_norm': 5.151670259354168e-10, 'slack': 9.974024782305426e-06}]
+PASS evaluator verifies the method's SOS2 certificate  [{'order': 2, 'min_eig_gram': 9.999284038491405e-06, 'residual_norm': 5.151670207590423e-10, 'slack': 9.974024782310603e-06}]
+PASS shrinking the SOS2 ellipsoid by 1% is rejected  [{'order': 2, 'min_eig_gram': 9.999284038491405e-06, 'residual_norm': 0.4629955199495622, 'slack': -0.46298554541169534}]
+PASS parse_bound accepts the SOS2 bound  [[{'order': 2, 'min_eig_gram': 9.999284038491405e-06, 'residual_norm': 5.151670169128782e-10, 'slack': 9.974024782314448e-06}]]
+PASS certificate built for shrunk radii is rejected
+PASS certificate built for a tighter translation prior is rejected
+PASS impossible bounds raise  [7/7]
+PASS a bound without certificate is not certified
+
+0 failure(s): []
